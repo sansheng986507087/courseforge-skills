@@ -62,7 +62,7 @@ def stage_source(motion):
     if any(p["version"] == 1 for p in motion["pages"]):
         names.append("classic")
     if any(p["version"] == 2 for p in motion["pages"]) or motion.get("playback", {}).get("continuous"):
-        names += ["pose", "paint"]
+        names += ["pose", "limb", "paint"]
     if has_mesh(motion):
         names += ["three.min", "mesh"]
     names += ["transport", "stage"]

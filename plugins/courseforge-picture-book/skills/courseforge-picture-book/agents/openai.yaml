@@ -1,4 +1,4 @@
 interface:
   display_name: "课件工坊 · 绘本"
-  short_description: "支持儿童分镜复查、原画换姿、骨骼表演、朗读和互动的离线翻页绘本"
-  default_prompt: "用 $courseforge-picture-book 制作一本可左右翻页的动画绘本，先试演最难的动作，检查神态、物件去向和手机取景。"
+  short_description: "按角色体态和情节设计动作，支持二维与三维表演、朗读和互动，无需 Blender"
+  default_prompt: "用 $courseforge-picture-book 制作一本可左右翻页的动画绘本，先按主角的习惯设计最难的动作，用浏览器检查神态、接触和手机取景。"

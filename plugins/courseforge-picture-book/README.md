@@ -4,6 +4,14 @@
 
 [可直接贴给 AI 的绘本说明](../../prompts/picture-book.md) · [画面试演与分层制作](skills/courseforge-picture-book/references/illustrated-motion.md)
 
+想让自己的 AI 直接制作，请复制[通用课件说明](../../AI.md)或[绘本专用说明](../../prompts/picture-book.md)，再补一句自己的需求。没有插件、Blender 和现成模型也能从原创图形、分关节动作和浏览器时间轴开始。
+
+## 让角色有自己的动作
+
+先看[角色表演设计与制作](skills/courseforge-picture-book/references/character-motion.md)。同一套播放器和检查工具可以服务不同的故事。为当前角色保留体态、习惯、受力限制和每页反应。二维方式支持步态差异、重心配合和连续衣袖。三维方式可以从文字数据制作骨架、轮廓和蒙皮，也能导入已有的合法 GLB。
+
+用浏览器打开[离线人物动作台](skills/courseforge-picture-book/assets/actor/index.html)或[下载单文件版](https://github.com/sansheng986507087/courseforge-skills/raw/refs/heads/main/tools/actor-studio.html)。工具可复制角色制作说明、预览 AI 返回的数据、原速与半速检查、显示手脚挂点，导出可编辑的动作稿、模型和书稿配置。做整本书时，助手可以自动完成这些步骤。动作台本身不含角色和样书。
+
 ## 从一句故事开始
 
 > 用 $courseforge-picture-book 做一本 6 页的剪纸绘本，讲小鼹鼠怎样把春天请进地洞。请你编完整故事，用两个连续跨页表现它回家的路，末页加一个排序游戏。
@@ -47,7 +55,7 @@ codex plugin marketplace add sansheng986507087/courseforge-skills
 codex plugin add courseforge-picture-book@courseforge
 ```
 
-在新聊天中输入「用 $courseforge-picture-book 制作一本六页绘本」。只有一句话时，技能会先询问故事方向。尚未指定画风时，可在同一次提问中选择。制作新插画需要当前环境提供图像生成能力，也可以使用已有插画。导出脚本使用 Python 3.10+ 和 Pillow，阅读成品只需浏览器。
+在新聊天中输入「用 $courseforge-picture-book 制作一本六页绘本」。只有一句话时，技能会先询问故事方向。尚未指定画风时，可在同一次提问中选择。根据画风使用原创矢量画、获准插画或当前环境可用的图像生成能力。导出脚本使用 Python 3.10+ 和 Pillow，阅读成品只需浏览器。
 
 [技能说明](skills/courseforge-picture-book/SKILL.md) · [画风配方](skills/courseforge-picture-book/references/styles.md) · [书稿格式](skills/courseforge-picture-book/references/book-format.md) · [阅读器第三方声明](skills/courseforge-picture-book/assets/THIRD_PARTY_NOTICES.txt)
 

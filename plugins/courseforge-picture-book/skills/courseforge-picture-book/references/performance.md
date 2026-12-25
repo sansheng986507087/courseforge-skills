@@ -122,6 +122,8 @@ python scripts/storyboard.py "作品/book.json" "作品/儿童分镜.md" --child
 
 ## 三维骨骼与挂点
 
+没有模型或制作软件时，按[人物动作台和连续表演](character-motion.md#在浏览器里直接做三维表演)从本书的角色稿开始。已经带有真实场内位移的长动作采用 [timeline](character-motion.md#把连续表演接到书页)，由片段提供表情和行进。下文的动作映射用于原地表演或分段片段。
+
 1. 用当前作品提供或新建的骨骼模型。导出 glTF 2.0 单文件 `.glb`，把骨骼、蒙皮、动画、PNG/JPEG/WebP 贴图嵌入文件。避免外部 URI、Draco、Meshopt、KTX2 和实例扩展。浏览器不启动 Blender。初次接入先试一小段，核对根节点、原点、朝向和握持点。
 2. 运行 `python scripts/mesh_asset.py "作品/模型/角色.glb"` 查看默认场景可用的节点和动作片段。使用实际名称或从 0 开始的编号。重名用编号。
 3. 在 `motion.actors` 或 `motionLibrary.actors` 的角色上提供 `model3d`。模型文件只打包一次，各个实例独立采样。默认使用 `free` 骨架。模型内的动作决定肢体姿态，`walkTo` 等控制舞台根位置。移动镜头宜用原地步态片段，避免模型自身位移再次叠加。

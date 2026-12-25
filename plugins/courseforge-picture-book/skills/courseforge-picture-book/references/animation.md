@@ -6,7 +6,7 @@
 
 1. 确定故事和画风后，先按跨页写正文、动作和交接状态。每个跨页按剧情节奏选择[跨页联动场景](#跨页联动场景)或左右独立分镜页，同一本书可以混用。每一页独立打开也要能从确定的状态开始，下一页把人物和物体放在上页交接的位置。镜头变化时保留人物朝向、持物关系和服饰。
 2. 书稿仍用 [book-format.md](book-format.md)。保留 `id`、`text`、`image`、`alt` 等原有字段。普通页不用加任何东西。动画页添加 `motion`，值为 JSON 文件名或对象。书稿顶层可添加 `motionLibrary`，同样支持文件名或对象。所有新路径均相对 `book.json`，必须在该作品目录内。
-3. 准备干净的场景、角色、独立活动的道具和必要的前景。儿童手绘角色可用[完整原画和换姿轨迹](pose-track.md)，每幅原画保留统一的脚底支点和相应的手部挂点。分件骨架要给肩颈和肘部留出遮挡余量。已有成熟模型时保留其自然表演。
+3. 准备干净的场景、角色、独立活动的道具和必要的前景。先按[角色表演](character-motion.md)选择连续关节、三维蒙皮或充分绘制的[逐帧原画](pose-track.md)。每幅原画保留统一的脚底支点和相应的手部挂点。分件骨架要给肩颈和肘部留出遮挡余量。已有成熟模型时保留其自然表演。
 4. 按下面格式写动作，先测最难的交接或抓取。需要配音时先取得实际录音和时间标记。生成完整备用插画，再使用技能原有的 `build_book.py` 命令。
 
 ## 能直接试演的例子
@@ -63,7 +63,7 @@
 - 新稿用 `version: 2`。画布 `size` 默认 `[1440,1080]`，宽高比与绘本一致。原点在左上，向右和向下为正，角度按顺时针度数。可设 `background` 为 PNG、JPEG、WebP 路径，留空时用 `paper` 底色。背景不应再次画上需要移动的物体。
 - `actors`、`props` 分别是实例数组，可以为空。每项有唯一 `id` 和页面坐标 `at:[x,y]`，可填写 `model` 复用库中同组的模板。实例字段覆盖模板，调色板和身体参数按键合并，部件数组整体替换。可选 `facing` 为 `right` 或 `left`，`scale` 默认 1，`angle` 默认 0。角色的 `at` 是足底中心，道具的是枢轴。多人同页要在动作中指定 `actor`。
 - `rig` 支持 `biped` 双足、`quadruped` 四足、`flyer` 飞行和 `free` 任意关节树。前三种提供基础姿势，默认角色面向右，朝左由引擎整体镜像。双足可调 `metrics`，默认 `hip:110` 为髋高、`body:105` 为躯干长度、`head:68` 为头半径、`arm:67` 和 `leg:57` 为单节肢长、`spread:25` 为站姿半宽。把道具放在手臂可及范围内。四足与飞行的默认造型用蹄和翅膀，衔起或叼住物体需按外观设置接触位置和自定义部件。
-- `palette` 可设置 `head body belly limb far paw foot eye ink cheek accent wing mouth shadow` 等颜色。`hide` 是要隐藏的默认部位数组，可用 `body head face collar arm farArm hand farHand leg farLeg frontLeg farFrontLeg wing farWing tail shadow`。`custom:true` 隐藏基础造型但保留关节和动作。`free` 只给根挂点，必须提供部件。
+- `palette` 可设置 `head body belly limb far paw foot eye ink cheek accent wing mouth shadow` 等颜色。`hide` 是要隐藏的默认部位数组，可用 `body head face collar arm farArm hand farHand leg farLeg frontLeg farFrontLeg wing farWing tail shadow`。`custom:true` 隐藏基础造型但保留关节和动作。`free` 只给根挂点，需提供部件、原画或模型。内置二维角色可配置 [motionStyle 与连续肢体](character-motion.md#二维角色)。
 - 道具可写 `image`、`size`、`pivot`，或用 `fill`、`radius` 画矩形。复杂道具用 `parts`。`grips` 是相对道具枢轴的抓点，依次对应近手和远手，随道具旋转缩放。一个抓点时两手共用。需要抬起时先 `grab`，放下、交接或松手后才能被再次抓起。每个角色同一时间持有一件道具。跨页时道具可用 `heldBy` 指定开场持物的角色 ID。写好双方的 `at`，使抓点在该角色手边。
 - `z` 是绘制层偏移，数值越大越靠前。主体默认从 -45 到 38，道具主图默认 50，近手 75。附加部件自己的 `z` 再加上实例偏移。用于装饰的远景或近景可作为道具设置较小或较大的 `z`。如需接触，保持双方图层能画在同一平面上。
 

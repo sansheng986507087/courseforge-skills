@@ -23,7 +23,8 @@ const StageArt=(()=>{
     if(!scene.narrowFocus)return left;
     let near=Infinity,far=-Infinity;
     for(const id of scene.narrowFocus){
-      const {x}=(world.actors[id]||world.props[id]).root;
+      const obj=world.actors[id]||world.props[id],socket=obj.model?.model3d?.focusSocket;
+      const {x}=(socket&&obj.nodes?.[socket])||obj.root;
       near=Math.min(near,x);far=Math.max(far,x);
     }
     const pan=scene.narrowFrame?.panX??0;
@@ -77,6 +78,7 @@ const StageArt=(()=>{
       };
       for(const p of spec.parts||[]){
         add(p.z??40,()=>{
+          if(p.shape==='limb'){LimbArt.draw(c,p,N,color);return}
           const n=N[p.on||'root'];
           let anchor=n;
           const key=p.image&&art[p.image];
@@ -108,6 +110,18 @@ const StageArt=(()=>{
     function figure(a,add){
       const spec=a.model, N=a.nodes, k=spec.scale||1;
       if(spec.model3d&&typeof MeshStage!=='undefined'&&MeshStage.ready(spec)){
+        if(spec.shadow!==false&&!spec.hide?.includes('shadow')&&a.contactShadows?.length){
+          add(-90,()=>{
+            for(const {base,radius,strength} of a.contactShadows){
+              if(strength<.01||!radius)continue;
+              c.save();c.globalAlpha*=.25*strength*base.opacity;
+              c.translate(base.x,base.y);c.rotate(a.root.angle*Math.PI/180);c.scale(radius*1.4,radius*.36);
+              const shade=c.createRadialGradient(0,0,0,0,0,1);
+              shade.addColorStop(0,spec.palette?.shadow||tones.shadow);shade.addColorStop(1,'transparent');
+              ellipse(0,0,1,1,shade);c.restore();
+            }
+          });
+        }
         add(0,()=>scope(a.root,()=>MeshStage.draw(c,a)));
         pieces(a,add);
         return;
@@ -252,6 +266,10 @@ const StageArt=(()=>{
     return (ms,clips,source=scene,single=false)=>{
       const world=Rig.sample(source,clips,ms),list=[];
       const left=single&&scene.view?viewLeft(scene,world):X0;
+      // A sought frame and a newly opened spread must start with the same
+      // drawing state. Deferred canvas paths otherwise leave subpixel seams.
+      if(c.reset)c.reset();
+      else{c.resetTransform();c.clearRect(0,0,canvas.width,canvas.height)}
       c.setTransform(canvas.width/VW,0,0,canvas.height/H,-left*canvas.width/VW,0);
       c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
       c.fillStyle=scene.paper;c.fillRect(0,0,W,H);

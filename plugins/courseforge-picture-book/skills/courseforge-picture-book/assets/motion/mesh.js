@@ -55,7 +55,9 @@ const MeshStage=(()=>{
     });
     const canvas=document.createElement('canvas');
     canvas.height=canvas.width=software?Math.min(cfg.resolution,512):cfg.resolution;
+    const focus=cfg.focusSocket?bones.get(cfg.sockets[cfg.focusSocket]):null;
     return {scene,camera,meshes,sockets,model,cfg,mixer,actions,canvas,half,ctx:canvas.getContext('2d'),
+      anchor:camera.clone(),origin,focus,x:0,y:0,
       sampleKey:null,frameKey:null,mode:null,point:new T.Vector3()};
   }
   function prepare(scene,pool){
@@ -98,6 +100,18 @@ const MeshStage=(()=>{
     function play(index,seconds,loop,weight){
       if(index==null||weight<=0)return;
       const d=m.actions[index].getClip().duration;
+      if(state.length&&state[0][0]===index){
+        // The default and foreground clocks may refer to the same clip.
+        // Give them separate mixers' actions while sharing their sample arrays.
+        if(m.overlay===undefined){
+          const source=m.actions[index].getClip();
+          const copy=new source.constructor(source.name,source.duration,source.tracks,source.blendMode);
+          const overlay=m.mixer.clipAction(copy).play();
+          overlay.paused=true;overlay.weight=0;
+          m.overlay=m.actions.push(overlay)-1;
+        }
+        index=m.overlay;
+      }
       state.push([index,loop&&d>0?seconds%d:Math.min(d,seconds),weight]);
     }
     let weight=0;
@@ -109,27 +123,43 @@ const MeshStage=(()=>{
       weight=blend?Math.max(0,Math.min(1,t/blend,cue.hold?1:(span-t)/blend)):1;
       play(id,seconds,repeat,weight);
     }
-    if(cfg.clip!==id||!cue)play(cfg.clip,(world.ms*cfg.rate+cfg.offset_ms)*.001,cfg.loop,1-weight);
-    else if(weight<1){
-      // A clip occupying both channels cannot be mixed with itself at two times.
-      if(state.length)state[0][2]=1;
-      else play(id,(world.ms*cfg.rate+cfg.offset_ms)*.001,cfg.loop,1);
-    }
+    play(cfg.clip,(world.ms*cfg.rate+cfg.offset_ms)*.001,cfg.loop,1-weight);
     const key=JSON.stringify(state);
     if(m.sampleKey===key)return;
     for(const act of m.actions)act.weight=0;
     for(const [i,time,w] of state){m.actions[i].time=time;m.actions[i].weight=w}
     m.mixer.update(0);m.scene.updateMatrixWorld(true);
     for(const obj of m.meshes)obj.skeleton?.update();
+    // Track in the small render buffer only. Move the tile back by the
+    // projected displacement so world motion and the two hands stay exact.
+    if(m.focus){
+      const p=m.focus.getWorldPosition(m.point),k=m.half*cfg.units;
+      m.camera.position.copy(m.anchor.position).add(p).sub(m.origin);
+      m.camera.updateMatrixWorld();
+      p.project(m.anchor);m.x=p.x*k;m.y=-p.y*k;
+    }
     m.sampleKey=key;
   }
   function project(a,world){
     const m=objects.get(a.model);
     if(!m)throw Error('GLB 尚未加载');
     pose(m,a,world);
+    const cfg=m.cfg,k=m.half*cfg.units;
+    const stage=p=>Rig.local(a.root,Rig.point(m.x+p.x*k,m.y-p.y*k));
+    a.contactShadows=[];a.clippedSockets=[];
     for(const [name,bone] of m.sockets){
-      const p=bone.getWorldPosition(m.point).project(m.camera),k=m.half*m.cfg.units;
-      a.nodes[name]=Rig.local(a.root,Rig.point(p.x*k,-p.y*k));
+      const p=bone.getWorldPosition(m.point).project(m.camera);
+      a.nodes[name]=stage(p);
+      if(Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))>1.0001)a.clippedSockets.push(name);
+      if(cfg.feet?.includes(name)){
+        // Sole locators are on the contact surface, not the ankle. Project
+        // the floor through this same camera even when it is tilted.
+        const foot=bone.getWorldPosition(m.point),height=foot.y-(cfg.groundY??0);
+        foot.y=cfg.groundY??0;
+        const base=stage(foot.project(m.camera)),radius=cfg.shoeRadius??.14;
+        a.contactShadows.push({name,base,height,radius:radius*cfg.units*Math.abs(a.root.sx),
+          strength:Math.exp(-Math.max(0,height)/radius)});
+      }
     }
   }
   // CPU fallback uses the skinned/morphed positions, with flat colours in
@@ -165,6 +195,24 @@ const MeshStage=(()=>{
     }
     ctx.globalAlpha=1;
   }
+  // Optional authoring probe. Called after projection, never in the playback
+  // loop. Include the actual skinned silhouette, even beyond a named socket.
+  function extent(spec){
+    const m=objects.get(spec);
+    if(!m||m.sampleKey===null)throw Error('请先采样角色');
+    const k=m.half*m.cfg.units;
+    let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity,cut=false;
+    for(const mesh of m.meshes){
+      if(!mesh.visible||[mesh.material].flat().every(v=>!v.visible||v.opacity===0))continue;
+      for(let j=0,n=mesh.geometry.attributes.position.count;j<n;j++){
+        const p=mesh.getVertexPosition(j,m.point).applyMatrix4(mesh.matrixWorld).project(m.camera);
+        cut||=Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))>1.0001;
+        const x=m.x+p.x*k,y=m.y-p.y*k;
+        x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+      }
+    }
+    return {x0,x1,y0,y1,cut};
+  }
   function draw(c,a){
     const m=objects.get(a.model),size=m.canvas.width,edge=m.cfg.units*m.half;
     if(m.frameKey!==m.sampleKey){
@@ -176,7 +224,7 @@ const MeshStage=(()=>{
       }else{flat(m);m.mode='cpu'}
       m.frameKey=m.sampleKey;
     }
-    c.drawImage(m.canvas,-edge,-edge,2*edge,2*edge);
+    c.drawImage(m.canvas,m.x-edge,m.y-edge,2*edge,2*edge);
   }
-  return {prepare,release,project,draw,quality,ready:a=>objects.has(a),mode:a=>objects.get(a)?.mode};
+  return {prepare,release,project,draw,extent,quality,ready:a=>objects.has(a),mode:a=>objects.get(a)?.mode};
 })();

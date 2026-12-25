@@ -52,7 +52,8 @@ def check_scene(browser, motion, args, book=None, moments=None):
     if not motion.get("pages") and not acting:
         return []
     tab = browser.new_page(offline=True)
-    script = Path(__file__).with_name("inspect_frames.js").read_text(encoding="utf-8")
+    script = "\n".join(Path(__file__).with_name(name).read_text(encoding="utf-8")
+                       for name in ("inspect_grips.js", "inspect_frames.js"))
     dynamic = motion.get("pages", [])
     source = stage_source(motion) if dynamic else ""
     if acting:

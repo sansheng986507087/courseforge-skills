@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>人物动作台 · 课件工坊</title>
+<style>
+:root{color-scheme:light;--ink:#203d3c;--dark:#10564e;--line:#d8ded5;--warm:#ffca76;--secondary:#526964;--paper:#faf9f3}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:var(--ink)}
+main{max-width:1360px;margin:auto;padding:0 clamp(16px,4vw,56px) 26px}header,nav,.row,footer,.buttons{display:flex;align-items:center;gap:12px}
+header,footer,.row{justify-content:space-between}header{padding:22px 0;border-bottom:1px solid var(--line)}
+nav{font-weight:700;letter-spacing:1px}nav svg{height:31px;width:31px}small,.sub,footer{color:var(--secondary);font-size:13px}
+h1{font-size:clamp(26px,3.1vw,38px);line-height:1.25;margin:0 0 10px;letter-spacing:1px}h2{font-size:17px;margin:0}p{margin:0}
+.hero{padding:26px 0;align-items:flex-end}.hero p{color:var(--secondary);max-width:50em}
+button,textarea,select,input{font:inherit;color:inherit}button,select{border:1px solid #c7d1c9;background:white;border-radius:9px;min-height:40px;padding:8px 14px;font-size:14px;font-weight:600;line-height:1.35;cursor:pointer}
+button:not(:disabled):hover,select:hover{border-color:var(--dark);box-shadow:0 2px 0 #1e63541a}button:disabled,select:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--dark);color:white;border-color:var(--dark)}button.hot{background:var(--warm);border-color:#efb968;color:#413321;padding:12px 21px;font-size:15px}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c57c32;outline-offset:2px}
+.board{display:grid;grid-template-columns:minmax(300px,2fr) minmax(0,3fr);gap:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:17px;min-width:0;padding:18px;display:flex;flex-direction:column;gap:14px}
+textarea{resize:vertical;line-height:1.6;width:100%;font-family:Consolas,monospace;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:16px;background:#f9fbf9;min-height:190px;flex:1}
+textarea::placeholder{color:#73827b}#file{display:none}.buttons{gap:8px;flex-wrap:wrap}.buttons .primary{flex:1}
+#stage{position:relative;overflow:hidden;display:grid;place-items:center;flex:1;min-height:280px;border:1px solid #e2e7df;border-radius:11px;background-color:#f4f6ef;background-image:radial-gradient(#748f7b30 .95px,transparent 1px);background-size:18px 18px}
+canvas{width:100%;height:auto;max-height:56vh;display:block;object-fit:contain}#empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:14px;pointer-events:none}
+#empty svg{display:block;margin:0 auto 14px}#empty p{font-weight:600;margin-bottom:5px}[hidden],#empty[hidden]{display:none!important}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.controls input{flex:1;min-width:75px;max-width:100%;accent-color:var(--dark)}
+output{font:13px/1.4 Consolas,monospace;font-variant-numeric:tabular-nums}.sub{display:flex;align-items:center;gap:8px}.sub input{accent-color:var(--dark)}
+#status{font-size:14px;overflow-wrap:anywhere}.warn{color:#a13824}
+textarea[readonly]{height:15em;min-height:0;margin-top:13px}details{margin:18px 0 24px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600}summary::marker{color:var(--dark)}footer{align-items:flex-start;gap:16px}
+@media(max-width:840px){.board{grid-template-columns:1fr}header{padding:14px 0}.hero{align-items:flex-start;flex-direction:column;padding:18px 0}.board section{padding:14px}#stage{min-height:230px}footer{flex-wrap:wrap}.hero .hot{width:100%}}
+@media(max-width:470px){.controls{gap:6px}.controls button,.controls select{padding:7px 9px}output{font-size:12px}#seek{order:5;flex-basis:100%}small{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<nav><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#10564e"/><path d="M7 9Q12 8 15 11V24Q11 21 7 22ZM25 9Q20 8 17 11V24Q21 21 25 22Z" fill="#fff5da"/><path d="M23 6v9l-2-1-2 1V6Z" fill="#ffca76"/></svg>课件工坊</nav>
+<small>本地制作 · 无需联网</small>
+</header>
+<div class="hero row"><div><h1>人物动作台</h1><p>把制作说明和角色要求发给 AI，粘贴它返回的动作稿，就能在这里检查表演。</p></div>
+<button id="copy" class="hot">复制制作说明给 AI</button></div>
+<div class="board">
+<section aria-labelledby="draft-title">
+<div class="row"><h2 id="draft-title">角色与动作</h2><button id="open">打开 JSON</button><input type="file" id="file" accept=".json,application/json"></div>
+<textarea id="source" aria-label="角色动作 JSON" spellcheck="false" autocapitalize="off" placeholder="在这里粘贴 AI 返回的 JSON。&#10;&#10;先试一个最难的动作。告诉 AI 角色长什么样、平时怎么动、这一次遇到了什么。"></textarea>
+<div class="buttons"><button class="primary" id="build">检查并预览</button><button id="diagnose" disabled>复制问题给 AI</button></div>
+<p id="status" role="status" aria-live="polite">正在加载。若按钮始终无响应，请打开打包后的独立版，或将源码与所附脚本放在原来的目录中。</p>
+</section>
+<section aria-labelledby="preview-title">
+<div class="row"><h2 id="preview-title">动作预览</h2><label class="sub"><input type="checkbox" id="overlay" disabled> 显示挂点</label></div>
+<div id="stage"><canvas id="preview" width="960" height="600" aria-label="人物动作预览"></canvas><div id="empty">
+<svg width="126" height="72" viewBox="0 0 126 72" aria-hidden="true"><path d="M13 50Q48-18 111 45" fill="none" stroke="#749d8e" stroke-width="2.5" stroke-dasharray="5 5"/><circle cx="13" cy="50" r="7" fill="#fff" stroke="#226455" stroke-width="3"/><circle cx="57" cy="19" r="10" fill="#ffca76" stroke="#226455" stroke-width="3"/><circle cx="111" cy="45" r="7" fill="#fff" stroke="#226455" stroke-width="3"/></svg>
+<p>从一次完整的动作开始</p><small>原速看节奏，半速检查眼神、手脚和重心。</small></div></div>
+<div class="controls"><button id="play" disabled>播放</button><button id="reset" disabled>回到开头</button><input type="range" id="seek" aria-label="动作进度" value="0" min="0" max="1" disabled>
+<output id="time" for="seek">0.00 / 0.00 s</output><select id="rate" aria-label="速度" disabled><option value=".5">半速</option><option value="1" selected>原速</option></select></div>
+<div class="row"><small id="info">导出的角色 ZIP 可交给 AI 接入绘本。</small><button class="primary" id="save" disabled>导出 ZIP</button></div>
+</section>
+</div>
+<details id="details"><summary>查看或手动复制制作说明</summary><textarea id="instructions" readonly aria-label="给 AI 的制作说明">请把我同发的角色外观和一次动作写成可由浏览器直接制作的原创三维角色数据。不要求我提供模型、开账号、安装软件或运行命令。只返回一个合法 JSON 对象，用双引号，不要注释、代码围栏或省略号。若我附了错误和原稿，修正并返回完整 JSON，保留无关的设计。
+
+从本书找一个角色习惯、本次要做的事和遇到的阻力，再决定哪里先动、怎样移重心、何时改办法和怎样收力。换个角色来做，动作应该有哪些不同？按角色本来的结构设计。鸟有翼根、翼尖和收翅，车有轮轴和刹停，双足行走有支撑和摆动。物件无需添加人脸或手脚。
+保留角色的轮廓和身份特征，神态随情境变化。有人脸时，眉眼、眼睑、嘴角与头颈协调变化，五官贴在头部表面，抬手不要遮眼。衣角和毛发随受力变化，不能把整个人水平推过去、扯长手臂、突然翻面或让笑容全程不动。轮廓要完整，有个性，避免裸露关节球、僵直四肢和发光的空眼眶。优先用有层次的轮廓和连续蒙皮，别把几颗球堆成成品。没有看过实际播放不要宣称效果已合格。
+
+格式只允许下列字段。单位统一，建议全高约 1.6，地面 Y=0，X 向右，Y 向上，Z 朝读者。三维数组按 X、Y、Z 排列，毫秒从 0 开始。
+• duration_ms 整数 100–600000，fps 建议 30。先试最难的短片段。timeline 是本段起始页 ID 到片内毫秒的映射，未指定用 {"p1":0}。一组联动跨页只写左页。
+• bones 数组，每项 {"id":"唯一名","parent":"父名","at":[x,y,z]}。根节点排第一，省略 parent。其余必须先有父，at 是相对父节点的静止偏移。静止姿态朝向读者，避免相邻节点重合。按角色实际结构标出稳定取景点、接触点和表演节点，如掌心、鞋底、翼尖、喙或轮轴。
+• surfaces 数组，每项有 color 六位 #RRGGBB，sides 建议 12–20。选三种外形之一。① 单体用 bone 骨名、可选 at 相对该骨的偏移、radii 三轴正半径，可选 turn 三轴角度。② 单体也可把 radii 换成 profile，按高度从低到高给 2–64 个截面，每行 [局部高度,横半径,深半径] 或再加横移和深移，半径必须为正。适合脸、衣服、鞋、发型和折线轮廓。③ 连续袖管或裤腿用 path 依次列直接相连的父子骨名，radii 同长度，每个位置一个正半径。path 不再填 bone、at、turn 或 profile。单体跟随骨骼运动，注意表面相接、左右对称、遮挡和视线，不画在体内。
+• tracks 是骨名到动作的对象。每个节点可有 turn、move、scale，各是多行 [毫秒,x,y,z]，时间严格递增，不超过 duration_ms。turn 是相对静止姿态的 XYZ 局部角度，move 为局部增量，scale 仅限末端，范围 0.01–5。首尾外保持不动，时刻之间平滑插值，停住时重复同一坐标。至少有一个影响可见外形的非根节点真正变化。只缩放眼睑等局部，身体不能拉伸。
+• chains 可选数组，每项含 joints 三个直接相连的节点名、pole 世界弯曲方向三元数组、targets 多行 [毫秒,世界X,世界Y,世界Z]，可选 level 为 true 让末端保持世界朝向。用于肩肘掌、髋膝鞋底。pole 指向膝盖或肘部弯出的方向，不能与肢体共线。近端和中间关节不能再写 turn，中间和末端不能写 move，level 为真时末端也别写 turn。相邻两段长度保持不变。每个采样时刻，目标距离应严格介于两段长度之差的绝对值与总长之间，预留 5% 弯曲余量。脚承重期重复同一世界坐标，抬脚过渡后另一脚再动。到不了先改站位与骨盆高度。
+• sockets 是别名到实际骨名的映射，别名不要用 root。focusSocket 填稳定躯干的挂点别名。有双足或双手时才用 feet 或 hands 数组，分别填两个不同的鞋底或掌心挂点别名。只有配置 feet 时才可写 groundY 地面高度和 shoeRadius 鞋底半长。units 为每单位的画布尺寸，frame 为容纳全身和伸手的方框边长，origin 为投影原点，yaw、pitch 为相机角度，resolution 为 64–2048 的整数。全高 1.6 可从 units 200、frame 3、origin [0,0,0]、resolution 768 试起。
+我会附上年龄、角色、动作和时长。若仅请求复盘或修改规则，不生成作品。</textarea></details>
+<footer><p>关闭前请保存原稿。网页不上传也不自动保存内容。给其他创作者分享独立版 HTML，给读者分享完成的绘本。</p><p>模型格式为 glTF 2.0 · GLB</p></footer>
+</main>
+<script src="../motion/pose.js"></script>
+<script src="../motion/limb.js"></script>
+<script src="../motion/paint.js"></script>
+<script src="../motion/three.min.js"></script>
+<script src="../motion/mesh.js"></script>
+<script src="rig.js"></script>
+<script src="studio.js"></script>
+</body></html>

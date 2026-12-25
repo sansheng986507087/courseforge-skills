@@ -1,6 +1,6 @@
 // Only loaded by audit_book.py --acting. The book itself never includes this code.
 const ActingReview=(()=>{
-  const MAX_SHOTS=30, MAX_EXTRA=480, MAX_GROUPS=4096;
+  const MAX_SHOTS=30, MAX_EXTRA=480, MAX_GROUPS=4096, MAX_CUTS=160;
   const point=(x,y)=>({x,y});
   const connector=new Set(['grab','place','give','lift','release','throw','drop','pull','push','hug','reach']);
   const energetic=new Set(['walkTo','runTo','carry','jump','hopTo','bendDown','wave','fallBack','flyTo']);
@@ -31,8 +31,15 @@ const ActingReview=(()=>{
     return [...picked].sort(([a],[b])=>a-b).map(([ms,tags])=>({ms,labels:[...tags]}));
   }
   function schedule(score,stills,moments=[]){
-    const duration=score.duration,groups=new Map();
+    const duration=score.duration,groups=new Map(),cuts=new Set();
     let skippedEvents=0;
+    function boundary(t){
+      if(t<=0||t>duration)return;
+      // Independent pose, socket and root tracks often use the same instant.
+      // Keep fractional positions, including boundaries of repeated cycles.
+      const key=round(t*1e6)/1e6;
+      if(cuts.size<MAX_GROUPS||cuts.has(key))cuts.add(key);
+    }
     function offer(rank,ms,label,neighbours=false){
       const t=Math.min(duration,Math.max(0,round(ms)));
       const times=neighbours?[t-1,t,t+1].filter(s=>s>=0&&s<=duration):[t];
@@ -47,11 +54,17 @@ const ActingReview=(()=>{
     for(const t of stills.slice(1,4))offer(5,t,'节奏');
     for(const c of score.clips){
       const middle=(c.start+c.end)/2;
+      const model=score.scene?.actors?.find(a=>a.id===c.actor)?.model3d;
+      if(model?.focusSocket&&(c.action==='motionClip'||Object.hasOwn(model.actions||{},c.action))){
+        boundary(c.start);boundary(c.end);
+      }
       if(c.action==='turn'){
+        boundary(middle);
         offer(1,middle,'转身',true);
       }else if(c.action==='keyframes'){
         const n=c.keys.length-1,cycles=c.cycles||1,total=cycles*n;
         const step=c.interpolation==='step',budget=Math.min(total,MAX_EXTRA);
+        boundary(c.start);
         skippedEvents+=total-budget;
         for(let i=0;i<budget;i++){
           const k=budget===1?0:round(i*(total-1)/(budget-1));
@@ -59,6 +72,7 @@ const ActingReview=(()=>{
           // A final duplicate key closes a hold. It is not a pose change.
           const a=c.keys[k%n],b=(k%n===n-1&&k+1<total)?c.keys[0]:c.keys[1+k%n];
           if(step&&['x','y','angle','sx','sy','opacity'].every(key=>a[key]===b[key]))continue;
+          if(step||k%n===n-1&&k+1<total)boundary(c.start+phase*c.span/cycles);
           offer(step?3:5,c.start+phase*c.span/cycles,step?'换姿':'关键帧',step);
         }
         if(step&&c.start>0)offer(3,c.start,'切入',true);
@@ -84,9 +98,12 @@ const ActingReview=(()=>{
     const candidates=new Set([...groups.values()].flatMap(g=>g.times));
     const extra=select([...groups.values()],MAX_EXTRA).map(sample=>sample.ms);
     return {
-      extra,
+      extra,cuts:[...cuts].sort((a,b)=>a-b),
       choose(issues){
-        for(const item of issues)if(item.code.startsWith('acting-'))offer(0,item.ms,'待复核');
+        for(const item of issues)if(item.code.startsWith('acting-')){
+          const discontinuity=item.code.endsWith('-jump');
+          offer(0,item.ms,discontinuity?'位移突变':'待复核',discontinuity);
+        }
         const all=[...groups.values()];
         const count=new Set(all.flatMap(g=>g.times)).size;
         const shots=select(all,MAX_SHOTS);
@@ -97,11 +114,14 @@ const ActingReview=(()=>{
   }
 
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-  function crosses(p,q,face,radius,painted){
+  function crosses(p,q,face,radius,painted,joint){
     const dx=q.x-p.x,dy=q.y-p.y;
     const u=((face.x-p.x)*dx+(face.y-p.y)*dy)/(dx*dx+dy*dy||1);
-    if(u<=.04||u>=.96)return false;
-    const onArm=point(p.x+u*dx,p.y+u*dy);
+    // A bent sleeve's shared elbow is inside its outline. Exclude only the
+    // outer endpoints, where a hand near the mouth may be intentional.
+    if((u<=.04&&p!==joint)||(u>=.96&&q!==joint))return false;
+    const f=Math.max(0,Math.min(1,u));
+    const onArm=point(p.x+f*dx,p.y+f*dy);
     if(distance(onArm,face)>=radius)return false;
     // Test the actual illustration when available. A joint can cross the
     // face even when the corresponding area of the sleeve is transparent.
@@ -113,6 +133,89 @@ const ActingReview=(()=>{
     if(p.image||p.stroke&&p.stroke!=='none')return true;
     if(typeof p.fill==='string')return !/^(none|transparent|#[\da-f]{6}00)$/i.test(p.fill);
     return true;
+  }
+  // Ignore a reposition while the subject is absent. The last visible
+  // drawing can disappear independently of its root (e.g. a prop becomes
+  // part of a new painted pose). A shadow alone is not a visible character.
+  function tracked(v){
+    const joint=v.model.model3d?.focusSocket;
+    return joint&&v.nodes[joint]||v.root;
+  }
+  function present(v,scene,actor){
+    if(!v)return false;
+    const r=tracked(v),m=v.model;
+    if(r.opacity<.4||Math.min(Math.abs(r.sx),Math.abs(r.sy))<.02||
+       r.x<0||r.y<0||r.x>scene.size[0]||r.y>scene.size[1])return false;
+    if(actor&&(m.model3d||m.rig!=='free'&&!m.custom))return true;
+    if(!actor&&(m.image||m.fill&&visiblePart(m,v.nodes)))return true;
+    const parts=m.parts||[],illustrated=parts.some(p=>p.image);
+    return parts.some(p=>{
+      const n=v.nodes[p.on||'root'];
+      return (!illustrated||p.image)&&visiblePart(p,v.nodes)&&n.opacity*(p.opacity??1)>=.4&&
+        Math.min(Math.abs(n.sx),Math.abs(n.sy))>.01;
+    });
+  }
+  // A grip check at a single frame cannot see a hand and its load teleport
+  // together. Sample the two limits of a transition, without rasterizing.
+  // This is independent of --fps and of frame rate on the reader's machine.
+  function continuity(scene,score,cuts,flag){
+    const width=scene.view?.[1]||scene.size[0],unit=Math.min(width,scene.size[1]);
+    const count=Math.min(MAX_CUTS,cuts.length),tracks=new Map();
+    const sample=t=>Rig.sample(scene,[...score.history,...score.clips.filter(c=>c.scheduled<=t)],t);
+    const grip=p=>Rig.local(p.root,Rig.point(...(p.model.grips?.[0]||[0,0])));
+    const rel=(p,r)=>point(p.x-r.x,p.y-r.y);
+    const report={candidates:cuts.length,sampled:count,omitted:cuts.length-count,jumps:[]};
+    function record(code,id,ms,value,small,large,target){
+      if(!Number.isFinite(value)||value<small)return;
+      const key=JSON.stringify([code,id,target]);
+      if(!tracks.has(key))tracks.set(key,{code,id,target,events:[],large});
+      tracks.get(key).events.push({ms,value});
+    }
+    for(let i=0;i<count;i++){
+      const cut=cuts[count===1?0:round(i*(cuts.length-1)/(count-1))];
+      const before=sample(Math.max(0,cut-.001)),after=sample(Math.min(score.duration,cut+.001));
+      const visible=id=>[before,after].every(w=>present(w.actors[id]||w.props[id],scene,!!w.actors[id]));
+      for(const [id,a] of Object.entries(after.actors)){
+        if(!visible(id))continue;
+        const b=before.actors[id],delta=distance(tracked(b),tracked(a));
+        record('acting-root-jump',id,cut,delta,.025*unit,.06*unit);
+        if(!a.grip||b.grip!==a.grip||!visible(a.grip))continue;
+        const x=before.props[a.grip],y=after.props[a.grip];
+        // Pick-up, release and ownership changes have their own contact tests.
+        if(x.owner!==id||y.owner!==id||Math.min(a.weight,b.weight,x.link?.u??1,y.link?.u??1)<.999)continue;
+        const from=grip(x),to=grip(y);
+        // Do not count a rigid translation of the pair twice. Compare the
+        // world and actor-relative displacement of the actual grip point.
+        const jump=Math.min(distance(from,to),distance(rel(from,tracked(b)),rel(to,tracked(a))));
+        const span=Math.max(...(y.model.size||[0]))*Math.max(Math.abs(y.root.sx),Math.abs(y.root.sy));
+        // One clear change of pose may move a small item a few hand widths.
+        // Require a bigger isolated shift than for the body or camera.
+        record('acting-hold-jump',id,cut,jump,Math.max(.03*unit,.25*span),Math.max(.1*unit,.45*span),a.grip);
+      }
+      if(scene.view&&scene.narrowFocus?.length){
+        const change=Math.abs(StageArt.viewLeft(scene,after)-StageArt.viewLeft(scene,before));
+        const x=(w,id)=>tracked(w.actors[id]||w.props[id]).x;
+        const dx=id=>Math.abs(x(after,id)-x(before,id));
+        const id=scene.narrowFocus.filter(visible).sort((a,b)=>dx(b)-dx(a))[0];
+        if(id&&dx(id)+.001>=change)
+          record('acting-pan-jump',after.props[id]?.owner||id,cut,change,.02*width,.05*width);
+      }
+    }
+    for(const {code,id,target,events,large} of tracks.values()){
+      const peak=events.reduce((a,b)=>a.value>=b.value?a:b);
+      // A small, isolated accent can be intentional. Repeated jumps in a
+      // short interval or even one large discontinuity merit a closer look.
+      if(peak.value<large&&!events.some((e,i)=>i>=2&&e.ms-events[i-2].ms<=1000))continue;
+      const ms=round(peak.ms),delta=round(peak.value*10)/10;
+      report.jumps.push({code,actor:id,...(target?{target}:{}),ms,delta,count:events.length});
+      const joint=scene.actors.find(a=>a.id===id)?.model3d?.focusSocket;
+      const location=joint?'角色跟随点 '+joint:'角色位置';
+      const what=code==='acting-root-jump'?location:code==='acting-hold-jump'?'手中 '+target+' 的抓点':'窄屏取景';
+      const hint=code==='acting-root-jump'?'检查落脚点和角色位移':
+        code==='acting-hold-jump'?'检查手和道具是否缺少过渡姿势':'检查跟随目标，避免背景跟着换姿抖动';
+      flag('review',code,ms,id+' · '+what+'瞬间跳变 '+delta+' 个舞台单位，共 '+events.length+' 处。'+hint,id);
+    }
+    return report;
   }
   // Only the author can tell which clue the reader needs at a given word.
   // Check the requested anchor with the same camera transform as paint.js.
@@ -172,14 +275,18 @@ const ActingReview=(()=>{
     }
   }
 
+  const armKeys=[['shoulder','elbow','hand'],['farShoulder','farElbow','farHand']];
+  const segments=armKeys.flatMap(([a,b,c])=>[[a,b],[b,c]]);
+  const connectors=segments.concat(armKeys.map(([a,,c])=>[a,c,true]));
   function monitor(scene,flag,coverage){
-    const previous=new Map(),plateau=new Map(),reported=new Set();
+    const previous=new Map(),plateau=new Map(),reported=new Set(),pending=new Map();
+    const stretched=(id,t)=>warn('acting-stretch',t,id,'手臂一段超过设定长度的 1.65 倍，检查袖子和关节是否脱开');
     function warn(code,t,id,message){
       const key=code+'|'+id;
       if(reported.has(key))return;
       reported.add(key);flag('review',code,t,id+' · '+message,id);
     }
-    return (t,world)=>{
+    function sample(t,world){
       for(const a of Object.values(world.actors)){
         const m=a.model,id=m.id,r=a.root,n=a.nodes,base=m.scale||1;
         const visible=(m.parts||[]).filter(p=>visiblePart(p,n));
@@ -217,27 +324,65 @@ const ActingReview=(()=>{
           warn('acting-stretch',t,id,'头部横纵缩放相差超过 2.35 倍，检查脸是否被拉长');
         const scale=Math.max(Math.abs(r.sx),Math.abs(r.sy));
         const zones=[n.eye,n.face,n.mouth].filter(p=>p?.opacity>.15);
-        // A painted sleeve can span the entire shoulder-to-hand distance.
-        // Check the connector the artist actually drew, not a hidden IK elbow.
-        const limbs=[['shoulder','elbow'],['elbow','hand'],['farShoulder','farElbow'],['farElbow','farHand']];
-        if(custom)limbs.push(['shoulder','hand',true],['farShoulder','farHand',true]);
-        for(const [first,last,direct] of limbs){
+        const ink=(parts,at,z)=>coverage({nodes:n,model:{parts,palette:m.palette}},at,z)>.45;
+        function checkFace(p,q,painted,joint){
+          if(!p||!q||!head||head.opacity<.2||reported.has('acting-face|'+id))return;
+          const size=Math.min(Math.abs(head.sx),Math.abs(head.sy))*a.metrics.head;
+          if(zones.some(face=>crosses(p,q,face,.32*size,painted,joint)))
+            warn('acting-face',t,id,'前景手臂经过眼睛、嘴或脸部中心附近，检查遮挡和动作意图');
+        }
+        // Straight connectors follow their two sockets, even when the rig
+        // also exposes an elbow. Never test the chord of a bent sleeve.
+        for(const [first,last,direct] of custom?connectors:segments){
           const far=first.startsWith('far'),p=n[first],q=n[last];
-          const drawn=visible.filter(v=>v.on===first&&v.end===last);
+          const drawn=visible.filter(v=>v.shape!=='limb'&&v.on===first&&v.end===last);
           const front=custom?Math.max(-Infinity,...drawn.map(v=>v.z??40)):
             hidden.has(far?'farArm':'arm')?-Infinity:far?-16:38;
           if(front===-Infinity||!p||!q)continue;
-          if(distance(p,q)>a.metrics.arm*scale*1.65*(direct?2:1))
-            warn('acting-stretch',t,id,'手臂一段超过设定长度的 1.65 倍，检查袖子和关节是否脱开');
-          if(front<faceLayer||faceLayer===-Infinity||head.opacity<.2)continue;
-          const size=Math.min(Math.abs(head.sx),Math.abs(head.sy))*a.metrics.head;
-          const ink=(parts,at,z)=>coverage({nodes:n,model:{parts}},at,z)>.45;
+          if(distance(p,q)>a.metrics.arm*scale*1.65*(direct?2:1)&&(!custom||!coverage||
+             [.5,.3,.7].some(u=>ink(drawn,point(p.x+(q.x-p.x)*u,p.y+(q.y-p.y)*u),-Infinity)))){
+            const side=far?'far':'near';
+            const over=a.reachIssues?.some(v=>v.side===side&&v.code==='overreach'&&v.distance>1.65*v.reach);
+            const sleeve=direct&&drawn.some(v=>v.image);
+            if(!over&&!sleeve)stretched(id,t);
+            else{
+              const key=JSON.stringify([id,side,!!over,!!sleeve]);
+              if(!pending.has(key))pending.set(key,{id,side,over,sleeve,t});
+            }
+          }
+          if(front<faceLayer||faceLayer===-Infinity)continue;
           const painted=custom&&coverage?at=>ink(drawn,at,faceLayer-.001)&&ink(faceParts,at,-Infinity):null;
-          if(zones.some(face=>crosses(p,q,face,.32*size,painted)))
-            warn('acting-face',t,id,'前景手臂经过眼睛、嘴或脸部中心附近，检查遮挡和动作意图');
+          checkFace(p,q,painted);
+        }
+        for(const part of visible){
+          if(part.shape!=='limb')continue;
+          // Two known arm sockets identify the sleeve even with a custom
+          // third joint. A trouser leg should never count as an arm.
+          const keys=[part.on,part.via,part.end];
+          if(!armKeys.some(side=>side.filter(k=>keys.includes(k)).length>=2))continue;
+          const joint=n[part.via],front=part.z??40,builtin=!custom&&!hidden.has('face');
+          if(builtin?front<28:!faceParts.length)continue;
+          // Parts at equal depth paint in array order. A higher eyebrow or
+          // the clear margin of a face cutout cannot hide the entire sleeve.
+          const i=visible.indexOf(part);
+          const above=faceParts.filter(v=>(v.z??40)>front||((v.z??40)===front&&visible.indexOf(v)>i));
+          if(!coverage&&above.length)continue;
+          const painted=coverage?at=>ink([part],at,-Infinity)&&(builtin||ink(faceParts,at,-Infinity))&&
+            (!above.length||!ink(above,at,-Infinity)):null;
+          checkFace(n[part.on],joint,painted,joint);
+          checkFace(joint,n[part.end],painted,joint);
         }
       }
+    }
+    // The first stretched frame may precede the peak by several samples.
+    // Yield only to a more specific diagnosis actually issued for this arm.
+    sample.finish=(diagnoses=[])=>{
+      for(const v of pending.values()){
+        if(diagnoses.some(d=>v.id===d.id&&v.side===d.side&&((v.over&&d.over)||(v.sleeve&&d.sleeve))))continue;
+        stretched(v.id,v.t);
+      }
     };
+    return sample;
   }
 
   function sheet(wide,narrow,spread,number,shots,paint,still){
@@ -315,5 +460,5 @@ const ActingReview=(()=>{
     return {number,shots,static:true,candidates:1,omitted:0,skippedEvents:0,probeCandidates:0,probeSelected:0,
       spread:false,sheets:[sheet(cv,cv,false,number,shots,()=>{},true)]};
   }
-  return {schedule,monitor,comparisons,still,focus,expressions};
+  return {schedule,monitor,comparisons,still,focus,expressions,continuity};
 })();

@@ -101,6 +101,95 @@ def description(value):
     return value.strip() if isinstance(value, str) else ""
 
 
+ACTING_FIELDS = ("silhouette", "habit", "limit")
+
+
+def cast_entries(value, label, *, profiles=False):
+    """Validate author-only notes. An absent map never requires a completed cast."""
+    if not isinstance(value, dict):
+        raise ValueError(f"{label} 应为按角色或模型名填写的对象")
+    result = {}
+    for name, entry in value.items():
+        if not description(name) or name != name.strip():
+            raise ValueError(f"{label} 需要有效的角色或模型名，首尾不能有空白")
+        where = f"{label}.{name}"
+        if not profiles:
+            if not description(entry):
+                raise ValueError(f"{where} 应为非空文字，说明本页看得见的表演")
+            result[name] = entry.strip()
+            continue
+        if not isinstance(entry, dict):
+            raise ValueError(f"{where} 应为包含 silhouette、habit 和 limit 的对象")
+        unknown = set(entry).difference(ACTING_FIELDS)
+        if unknown:
+            raise ValueError(f"{where} 含未知字段 " + "、".join(sorted(unknown)))
+        for key in ACTING_FIELDS:
+            if not description(entry.get(key)):
+                raise ValueError(f"{where}.{key} 应为非空文字")
+        result[name] = {key: entry[key].strip() for key in ACTING_FIELDS}
+    return result
+
+
+def page_cast(actors, profiles, performance):
+    """Resolve profile and direction independently. Keep uncast roles in paper drafts."""
+    models = {name: actor.get("model") for name, actor in actors.items()}
+    aliases = set(models.values())
+    models.update((name, None) for name in performance if name not in actors and name not in aliases)
+    cast = {}
+    for name, model in models.items():
+        design = name if name in profiles else model if model in profiles else None
+        source = name if name in performance else model if model in performance else None
+        if design or source:
+            cast[name] = dict(design=design, source=source, performance=performance.get(source, ""))
+    return cast
+
+
+def review_cast(frames, profiles):
+    """Review exact reuse only. A shared model is one authored note, however many instances use it."""
+    if profiles:
+        frames[0]["actingNotes"] = profiles
+    designs = {}
+    for name, profile in profiles.items():
+        signature = tuple(profile[k] for k in ACTING_FIELDS)
+        first = designs.setdefault(signature, name)
+        if first != name:
+            frames[0]["warnings"].append(
+                f"actingNotes 中 {first} 和 {name} 的体态、习惯和限制逐字相同。遮住名字，能从动作认出各自吗？")
+    seen, reported, repeated = {}, set(), {}
+    for frame in frames:
+        here, roles = {}, {}
+        for name, row in frame.get("cast", {}).items():
+            phrase = row["performance"]
+            if not phrase:
+                continue
+            here[name] = phrase
+            # One direction written under a model can apply to several roles.
+            # An instance can also switch between its own ID and the model key.
+            roles.setdefault(row["source"], []).append(name)
+        for source, names in roles.items():
+            phrase = here[names[0]]
+            here.setdefault(source, phrase)
+            aliases = {source, *names}
+            first, prior, page = seen.get(phrase, (names[0], aliases, frame["number"]))
+            if aliases.isdisjoint(prior) and phrase not in reported:
+                frame["warnings"].append(
+                    f"{names[0]} 的 shot.performance 和第 {page} 页 {first} 的演法逐字相同。"
+                    "若是有意呼应，孩子从哪个动作细节能认出各自？")
+                reported.add(phrase)
+            seen[phrase] = (names[0], aliases, frame["number"])
+        if frame["number"] == 1:
+            repeated = here
+        else:
+            repeated = {name: text for name, text in repeated.items() if here.get(name) == text}
+    # A spread or an opening/closing echo alone is too little evidence.
+    if len(frames) >= 3:
+        for name, phrase in repeated.items():
+            if phrase not in reported:
+                frames[-1]["warnings"].append(
+                    f"{name} 的 shot.performance 全书每页逐字相同。若是有意呼应，这次的力度、节奏或结果有什么不同？")
+                reported.add(phrase)
+
+
 def actor_for(action, actors):
     if "actor" in action:
         return action["actor"]
@@ -213,6 +302,8 @@ def plan(src, child=False):
     if not isinstance(pages, list) or not pages:
         raise ValueError("至少需要一页正文")
     library = record(src.parent, book.get("motionLibrary", {}))
+    if child:
+        profiles = cast_entries(book.get("actingNotes", {}), "actingNotes", profiles=True)
     frames, ids, previous, backgrounds, holding = [], set(), {}, {}, {}
     last_seen, key_props, prior_sides, joints = {}, set(), {}, {}
     for number, page in enumerate(pages, 1):
@@ -232,6 +323,8 @@ def plan(src, child=False):
             moments = story_moments(shot, uid)
             questions = child_questions(number == len(pages))
             shot = shot.copy()
+            if "performance" in shot:
+                shot["performance"] = cast_entries(shot["performance"], f"{uid} 的 shot.performance")
             for key in (*questions, "place", "background"):
                 if key in shot:
                     shot[key] = description(shot[key])
@@ -358,7 +451,13 @@ def plan(src, child=False):
         if child:
             current.update(actions=actions, shot=shot, actors=set(actors))
             frames[-1].update(moments=moments, opening_joints=opening_joints, closing_joints=joints.copy())
+            if profiles or shot.get("performance"):
+                cast = page_cast(actors, profiles, shot.get("performance", {}))
+                if cast:
+                    frames[-1]["cast"] = cast
         previous = current
+    if child and (profiles or any("cast" in f for f in frames)):
+        review_cast(frames, profiles)
     return book.get("title", "分镜工作稿"), frames
 
 
@@ -367,6 +466,13 @@ def markdown(title, frames):
              "逐句建议按原文中的动词提取。请结合语境修订，动作时刻以最终录音为准。", ""]
     if frames and "moments" in frames[0]:
         lines += ["先遮住文字。孩子能指出谁在看什么、哪里变了吗？翻页后，眼神、动作和道具接得上吗？", ""]
+        if frames[0].get("actingNotes"):
+            lines += ["## 这本书的角色表演设计", "",
+                      "| 角色或模型 | 轮廓与体态 | 特有习惯与节奏 | 受力或行为限制 |", "|---|---|---|---|"]
+            for name, profile in frames[0]["actingNotes"].items():
+                cells = [safe(name)] + [safe(profile[k]) for k in ACTING_FIELDS]
+                lines.append("| " + " | ".join(cells) + " |")
+            lines.append("")
     for frame in frames:
         shot = frame["shot"]
         def names(key):
@@ -396,6 +502,10 @@ def markdown(title, frames):
                            ("结尾回应" if frame["number"] == len(frames) else "翻页线索", shot.get("bridge"))])
         for label, value in fields:
             lines.append(f"| {label} | {safe(value or '待定')} |")
+        if frame.get("cast"):
+            lines += ["", "| 角色 | 采用的表演设计 | 本页看得见的变化 |", "|---|---|---|"]
+            for name, row in frame["cast"].items():
+                lines.append(f"| {safe(name)} | {safe(row['design'] or '—')} | {safe(row['performance'] or '—')} |")
         if frame.get("moments"):
             lines += ["", "关键时刻（按本页时间排列，取景和时刻留待实播核对）", "",
                       "| 时刻 | 角色或道具 | 挂点 | 半径（舞台坐标） | 观察提示 |", "|---|---|---|---|---|"]
@@ -416,7 +526,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path, nargs="?", help="新的 Markdown 文件，省略时打印")
-    parser.add_argument("--child", action="store_true", help="从孩子的视角校对分镜、翻页线索和道具衔接")
+    parser.add_argument("--child", action="store_true", help="从孩子的视角校对分镜、角色表演、翻页线索和道具衔接")
     parser.add_argument("--strict", action="store_true", help="输出分镜后，若有待复核项则返回非零状态")
     args = parser.parse_args()
     try:

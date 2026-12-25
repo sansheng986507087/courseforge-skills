@@ -20,10 +20,26 @@ const Rig=(()=>{
   }
   const add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
   // Analytic two-link IK. Keep a continuous bend direction near full extension.
-  function elbow(a,b,length,sign){
+  function elbow(a,b,length,sign,cushion=false){
     const dx=b.x-a.x,dy=b.y-a.y,d=max(.01,hypot(dx,dy));
-    const h=Math.sqrt(max(0,length*length-d*d/4))*sign;
-    return point(a.x+dx/2-h*dy/d,a.y+dy/2+h*dx/d);
+    const margin=length*length-d*d/4,soft=.15*length;
+    // Blend the last one percent of extension to zero bend with matching
+    // slopes at both ends. A genuinely unreachable grip stays attached.
+    let h=Math.sqrt(max(0,margin));
+    if(cushion&&margin<soft*soft){
+      const t=max(0,margin)/(soft*soft);
+      h=soft*t*t*(2.5-1.5*t);
+    }
+    h*=sign;
+    const result=point(a.x+dx/2-h*dy/d,a.y+dy/2+h*dx/d);
+    if(cushion&&d<.22*length){
+      // Nearly coaxial wrist and shoulder: the screen projection no longer
+      // identifies a unique elbow. Favour the hanging arm over a pole flip.
+      const t=smooth(hypot(dx,dy)/(.22*length));
+      result.x=mix(a.x-.8*length,result.x,t);
+      result.y=mix(a.y+.6*length,result.y,t);
+    }
+    return result;
   }
   function transform(entity){
     const k=(entity.model.scale??1)*entity.factor;
@@ -47,23 +63,41 @@ const Rig=(()=>{
       feet:null,jump:0,bob:0,swing:0,energy:0,lean:0,bend:0,sit:0,look:0,blink:0,nod:0,
       smile:0,effort:0,wave:0,mouth:0,flap:0,reach:null,turn:0,hands:2};
   }
+  const biped=a=>!a.model.model3d&&(a.model.rig??'biped')==='biped';
+  const defaults=Object.freeze({});
+  const motionStyle=a=>a.model.model3d||a.model.rig==='free'?defaults:a.model.motionStyle??defaults;
   function walk(a,o,u){
     const from=o.from,to=o.dest,scale=a.model.scale||1;
     const hop=o.action==='hopTo'||o.gait==='hop',run=o.action==='runTo';
     const distance=hypot(to[0]-from[0],to[1]-from[1])/scale;
     const load=o.loaded?o.load||0:0;
     if(distance<.01&&o.action!=='hopTo'){a.at=to.slice();return}
-    const stride=max(1,a.metrics.leg*(run?2.25:1.68)*(1-.22*load));
+    // Stride affects the automatic footfall count, never flight cadence,
+    // the authored destination or the reach constraints below.
+    const style=motionStyle(a),flight=o.action==='flyTo'||o.action==='moveTo';
+    const stride=max(1,a.metrics.leg*(run?2.25:1.68)*(1-.22*load)*(flight?1:style.stride??1));
     // Start with the trailing leg, finish with both feet under the pelvis.
     // An even number of automatic steps keeps the final support from having
     // to reach a full stride PLUS the resting stance width.
     const steps=o.steps||Math.ceil(distance/(hop?stride*1.85:stride))+1;
-    const n=max(hop?1:2,!hop&&!o.steps?steps+steps%2:steps);
+    let n=max(hop?1:2,!hop&&!o.steps?steps+steps%2:steps);
+    if(biped(a)&&!hop&&!flight){
+      // On the penultimate step one foot must already reach its final plant.
+      // Leave room for the body above the ankle, even on a long requested
+      // stride. An odd count puts the leading foot beyond the final centre.
+      const limit=1.65*a.metrics.leg;
+      const rise=abs(to[1]-from[1])/scale;
+      const minimum=Math.ceil(max(distance/limit,rise/(.6*a.metrics.leg)));
+      if(n<minimum||(n%2&&distance/n+a.metrics.spread>limit)){
+        n=max(n,minimum);
+        n+=n%2;
+      }
+    }
     const z=n*u,j=min(n-1,Math.floor(z)),phase=z-j,amp=sin(PI*phase);
     const moving=smooth(z/.48)*smooth((n-z)/.48);
-    const height=o.height??(hop?90:run?43:27);
+    const height=o.height??(hop?90:run?43:27)*(style.lift??1);
     a.energy=moving;
-    if(o.action==='flyTo'||o.action==='moveTo'){
+    if(flight){
       a.at=lerp(from,to,smooth(u));
       a.at[1]-=4*u*(1-u)*(o.arc??(o.action==='flyTo'?58:0));
       if(o.action==='flyTo'){a.flap=moving*sin(z*PI*2);a.bob=7*amp*moving}
@@ -100,8 +134,11 @@ const Rig=(()=>{
       // Distinguish the next strike of that same foot after a short swing.
       a.contacts[side]=weight===1?step:weight===0?step-2:null;
       const lift=weight===1?0:sin(PI*weight)**2;
-      return point((p[0]-a.at[0])*a.dir/scale,(p[1]-a.at[1])/scale-height*lift,
+      const ground=(p[1]-a.at[1])/scale;
+      const foot=point((p[0]-a.at[0])*a.dir/scale,ground-height*lift,
         (backwards?18:-18)*lift*cos(PI*weight));
+      if(biped(a))foot.ground=ground;
+      return foot;
     });
     a.swing=sin(PI*(z-.48))*moving;
     a.bob=amp*amp*(run?15:7)*(1-.6*load);
@@ -224,10 +261,10 @@ const Rig=(()=>{
       case 'stand':a.bend*=1-v;a.sit*=1-v;break;
       case 'bendDown':a.bend=mix(a.bend,o.fitHeight?o.depth:amp,v);break;
       case 'jump':
-        a.jump+=(o.height??108)*4*u*(1-u);a.swing+=pulse*.7;break;
+        a.jump+=(o.height??108*(motionStyle(a).lift??1))*4*u*(1-u);a.swing+=pulse*.7;break;
       case 'fallBack':{
         a.at=lerp(o.from,o.dest,v);a.sit=smooth(u/.82);
-        a.jump+=(o.height??64)*4*u*(1-u);
+        a.jump+=(o.height??64*(motionStyle(a).lift??1))*4*u*(1-u);
         a.lean-=34*pulse+10*v;
         break;
       }
@@ -298,6 +335,104 @@ const Rig=(()=>{
       case 'glint':target.glow=max(target.glow,pulse);break;
     }
   }
+  // In page coordinates y increases downwards. Each ankle limits how high
+  // the hips can rise. Blend the two constraints through double support to
+  // avoid a kink at the handoff. Never correct a leg by sliding its foot.
+  function supportedHip(a,hip,feet,floorOnly=false){
+    const m=a.metrics;
+    // A small bend remains even at the top of the stride. Keep some lift
+    // for short-legged figures whose resting hip is already out of reach.
+    const reach=m.leg*(1.93+.03*smooth(a.bob/7));
+    const lower=(u,v,w)=>max(u,v)+.25*w*clamp(1-abs(u-v)/w)**2;
+    const limit=(side,dx,dy)=>{
+      const foot=feet[side],span=foot.x-hip.x-dx;
+      // Use the interpolated floor for height planning. Following the
+      // swinging foot's lift directly would jerk the torso on every step.
+      const ground=max(foot.y,a.feet?.[side]?.ground??foot.y);
+      return ground-10-dy-Math.sqrt(max(0,reach*reach-span*span));
+    };
+    const support=lower(limit(0,-m.spread*.5,3),limit(1,0,0),m.leg*.23);
+    return floorOnly?support:lower(hip.y,support,m.leg*.10);
+  }
+  function gripGoal(a,world,side){
+    const weight=a.grip?a.weight:a.reach?.weight||0;
+    if(a.driven||weight<=0||(!side&&(a.grip?a.hands:a.reach?.hands)!==2))return null;
+    const p=world.props[a.grip]||a.reach?.prop;
+    let dest;
+    if(p){
+      const grips=p.model.grips||[];
+      dest=local(p.root,point(...(grips[1-side]||grips[0]||[0,0])));
+    }else if(a.reach.points)dest=a.reach.points[1-side];
+    else dest=point(...a.reach.to);
+    return {...inverse(a.root,dest),weight};
+  }
+  const shoulderAt=(chest,m,side)=>offset(chest,(side?-1:1)*m.spread*.74,10+side*3);
+  // Ramp up before full extension so crossing the reach boundary does not
+  // switch the whole torso on and off in a single frame.
+  function demand(shoulder,goal,arm,limit){
+    const x=goal.x-shoulder.x,y=goal.y-shoulder.y,d=hypot(x,y);
+    const gap=d-limit*arm,soft=.16*arm;
+    const extension=gap>soft?gap:max(0,gap+soft)**2/(4*soft);
+    const gain=extension/max(.01,d);
+    return {x:gain*x,y:gain*y};
+  }
+  function reachShoulder(shoulder,goal,arm){
+    // A small clavicle movement takes up the last bit of reach, or creates
+    // space when the wrist comes back towards its own shoulder.
+    const shift=demand(shoulder,goal,arm,1.86);
+    const limit=.18*arm,d=max(.001,hypot(shift.x,shift.y));
+    const dx=goal.x-shoulder.x,dy=goal.y-shoulder.y,length=hypot(dx,dy);
+    const gain=Math.tanh(d/limit)/d;
+    const back=smooth((.5-length/arm)/.29)/max(.15*arm,length);
+    const span=limit*smooth(goal.weight);
+    shoulder.x+=span*(gain*shift.x-back*dx);
+    shoulder.y+=span*(gain*shift.y-back*dy);
+  }
+  // Solve from the authored stance each time, including after a backwards
+  // seek. The two wrists share one spine. Never move a plant, root or prop.
+  function reachBody(a,hip,feet,goals){
+    const m=a.metrics,targets=goals.filter(Boolean);
+    if(!targets.length||a.keys.hip||a.keys.chest)return;
+    const start={...hip},weight=smooth(targets[0].weight);
+    const bound=(v,lo,hi)=>max(min(0,lo),min(max(0,hi),v));
+    let left=-.4*m.leg,right=.4*m.leg;
+    for(const side of [0,1]){
+      const gap=feet[side].x-start.x+(side?0:m.spread*.5);
+      left=max(left,gap-1.8*m.leg);right=min(right,gap+1.8*m.leg);
+    }
+    // Calculate the close-grip crouch once. Feeding it back each pass
+    // makes the body change sides as the wrist crosses shoulder height.
+    const home=local(hip,point(0,-m.body));
+    let tuck=0;
+    for(const side of [0,1])if(goals[side]){
+      const shoulder=shoulderAt(home,m,side);
+      const dx=goals[side].x-shoulder.x,dy=goals[side].y-shoulder.y;
+      tuck=max(tuck,smooth((1.15-hypot(dx,dy)/m.arm)/.9));
+    }
+    let offsetX=-m.arm*.1*tuck,offsetY=m.arm*.41*tuck,lean=-m.arm*.31*tuck/(rad*m.body);
+    for(let pass=0;pass<6;pass++){
+      const chest=local(hip,point(0,-m.body));
+      let dx=0,dy=0;
+      for(const side of [0,1])if(goals[side]){
+        const shift=demand(shoulderAt(chest,m,side),goals[side],m.arm,1.97);
+        dx+=shift.x/targets.length;dy+=shift.y/targets.length;
+      }
+      if(abs(dx)+abs(dy)<.001&&pass>0)break;
+      // Tangential error drives rotation. The pelvis absorbs the residual,
+      // within the current stance and the legs' shared support envelope.
+      const angle=hip.angle*rad;
+      const twist=(dx*cos(angle)+dy*sin(angle))/(rad*m.body);
+      lean=bound(lean+.72*twist,max(-30,-24-start.angle),min(36,68-start.angle));
+      offsetX=bound(offsetX+.26*dx,left,right);
+      offsetY=bound(offsetY+.74*dy,-.55*m.leg,min(.78*m.leg,-.76*m.leg-start.y));
+      hip.x=start.x+offsetX;hip.y=start.y+offsetY;
+      hip.angle=start.angle+lean;
+      hip.y=max(hip.y,supportedHip(a,hip,feet,true));
+    }
+    hip.x=mix(start.x,hip.x,weight);
+    hip.y=mix(start.y,hip.y,weight);
+    hip.angle=mix(start.angle,hip.angle,weight);
+  }
   function joints(a,world){
     const m=a.metrics,t=world.ms*.001,root=a.root,q=a.model.rig==='quadruped';
     const bird=a.model.rig==='flyer',bend=a.bend*(1-.44*a.effort);
@@ -308,15 +443,27 @@ const Rig=(()=>{
       sockets[id]=local(parent,x);return sockets[id];
     };
     if(a.model.rig!=='free'){
-      const breath=sin(t*3.72)*1.6;
+      const style=motionStyle(a),breath=sin(t*3.72)*1.6*(style.breath??1);
       const tilt=(q?0:6)+(q?16:47)*bend-17*a.effort+a.lean+4*a.look;
       const hip=point((q?-68:0)-25*bend-(q?0:14*a.sit),
         -m.hip+.36*m.hip*bend+.54*m.hip*a.sit-a.bob+breath,tilt);
+      const feet=[0,1].map(side=>{
+        const foot=a.feet?.[side]??point((side?1:-1)*m.spread,0);
+        return offset(foot,(q?-68:0)+a.sit*46+12*a.energy*a.jump/(a.jump+1),0,foot.angle);
+      });
+      const planted=biped(a),assist=planted&&a.model.reachAssist===true;
+      const goals=[0,1].map(side=>gripGoal(a,world,side));
+      if(planted){
+        a.reachIssues=[];
+        const pose=joint.hip?local(hip,joint.hip):hip;
+        hip.y+=supportedHip(a,pose,feet)-pose.y;
+      }
+      if(assist)reachBody(a,hip,feet,goals);
       const hipWorld=add('hip',hip);
       const chest=add('chest',q?point(m.body,0):point(0,-m.body),hipWorld);
       const neck=add('neck',q?point(m.head*.5,-m.head*.27):point(0,-m.head*.17),chest);
       const head=add('head',point((q?.47:.17)*m.head+6*a.look,
-        -(q?.41:.74)*m.head+3*a.nod, -tilt*.7-11*a.look+16*a.nod+2.1*a.swing+(a.gaze||0)*23),neck);
+        -(q?.41:.74)*m.head+3*a.nod, -hip.angle*.7-11*a.look+16*a.nod+2.1*a.swing+(a.gaze||0)*23),neck);
       add('face',point(m.head*.18,0),head);
       add('eye',point(m.head*.33,-.05*m.head,0,1,max(.03,1-a.blink)),head);
       add('mouth',point(m.head*.42,.32*m.head,0,1,1+a.mouth*1.2),head);
@@ -324,9 +471,9 @@ const Rig=(()=>{
       const hp=inverse(root,hipWorld),sh=inverse(root,chest);
       for(const side of [0,1]){
         const far=!side,sign=far?-1:1;
-        const foot=a.feet?.[side]??point(sign*m.spread,0);
-        const f=offset(foot,(q?-68:0)+a.sit*46+12*a.energy*a.jump/(a.jump+1),0,foot.angle);
-        const leg=offset(hp,sign*m.spread*.50,3);
+        const f=feet[side];
+        // The near thigh is drawn from hip, the far one from farHip.
+        const leg=planted&&!far?hp:offset(hp,sign*m.spread*.50,3);
         const knee=elbow(leg,offset(f,0,-10),m.leg,q?1:-1);
         if(far)add('farHip',leg);
         add(far?'farKnee':'knee',knee);
@@ -340,28 +487,35 @@ const Rig=(()=>{
           add(far?'farFrontFoot':'frontFoot',plant);
           add(far?'farFrontKnee':'frontKnee',elbow(base,plant,m.leg,-1));
         }
-        const shoulder=offset(sh,-sign*m.spread*.74,10+side*3);
-        const swing=sign*a.swing;
+        const goal=goals[side],shoulder=shoulderAt(sh,m,side);
+        const aided=assist&&goal!==null;
+        if(aided)reachShoulder(shoulder,goal,m.arm);
+        // Only the relaxed arms change. Keep head and tail follow-through,
+        // explicit waves and the final wrist target independent of this gain.
+        const swing=sign*a.swing*clamp(style.swing??1);
         let hand=offset(shoulder,24+70*swing+18*bend,1.38*m.arm-26*abs(swing)-13*bend);
         if(a.wave&&!far)hand=point(mix(hand.x,shoulder.x+40+40*a.waveAngle,a.wave),
           mix(hand.y,shoulder.y-1.5*m.arm,a.wave),32*a.waveAngle);
-        const p=world.props[a.grip]||a.reach?.prop;
-        const weight=a.grip?a.weight:a.reach?.weight||0;
-        const hands=a.grip?a.hands:a.reach?.hands;
-        if(!a.driven&&weight>0&&(!far||hands===2)){
-          let dest;
-          if(p){
-            const grips=p.model.grips||[];
-            const grip=grips[far?1:0]||grips[0]||[0,0];
-            dest=local(p.root,point(...grip));
-          }else if(a.reach.points)dest=a.reach.points[far?1:0];
-          else dest=point(...a.reach.to);
-          const hold=inverse(root,dest);
-          hand=point(mix(hand.x,hold.x,weight),mix(hand.y,hold.y,weight),weight*12);
+        if(goal){
+          const w=goal.weight;
+          hand=point(mix(hand.x,goal.x,w),mix(hand.y,goal.y,w),w*12);
+          // Approach a high grip on an arc instead of passing through the
+          // shoulder. Both endpoints stay exact, including at a handoff.
+          if(aided){
+            const above=smooth((shoulder.y-goal.y)/(.42*m.arm));
+            const close=smooth((.65-(goal.x-shoulder.x)/m.arm)/.9);
+            hand.x+=3*m.arm*w*(1-w)*above*close;
+          }
         }
-        add(far?'farShoulder':'shoulder',shoulder);
-        add(far?'farElbow':'elbow',elbow(shoulder,hand,m.arm,1));
-        add(far?'farHand':'hand',hand);
+        const base=add(far?'farShoulder':'shoulder',shoulder);
+        add(far?'farElbow':'elbow',elbow(shoulder,hand,m.arm,1,aided));
+        const wrist=add(far?'farHand':'hand',hand);
+        if(planted&&goal?.weight>1e-6){
+          const u=inverse(root,base),v=inverse(root,wrist);
+          const distance=hypot(v.x-u.x,v.y-u.y),reach=2*m.arm;
+          const code=distance>reach+.0001?'overreach':distance<.22*m.arm?'folded':null;
+          if(code)a.reachIssues.push({side:far?'far':'near',code,distance,reach});
+        }
         add(far?'farWing':'wing',point(-10,0,(far?18:-15)+
           (bird?33:15)*(a.flap||.32*sin(t*7))+a.wave*40),chest);
       }
@@ -397,8 +551,14 @@ const Rig=(()=>{
       a.at[1]-=a.jump;
       a.root=transform(a);
       a.root.sx*=1-.42*a.turn;
-      const cycle=(state.ms+a.model.id.length*313)%3560;
-      a.blink=clamp(max(a.blink,1-abs(cycle-3280)/91));
+      const style=motionStyle(a),interval=style.blink_ms??3560;
+      a.bob*=style.bob??1;
+      // The same clock drives breathing and automatic blinks on both pages.
+      // Turning off the latter must leave explicitly cued blinks intact.
+      if(interval>0){
+        const cycle=(state.ms+a.model.id.length*313)%interval;
+        a.blink=clamp(max(a.blink,1-abs(cycle-(interval-280))/91));
+      }
     }
     for(const p of Object.values(props)){
       if(p.link){

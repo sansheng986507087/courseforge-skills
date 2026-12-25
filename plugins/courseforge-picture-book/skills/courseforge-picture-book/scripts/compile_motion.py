@@ -154,7 +154,7 @@ def clips_for(actions, track):
         for k in ("steps", "syllables", "cycles"):
             if k in a:
                 check(type(a[k]) is int and 1 <= a[k] <= 500, f"{name} 的 {k} 应为正整数，至多 500")
-        check(a.get("hands", 2) in (1, 2), f"{name} 只能用一只手或两只手")
+        check(type(a.get("hands", 2)) is int and a.get("hands", 2) in (1, 2), f"{name} 只能用一只手或两只手")
         for k in ("to", "offset"):
             if k in a:
                 pair(a[k], name + "." + k)
@@ -253,7 +253,20 @@ class MotionBook:
         if "image" in part:
             part["image"] = self.asset(part["image"])
         shape = part.get("shape", "image" if "image" in part else "ellipse")
-        check(shape in {"rect", "ellipse", "path", "image"}, f"{label} 未知形状")
+        check(shape in {"rect", "ellipse", "path", "image", "limb"}, f"{label} 未知形状")
+        if shape == "limb":
+            check(not set(part).intersection({"image", "pivot", "at", "angle", "path", "size"}),
+                  label + " limb 只按三个挂点绘制，不能叠加图片或另设位置")
+            controls = [ident(part.get(name), label + "." + name) for name in ("on", "via", "end")]
+            check(len(set(controls)) == 3 and all(node in anchors for node in controls),
+                  label + " limb 需要三个不同的有效挂点")
+            widths = array(part.get("widths"), label + ".widths")
+            check(len(widths) == 3, label + " limb 需要三个位置的直径")
+            for width in widths:
+                num(width, label + ".widths", .001, 1e4)
+            num(part.get("scale", 1), label + ".scale", .001, 100)
+            num(part.get("opacity", 1), label + ".opacity", 0, 1)
+            num(part.get("strokeWidth", 1), label + ".strokeWidth", .001, 1e4)
         for k in ("fill", "stroke"):
             if k in part:
                 paint = part[k]
@@ -278,7 +291,7 @@ class MotionBook:
                   f"{label} 需要 SVG 路径数据")
         if shape == "image":
             check("image" in part, f"{label} 缺少图片")
-        if "end" in part:
+        if "end" in part and shape != "limb":
             check("size" in part, f"{label} 跨关节部件需要 size")
 
     @staticmethod
@@ -321,7 +334,7 @@ class MotionBook:
             check(kind == "actors", "poses 只能用于角色")
             check(drawings is not None, "完整原画角色需要 poseTrack")
             drawings[key] = module("drawings").define(value, ident, pair)
-        for k in ("metrics", "palette"):
+        for k in ("metrics", "palette", "motionStyle"):
             if k in obj or k in model:
                 value[k] = {**mapping(model.get(k, {}), k), **mapping(obj.get(k, {}), k)}
         pair(value.get("at"), key + ".at")
@@ -335,16 +348,33 @@ class MotionBook:
         if kind == "actors":
             if "model3d" in value:
                 value["model3d"] = module("mesh_asset").bind(self, value["model3d"], ACTIONS - {"motionClip"})
+                if "timeline" in value["model3d"]:
+                    check(value.get("rig", "free") == "free" and "poses" not in value,
+                          key + " 整段蒙皮动作不能再叠加内置骨架或换姿")
                 anchors.update(value["model3d"]["sockets"])
                 value.setdefault("rig", "free")
             rig = value.setdefault("rig", "biped")
             check(rig in ("biped", "quadruped", "flyer", "free"), key + " 的骨架类型无效")
+            if "motionStyle" in value:
+                style = value["motionStyle"]
+                ranges = {"stride": (.5, 1.25), "lift": (.4, 1.4), "swing": (0, 1), "bob": (0, 1.2),
+                          "blink_ms": (1200, 12000), "breath": (0, 1.3)}
+                check(rig != "free" and "model3d" not in value and set(style) <= set(ranges),
+                      key + " motionStyle 仅支持内置二维骨架的动作参数")
+                for field, amount in style.items():
+                    if field == "blink_ms" and type(amount) in (int, float) and amount == 0:
+                        continue
+                    num(amount, key + ".motionStyle." + field, *ranges[field])
+            if "reachAssist" in value:
+                check(rig == "biped" and "model3d" not in value and type(value["reachAssist"]) is bool,
+                      key + " reachAssist 仅用于二维双足角色，请填布尔值")
             if rig != "free":
                 anchors.update(ANCHORS)
             for k, v in value.get("metrics", {}).items():
                 num(v, key + "." + k, .01)
             array(value.get("hide", []), "hide")
         else:
+            check("motionStyle" not in value and "reachAssist" not in value, key + " 道具不能设置角色动作参数")
             if "size" in value:
                 pair(value["size"], key + ".size", True)
             if "pivot" in value:
@@ -510,6 +540,8 @@ class MotionBook:
         base = deepcopy(scene) if spread else None
         if base:
             base.pop("lines", None)
+        if version == 2:
+            module("mesh_asset").sync_page(scene, page["id"], track["duration"])
         scene.update(id=page["id"], actions=actions)
         record = dict(id=page["id"], version=version, scene=scene, track=track, audio=audio,
                       poster_ms=round(num(spec.get("poster_ms", 0), "poster_ms", 0, track["duration"])))
@@ -547,6 +579,7 @@ class MotionBook:
         scene.update(id=page["id"], actions=actions, view=[w / 2, w / 2])
         shift = lead["duration"]
         scene["elapsed"] = shift
+        module("mesh_asset").sync_page(scene, page["id"], track["duration"], lead_id, shift)
         history = [{**deepcopy(a), "id": "prev." + a["id"], "ms": a["ms"] - shift} for a in lead["actions"]]
         record = dict(id=page["id"], version=2, scene=scene, track=track, audio=audio, history=history,
                       spread=dict(partner=lead_id, side="right"),
@@ -603,11 +636,23 @@ def validate(actions, scene, anchors, start=None, bindings=None, drawings=()):
     # performed late on the first page. A release must not silently rebind it.
     if bindings is None:
         bindings = {}
+    performed = {key: a["model3d"] for key, a in actors.items() if "timeline" in a.get("model3d", {})}
+
+    def contact(actor, joint, tag, hands):
+        if actor not in performed:
+            return
+        model = performed[actor]
+        check(isinstance(joint, str) and joint in model["sockets"], tag + " 需要实际蒙皮挂点 joint 或 toJoint")
+        palms = model.get("hands")
+        check(not palms or joint in palms, tag + " 请用 hands 声明的掌心挂点")
+        check(hands == 1 or palms, tag + " 双手持物请同时声明两个掌心挂点 hands，单手用 hands: 1")
+
     for prop in ([] if start is not None else scene["props"]):
         if "heldBy" in prop:
             actor = ident(prop["heldBy"], "heldBy")
             check(actor in actors and actor not in held, "开场持物角色不存在或手已占用")
-            check(prop.get("hands", 2) in (1, 2), "初始持物需要一只或两只手")
+            check(type(prop.get("hands", 2)) is int and prop.get("hands", 2) in (1, 2), "初始持物需要一只或两只手")
+            contact(actor, prop.get("joint"), prop["id"], prop.get("hands", 2))
             check(actor not in drawings or "joint" in prop, f"{actor} 开场持物请指定原画挂点 joint")
             if "joint" in prop:
                 check(ident(prop["joint"], "joint") in anchors[actor], "开场持物的挂点不存在")
@@ -633,6 +678,9 @@ def validate(actions, scene, anchors, start=None, bindings=None, drawings=()):
             check(ident(actor, tag + ".actor") in actors, f"{tag} 找不到角色 {actor}")
         if target is not None:
             check(ident(target, tag + ".target") in anchors, f"{tag} 找不到目标 {target}")
+        if (actor in performed and verb not in {"grab", "place", "give", "release", "throw", "drop", "glint"}) or (
+                verb == "keyframes" and target in performed):
+            raise ValueError(f"{tag} 的 {verb} 与 timeline 重复驱动角色，请将位移、表情和肢体表演烘焙到同一片段")
         if verb == "motionClip":
             model = actors.get(actor, {}).get("model3d")
             check(model is not None, tag + " 需要带 model3d 的角色")
@@ -693,6 +741,7 @@ def validate(actions, scene, anchors, start=None, bindings=None, drawings=()):
             reserve(("hold", actor), a)
             if verb == "grab":
                 check(actor not in held and target not in held.values(), f"{tag} 手或道具已被占用")
+                contact(actor, a.get("joint"), tag, a.get("hands", 2))
                 check(actor not in drawings or "joint" in a, f"{tag} 请指定原画挂点 joint")
                 if "joint" in a:
                     check(ident(a["joint"], "joint") in anchors[actor], f"{tag} 未知持物挂点")
@@ -710,6 +759,7 @@ def validate(actions, scene, anchors, start=None, bindings=None, drawings=()):
                 recipient = ident(a.get("toActor"), tag + ".toActor")
                 check(recipient in actors and recipient not in held, tag + " 接收角色不存在或手已占用")
                 reserve(("hold", recipient), a)
+                contact(recipient, a.get("toJoint"), tag, a.get("hands", 2))
                 check(recipient not in drawings or "toJoint" in a,
                       f"{tag} 接收原画角色请指定接物挂点 toJoint")
                 if "toJoint" in a:

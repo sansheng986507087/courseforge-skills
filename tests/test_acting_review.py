@@ -67,7 +67,8 @@ class ActingGeometry(unittest.TestCase):
     # records which viewport and times were requested, without making images.
     def sample(self, body):
         engine = "\n".join(path.read_text(encoding="utf-8") for path in [
-            MOTION / "pose.js", MOTION / "transport.js", SCRIPTS / "acting.js", SCRIPTS / "inspect_frames.js"])
+            MOTION / "pose.js", MOTION / "transport.js", SCRIPTS / "acting.js",
+            SCRIPTS / "inspect_grips.js", SCRIPTS / "inspect_frames.js"])
         geometry = """
 const narrow=[];
 const context={getImageData:()=>({width:1,height:1,data:[0,0,0,0]}),drawImage(){},fillRect(){},fillText(){}};
