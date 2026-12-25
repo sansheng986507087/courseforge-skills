@@ -1,6 +1,6 @@
 {
   "name": "courseforge-picture-book",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "制作可离线翻页的绘本，支持跨页动画、逐肢表演、朗读字幕、整本连播和互动练习。",
   "author": {
     "name": "sansheng986507087"

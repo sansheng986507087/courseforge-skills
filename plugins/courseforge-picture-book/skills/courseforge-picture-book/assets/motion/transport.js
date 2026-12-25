@@ -78,6 +78,23 @@ function transport(onFrame,onState,onError,onEnd){
   let sheet=null,driver=null,playing=false,volume=true,rate=1,ms=0;
   let generation=0,prepared=false,resetting=false,ending=false;
   let token=0,id=0,wall=false,anchor=null,pending=false,waitingForPlay=false;
+  let cancelStart=null;
+  // Some engines leave play() pending forever when they cannot decode a data
+  // URL. Bound that wait as well as the wait for the first decoded frame.
+  async function startAudio(){
+    const playingMedia=media.play();
+    let timer,abort;
+    const stalled=new Promise((_,reject)=>{
+      abort=()=>reject(Error('音频未能启动'));
+      timer=setTimeout(abort,1800);
+    });
+    cancelStart=abort;
+    try{await Promise.race([playingMedia,stalled])}
+    finally{
+      clearTimeout(timer);
+      if(cancelStart===abort)cancelStart=null;
+    }
+  }
   function state(){
     return {page:sheet?.id??'cover',ms,playing,rate,volume,wall,
       duration:sheet?.score.duration||0,ready:prepared,ending,resetting,waiting:waitingForPlay};
@@ -90,6 +107,7 @@ function transport(onFrame,onState,onError,onEnd){
   }
   function stopClock(){
     cancelAnimationFrame(id);id=0;++token;waitingForPlay=false;
+    cancelStart?.();cancelStart=null;
     media.pause();anchor=null;
   }
   function push(){
@@ -128,7 +146,7 @@ function transport(onFrame,onState,onError,onEnd){
         // Browser play() can resolve before the audio clock has advanced.
         // Keep the reader at the prepared pose through that gap.
         const from=media.seeking?ms*.001:media.currentTime;
-        await media.play();
+        await startAudio();
         const until=performance.now()+1800;
         while(own===token&&!media.ended&&(media.seeking||media.currentTime<=from+.0002)){
           if(media.error||performance.now()>until)throw Error('等待音频启动超时');

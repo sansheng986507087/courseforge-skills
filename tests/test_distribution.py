@@ -33,6 +33,60 @@ class Distribution(unittest.TestCase):
                 self.assertIn("name: " + item["name"] + "\n", skill.read_text(encoding="utf-8"))
 
     @unittest.skipUnless(shutil.which("node"), "需要 Node.js")
+    def test_media_that_never_starts_cannot_freeze_a_page(self):
+        script = CLOCK.read_text(encoding="utf-8") + r"""
+const assert=require("node:assert/strict");
+let now=0,seq=0;
+const schedule=new Map(),raf=new Map();
+const setTimeout=fn=>(schedule.set(++seq,fn),seq);
+const clearTimeout=id=>schedule.delete(id);
+const performance={now:()=>now};
+const requestAnimationFrame=fn=>(raf.set(++seq,fn),seq);
+const cancelAnimationFrame=id=>raf.delete(id);
+const audio={currentTime:0,paused:true,addEventListener(){},load(){},removeAttribute(){},
+  play(){this.paused=false;return new Promise(()=>{})},pause(){this.paused=true}};
+const document={createElement:()=>audio};
+const leaf=id=>({id,audio:"data:audio/wav;base64,test",score:{scene:{id},duration:2000,clips:[]}});
+const player=transport(()=>{},()=>{},assert.fail,()=>{});
+(async()=>{
+  const old=player.select(leaf('first'));
+  await Promise.resolve();
+  assert.ok(player.state().waiting);
+  await player.select(leaf('second'),false);
+  await old;
+  assert.equal(schedule.size,0);
+  assert.equal(player.state().page,'second');
+  assert.equal(player.state().wall,false);
+  const loading=player.begin();
+  assert.equal(schedule.size,1);
+  [...schedule.values()][0]();
+  await loading;
+  assert.equal(schedule.size,0);
+  assert.equal(player.state().waiting,false);
+  assert.equal(player.state().wall,true);
+  assert.equal(audio.paused,true);
+  now=410;
+  assert.equal(player.inspect().sourceMs,410);
+  player.pause();
+  assert.equal(raf.size,0);
+  assert.equal(player.state().ms,410);
+  const retry=player.toggleSound();
+  await retry;
+  audio.play=function(){this.paused=false;this.currentTime+=.035;return Promise.resolve()};
+  await player.begin();
+  assert.equal(player.state().wall,false);
+  assert.equal(player.inspect().mediaPaused,false);
+  assert.equal(schedule.size,0);
+  player.select(null);
+  assert.equal(raf.size,0);
+  process.stdout.write("complete");
+})().catch(e=>{console.error(e);process.exitCode=1});
+"""
+        result = subprocess.run(["node", "-"], input=script, encoding="utf-8",
+                                timeout=10, stdout=subprocess.PIPE, check=True)
+        self.assertEqual(result.stdout, "complete")
+
+    @unittest.skipUnless(shutil.which("node"), "需要 Node.js")
     def test_absolute_time_and_legacy_cues(self):
         # Exercise the actual code the builder embeds, with no wall clock.
         script = CLOCK.read_text(encoding="utf-8") + r"""
