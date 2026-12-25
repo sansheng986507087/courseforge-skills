@@ -20,7 +20,7 @@ const btn=(cls,desc,symbol,fn)=>{
 };
 const durationText=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
 
-// "spoken" shows only the prefix actually heard, and removes it during silence.
+// "spoken" follows the current word interval and clears gaps between phrases.
 // Keep the original paragraph only in the legacy full-text mode.
 function spokenCursor(row,caption,seek){
   const {text,words}=row.track;
@@ -58,6 +58,7 @@ function attach(bundle){
   const visible=()=>thumbs.flatMap((thumb,i)=>thumb.getAttribute('aria-current')==='page'?[i]:[]);
   const options=bundle.playback||{},captionMode=options.captions||'line';
   const strict=captionMode!=='line';
+  const fallbackCaptions=captionMode==='spoken'&&options.fallbackCaptions===true;
   root.classList.toggle('timed-captions',strict);
   let autoTurn=false;
   const panel=ui('section','listen');
@@ -191,8 +192,11 @@ function attach(bundle){
   }
   function reading(state){
     const row=rows[active];
+    // A timed, intentionally soundless presentation keeps its own clock.
+    // Failed media may use that clock only with a verified non-silent track.
+    const blocked=row?.audio&&state.wall;
     return state.playing&&!state.resetting&&!state.waiting&&!folding&&!drag&&!document.hidden&&
-      !row?.track.silent&&!(row?.audio&&state.wall);
+      !row?.track.silent&&(!blocked||fallbackCaptions&&row.verifiedSignal);
   }
   function update(state){
     const focused=rows[active],pair=visible();
@@ -224,10 +228,14 @@ function attach(bundle){
     selectPages.hidden=pair.filter(available).length<2;
     const symbol=state.playing?'pause':end?'back':'play';
     play.innerHTML=icon(symbol);mark(play,state.playing?'暂停':end?'再看一遍':'播放');
-    sound.hidden=!focused?.audio;word.hidden=!pair.some(i=>available(i)&&rows[i].track.words.length);
+    sound.hidden=!focused?.audio||fallbackCaptions&&!!focused.track.silent;
+    word.hidden=!pair.some(i=>available(i)&&rows[i].track.words.length);
     review.querySelectorAll('button').forEach(b=>b.disabled=folding);
     const canHear=state.volume&&!state.wall;
-    sound.innerHTML=icon(canHear?'sound':'quiet');mark(sound,canHear?'静音':'打开声音');
+    const retry=fallbackCaptions&&!sound.hidden&&state.wall;
+    sound.classList.toggle('listen-retry',retry);
+    sound.innerHTML=retry?'<span>重试<br>声音</span>':icon(canHear?'sound':'quiet');
+    mark(sound,retry?'重试声音':canHear?'静音':'打开声音');
     speed.textContent=state.rate+'×';mark(speed,'当前 '+state.rate+' 倍，点击切换');
     if(strict)word.hidden=true;
     word.textContent=full?'跟读':'全文';mark(word,full?'显示跟读字幕':'显示全文');
@@ -259,8 +267,9 @@ function attach(bundle){
     row.loading=(async()=>{
       try{
         if(row.audio&&(captionMode==='spoken'||row.scene.actions.some(c=>c.sounds))){
-          await checkSignal(row,row.audio);
+          const nonSilent=await checkSignal(row,row.audio);
           if(disposed||row.ticket!==ticket||!available(i))return;
+          row.verifiedSignal=nonSilent===true;
         }
         const raw=row.scene.stillOnly?()=>{}:await createScene(row,bundle.pool,cv,cache);
         const score=compile(row);

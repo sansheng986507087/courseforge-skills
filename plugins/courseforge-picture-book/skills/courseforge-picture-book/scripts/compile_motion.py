@@ -45,7 +45,7 @@ def ident(s, where):
 
 
 def num(x, name, low=-1e7, high=1e7):
-    check(type(x) in (int, float) and math.isfinite(x) and low <= x <= high, f"{name} 应在 {low} 到 {high} 之间")
+    check(type(x) in (int, float) and low <= x <= high and math.isfinite(x), f"{name} 应在 {low} 到 {high} 之间")
     return x
 
 
@@ -137,6 +137,12 @@ def clips_for(actions, track):
         seen.add(name)
         verb = ident(a.get("action"), name + " 的动作名")
         check(verb in ACTIONS or verb in module("performance").PHRASES, f"{name} 未知动作 {verb}")
+        if "interpolation" in a:
+            check(verb == "keyframes" and a["interpolation"] in ("smooth", "step"),
+                  f"{name}.interpolation 仅用于 keyframes，可选 smooth 或 step")
+        if "toJoint" in a:
+            check(verb in ("give", "handOver"), f"{name}.toJoint 只用于交接动作")
+            ident(a["toJoint"], name + ".toJoint")
         start = locate(track, a.get("cue"))
         check(("until" in a) != ("duration_ms" in a), f"{name} 需要 duration_ms 或 until，二选一")
         span = locate(track, a["until"]) - start if "until" in a else round(num(a["duration_ms"], name + " 时长", 1))
@@ -276,7 +282,7 @@ class MotionBook:
             check("size" in part, f"{label} 跨关节部件需要 size")
 
     @staticmethod
-    def perform(spec, scene, track):
+    def perform(spec, scene, track, pose_actions=()):
         clips = clips_for(spec.get("actions", []), track)
         speaker = spec.get("speaker")
         if speaker is not None:
@@ -288,9 +294,18 @@ class MotionBook:
             clips.append(dict(id=key, actor=speaker, action="speak", ms=0, span=track["duration"],
                               order=len(clips), sounds=[] if track.get("silent") else
                               [[w["ms"], w["stop"]] for w in track["words"]]))
+        if pose_actions:
+            # Socket positions must already exist when a simultaneous grab or
+            # release samples the initial transform. Keep authored clip IDs stable.
+            generated = clips_for(pose_actions, track)
+            ids = {a["id"] for a in clips}
+            for a in generated:
+                check(a["id"] not in ids, "原画动作 ID 冲突 " + a["id"])
+                a["order"] -= len(generated)
+            clips = generated + clips
         return module("performance").timeline(clips, scene)
 
-    def entity(self, obj, kind, seen):
+    def entity(self, obj, kind, seen, drawings=None):
         mapping(obj, kind)
         key = ident(obj.get("id"), kind + ".id")
         check(key not in seen, f"对象 ID 重复 {key}")
@@ -302,6 +317,10 @@ class MotionBook:
             check(ref in library, f"{key} 找不到模型 {ref}")
             model = mapping(library[ref], ref)
         value = deepcopy({**model, **obj})
+        if "poses" in value:
+            check(kind == "actors", "poses 只能用于角色")
+            check(drawings is not None, "完整原画角色需要 poseTrack")
+            drawings[key] = module("drawings").define(value, ident, pair)
         for k in ("metrics", "palette"):
             if k in obj or k in model:
                 value[k] = {**mapping(model.get(k, {}), k), **mapping(obj.get(k, {}), k)}
@@ -362,7 +381,7 @@ class MotionBook:
             check(value.get("parts"), key + " 自定义骨架至少需要一个部件")
         return value, anchors
 
-    def scene(self, spec, wide=False):
+    def scene(self, spec, wide=False, drawings=None):
         out = {"size": pair(spec.get("size", [1440, 1080]), "size", True),
                "paper": spec.get("paper", "#fff8e9"), "actors": [], "props": []}
         check(max(out["size"]) <= 16384 and .5 <= out["size"][0]/out["size"][1] <= (4 if wide else 2), "舞台尺寸无效")
@@ -380,7 +399,7 @@ class MotionBook:
                     entries.append({"at": [0, 0], "size": list(out["size"]), "pivot": [0, 0],
                                     "z": 300 if depth == "front" else -300, **layer})
             for obj in entries:
-                item, anchors = self.entity(obj, group, seen)
+                item, anchors = self.entity(obj, group, seen, drawings)
                 sockets[item["id"]] = anchors
                 out[group].append(item)
         if "narrowFocus" in spec:
@@ -389,6 +408,17 @@ class MotionBook:
             check(focus and all(ident(key, "narrowFocus") in sockets for key in focus),
                   "narrowFocus 请指定本跨页已有的角色或道具")
             out["narrowFocus"] = focus
+        if "narrowFrame" in spec:
+            check(wide and "narrowFocus" in out, "narrowFrame 仅用于设有 narrowFocus 的联动跨页左页")
+            frame = mapping(spec["narrowFrame"], "narrowFrame")
+            unknown = set(frame) - {"scale", "anchorY", "panX"}
+            check(not unknown, "narrowFrame 含未知字段 " + "、".join(sorted(unknown)))
+            width, height = out["size"]
+            out["narrowFrame"] = {
+                "scale": num(frame.get("scale"), "narrowFrame.scale", .5, 1),
+                "anchorY": num(frame.get("anchorY"), "narrowFrame.anchorY", 0, height),
+                "panX": num(frame.get("panX", 0), "narrowFrame.panX", -width/4, width/4),
+            }
         if "obstacles" in spec:
             out["obstacles"] = []
             for area in array(spec["obstacles"], "obstacles"):
@@ -405,6 +435,12 @@ class MotionBook:
                     check(all(ident(joint, name + ".joint") in sockets[key] for key in targets), name + " 检查挂点无效")
                 out["obstacles"].append(dict(id=name, rect=rect, targets=targets, joints=points))
         return out, sockets
+
+    def animate(self, spec, scene, track, drawings, previous=None):
+        if not drawings and "poseTrack" not in spec:
+            return self.perform(spec, scene, track), {}
+        generated, final = module("drawings").timeline(spec, drawings, track, locate, previous or {})
+        return self.perform(spec, scene, track, generated), final
 
     def classic(self, data):
         # The original two one-page illustrations are optional legacy art.
@@ -427,10 +463,15 @@ class MotionBook:
         spec = self.object(motion, "motion")
         version = spec.get("version", 2)
         check(type(version) is int and version in (1, 2), "仅支持第 1、2 版动作稿")
+        check("poseTrack" not in spec or version == 2, "poseTrack 需要第 2 版动作稿")
+        check("poses" not in spec, "poses 请写在角色对象内，动作稿使用 poseTrack")
         check(spec.get("page", page["id"]) == page["id"], "动作稿的页 ID 与书稿不同")
         if "continues" in spec:
             return self.continuation(page, spec, index)
         spread = spec.get("spread", False)
+        if "narrowFrame" in spec:
+            check(version == 2 and spread is True and "narrowFocus" in spec,
+                  "narrowFrame 仅用于设有 narrowFocus 的联动跨页左页")
         check(spread in (True, False), "spread 只能为 true 或 false")
         check(not spread or version == 2, "跨页场景需要第 2 版动作稿")
         if spread:
@@ -445,10 +486,11 @@ class MotionBook:
             actions = clips_for(scene.pop("actions", []), track)
             check_classic(actions, scene)
         else:
-            scene, anchors = self.scene(spec, wide=spread)
-            actions = self.perform(spec, scene, track)
+            drawings = {}
+            scene, anchors = self.scene(spec, wide=spread, drawings=drawings)
+            actions, final = self.animate(spec, scene, track, drawings)
             bindings = {}
-            held = validate(actions, scene, anchors, bindings=bindings)
+            held = validate(actions, scene, anchors, bindings=bindings, drawings=drawings)
             if "lines" in spec:
                 scene["lines"] = spec["lines"]
         if "lines" in scene:
@@ -474,6 +516,7 @@ class MotionBook:
         if spread:
             scene["view"] = [0, w / 2]
             self.spreads[page["id"]] = dict(base=base, anchors=anchors, held=held, bindings=bindings, actions=actions,
+                                            drawings=drawings, final=final,
                                             duration=track["duration"], record=record, index=index)
         self.pages.append(record)
 
@@ -485,13 +528,14 @@ class MotionBook:
         check("partner" not in lead, f"{lead_id} 的跨页场景已有右页")
         check(index is None or lead["index"] is None or index == lead["index"] + 1,
               f"跨页右页需要紧跟在 {lead_id} 之后")
-        extra = set(spec) & {"actors", "props", "background", "size", "paper", "spread", "layers", "obstacles", "narrowFocus"}
+        extra = set(spec) & {"actors", "props", "background", "size", "paper", "spread", "layers",
+                             "obstacles", "narrowFocus", "narrowFrame"}
         check(not extra, "跨页右页沿用左页的舞台，请删去 " + "、".join(sorted(extra)))
         check(spec.get("version", 2) == 2, "跨页场景需要第 2 版动作稿")
         track, audio = self.track(page, spec)
         scene = deepcopy(lead["base"])
-        actions = self.perform(spec, scene, track)
-        lead["held"] = validate(actions, scene, lead["anchors"], lead["held"], lead["bindings"])
+        actions, _ = self.animate(spec, scene, track, lead["drawings"], lead["final"])
+        lead["held"] = validate(actions, scene, lead["anchors"], lead["held"], lead["bindings"], lead["drawings"])
         if "lines" in spec:
             scene["lines"] = spec["lines"]
             lines = array(scene["lines"], "lines")
@@ -550,7 +594,7 @@ def check_keys(a, anchors):
             num(v, tag + "." + k, 0, 1) if k == "opacity" else num(v, tag + "." + k)
     check(frames[0]["t"] == 0 and frames[-1]["t"] == 1, tag + " 关键帧应从 0 到 1")
 
-def validate(actions, scene, anchors, start=None, bindings=None):
+def validate(actions, scene, anchors, start=None, bindings=None, drawings=()):
     """Check holds and channel overlaps. Returns who holds what at the end of the page."""
     actors = {i["id"]: i for i in scene["actors"]}
     props = {i["id"] for i in scene["props"]}
@@ -564,6 +608,7 @@ def validate(actions, scene, anchors, start=None, bindings=None):
             actor = ident(prop["heldBy"], "heldBy")
             check(actor in actors and actor not in held, "开场持物角色不存在或手已占用")
             check(prop.get("hands", 2) in (1, 2), "初始持物需要一只或两只手")
+            check(actor not in drawings or "joint" in prop, f"{actor} 开场持物请指定原画挂点 joint")
             if "joint" in prop:
                 check(ident(prop["joint"], "joint") in anchors[actor], "开场持物的挂点不存在")
                 pair(prop.get("offset", [0, 0]), "offset")
@@ -648,6 +693,7 @@ def validate(actions, scene, anchors, start=None, bindings=None):
             reserve(("hold", actor), a)
             if verb == "grab":
                 check(actor not in held and target not in held.values(), f"{tag} 手或道具已被占用")
+                check(actor not in drawings or "joint" in a, f"{tag} 请指定原画挂点 joint")
                 if "joint" in a:
                     check(ident(a["joint"], "joint") in anchors[actor], f"{tag} 未知持物挂点")
                     bindings[actor] = a["joint"]
@@ -664,6 +710,14 @@ def validate(actions, scene, anchors, start=None, bindings=None):
                 recipient = ident(a.get("toActor"), tag + ".toActor")
                 check(recipient in actors and recipient not in held, tag + " 接收角色不存在或手已占用")
                 reserve(("hold", recipient), a)
+                check(recipient not in drawings or "toJoint" in a,
+                      f"{tag} 接收原画角色请指定接物挂点 toJoint")
+                if "toJoint" in a:
+                    joint = ident(a["toJoint"], tag + ".toJoint")
+                    check(joint in anchors[recipient] and
+                          (recipient not in drawings or not joint.startswith("pose.")),
+                          tag + " 找不到接收挂点 toJoint")
+                    bindings[recipient] = joint
                 held[recipient] = target
             if verb in ("release", "place", "give", "throw", "drop"):
                 held.pop(actor)

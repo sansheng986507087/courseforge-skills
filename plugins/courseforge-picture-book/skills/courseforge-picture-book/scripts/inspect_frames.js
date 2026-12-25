@@ -53,14 +53,14 @@ const inspectFrames=(()=>{
     }
     g.samples++;
   }
-  return async function inspect(page,pool,{fps,frames}){
+  return async function inspect(page,pool,{fps,frames,acting,number,moments=[]}){
     const {scene,track,id}=page,duration=track.duration;
     const out={id,duration,samples:0,holds:0,plants:0,maxGripError:0,maxFootSlide:0,renderers:[],
       issues:[],frames:[]},seen=new Set();
-    function flag(level,code,time,detail){
+    function flag(level,code,time,detail,actor){
       const key=code+'|'+detail;
       if(seen.has(key))return;
-      seen.add(key);out.issues.push({level,code,ms:Math.round(time),detail});
+      seen.add(key);out.issues.push({level,code,ms:Math.round(time),detail,...(actor?{actor}:{})});
     }
     if(page.audio){
       const signal=await checkSignal(page,pool[page.audio]);
@@ -99,6 +99,18 @@ const inspectFrames=(()=>{
           if(e>1)flag('error','placement',c.end,c.target+' 与落点相差 '+e.toFixed(2)+'，核对 '+c.actor+' 的挂点轨迹和松手时刻');
         }
       }
+      if(c.action==='give'&&c.toJoint){
+        // Compare the declared handoff locations at the *same* instant. Looking
+        // at the catcher's grip alone would miss an item teleporting at release.
+        const state=Rig.sample(scene,[...score.history,...score.clips.filter(q=>q.start<=c.end)],c.end);
+        const receiver=state.actors[c.toActor],p=state.props[c.target];
+        const before=c.wasLinked?c.landing:Rig.local(receiver.root,Rig.point(...c.endRelative));
+        const origin=Array.isArray(before)?Rig.point(...before):before;
+        const grip=Rig.local({...p.root,x:origin.x,y:origin.y},Rig.point(...(p.model.grips?.[0]||[0,0])));
+        const delta=diff(grip,receiver.nodes[c.toJoint]);
+        if(delta>1)flag('error','handoff',c.end,c.target+' 交接时相距 '+delta.toFixed(2)+
+          '，核对双方握持位置与接收挂点 '+c.toActor+' / '+c.toJoint);
+      }
       if(legged(model)&&travel(c)){
         gaits.set(c,gait(c,model));
         // Fixed-rate sampling alone aliases short/fast steps. Always inspect
@@ -118,6 +130,22 @@ const inspectFrames=(()=>{
     for(const [key,item] of cache)images[key]=await item;
     const coverage=page.version===2?StageArt.stage(tiny,scene,images,true):null;
     const last=new Map(),seenPoses=new Map(),paths=new Map();
+    const review=acting?ActingReview.schedule(score,stills,moments):null;
+    const monitor=acting&&page.version===2?ActingReview.monitor(scene,flag,coverage):null;
+    if(monitor){
+      ActingReview.expressions(scene,score,flag);
+      out.focus=[];
+      for(const mark of moments)times.add(mark.ms);
+    }
+    if(review){
+      for(const t of review.extra)times.add(t);
+      // A low --fps still needs enough samples to tell a sustained opacity
+      // plateau from a deliberate fade. Bound this extra grid on long pages.
+      if(monitor&&fps<6){
+        const n=Math.min(300,Math.ceil(duration/180));
+        for(let i=1;i<n;i++)times.add(Math.round(i*duration/n));
+      }
+    }
     // The reader also paints the opening pose once when it mounts a leaf.
     // Warm the GL-to-2D surface before comparing antialiased frame buffers.
     at(0);
@@ -142,8 +170,13 @@ const inspectFrames=(()=>{
         out.frames.push({ms:t,url:img.toDataURL('image/jpeg',.87)});
       }
       if(page.version!==2)continue;
+      if(monitor)monitor(t,world);
       const props=Object.values(world.props);
       const left=view?StageArt.viewLeft(scene,world):0;
+      const frame=StageArt.foregroundFrame(scene,left);
+      if(monitor)for(const mark of moments){
+        if(t===mark.ms)out.focus.push(ActingReview.focus(mark,scene,world,left,frame,flag));
+      }
       for(const a of Object.values(world.actors)){
         const key=a.model.id,n=a.nodes,root=a.root;
         const active=score.clips.filter(c=>c.actor===key&&c.start<=t&&t<=c.end);
@@ -165,7 +198,11 @@ const inspectFrames=(()=>{
           const item=visibility.get(c);
           if(!item)continue;
           const points=a.model.rig==='free'?Object.values(n):[n.head,n.chest,n.hand,n.farHand,n.hip];
-          const visible=points.some(q=>q&&q.opacity>.01&&q.x>=left&&q.x<left+view[1]&&q.y>=0&&q.y<=scene.size[1]);
+          const visible=points.some(q=>{
+            if(!q||q.opacity<=.01)return false;
+            const x=q.x*frame.scale+frame.x,y=q.y*frame.scale+frame.y;
+            return x>=left&&x<left+view[1]&&y>=0&&y<=scene.size[1];
+          });
           if(!visible&&item.first===null)item.first=t;
           if(item.last!==null){
             const dt=t-item.last;
@@ -201,6 +238,14 @@ const inspectFrames=(()=>{
         if(!seenPoses.has(key)){seenPoses.set(key,new Set());paths.set(key,new Set())}
         const pose=Object.entries(n).filter(([name])=>!['eye','head','neck','tail','mouth','face','root'].includes(name))
           .map(([,q])=>[Math.round((q.x-root.x)/5),Math.round((q.y-root.y)/5),Math.round(q.angle/5)]);
+        // A flat sequence of whole drawings has no articulated elbow or knee.
+        // Count the displayed artwork, never its invisible sibling sockets.
+        if(a.model.rig==='free'){
+          for(const p of a.model.parts||[]){
+            if(p.image&&p.on?.startsWith('pose.')&&n[p.on]?.opacity>.5&&p.opacity!==0)
+              pose.push(['drawing',p.image]);
+          }
+        }
         seenPoses.get(key).add(JSON.stringify(pose));
         paths.get(key).add(Math.round(root.x/5)+','+Math.round(root.y/5));
         if(a.model.rig==='biped'&&!a.model.model3d){
@@ -279,6 +324,7 @@ const inspectFrames=(()=>{
     }
     at(0);out.rewindDifference=difference(picture(cv),first);
     if(out.rewindDifference>.00001)flag('error','rewind',0,'倒拖后同一时刻画面发生变化');
+    if(review)out.acting=await ActingReview.comparisons(page,pool,cache,score,cv,at,review,number,out.issues,moments);
     if(page.version===2&&typeof MeshStage!=='undefined')MeshStage.release(scene);
     cache.clear();cv.width=cv.height=1;
     return out;

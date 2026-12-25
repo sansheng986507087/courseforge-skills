@@ -111,6 +111,7 @@ def timeline(clips, scene):
             receiver = cue["toActor"]
             add("look", 0, .56, aim=True, target=receiver)
             add("give", .14, .8, target=target, hands=hands, toActor=receiver,
+                **({"toJoint": cue["toJoint"]} if "toJoint" in cue else {}),
                 arc=cue.get("arc", 14), **({"offset": cue["offset"]} if "offset" in cue else {}))
             if cue.get("react", True):
                 add("nod", .73, 1, amount=.6, actor=receiver)

@@ -14,7 +14,8 @@
 请直接在这里帮我完成一份能给学生使用的中文课件。先读我发来的要求和资料，缺少主题时只问“让谁学会什么”。在绘本、记忆卡、动态课件、知识游戏、动画演示、3D 演示、数据图表和知识文档中选择合适的一种，简述理由并制作成品。
 交互作品请做成离线单文件 HTML，内嵌样式、脚本和素材。电脑和手机都能用，操作有反馈，有复位或重播。数据、公式和图形保持一致。讲义请给可编辑 Word 或可直接复制的完整正文，答案分开。
 能生成附件就直接给文件。只能发文字时，请将全部 HTML 放进一个完整的代码块，说明用纯文本以 UTF-8 另存为 index.html。不要只列方案。不能运行或无法配音时说明限制，给出两步检查方法。不要虚构数据或测试结果。
-我的需求是给 5 岁孩子讲风把帽子吹走的故事。做一本可翻页的动态绘本，兔子追帽子时耳朵和四肢分别动作，最后用双手接住。其余你安排。
+儿童动态绘本先试最难的跨页，把眼神、接触、反应和线索交接画清楚。先静音看懂，再核对手机和电脑，发现惊悚或僵硬的画面先修改。缺少合适角色原画时交代缺图，别用拼装人偶充数。
+我的需求是给 5 岁孩子讲风把帽子吹走的故事。做一本可翻页的动态绘本，让人看出兔子先发现帽子飞走，再追上去，最后用双手接住。其余你安排。
 ```
 
 ## 已经知道要做哪一种
@@ -73,6 +74,7 @@ codex plugin add courseforge-document@courseforge
 | [数据图表](plugins/courseforge-data-chart/skills/courseforge-data-chart/references/authoring.md) | `python scripts/build.py work.json lesson.html` |
 | [知识文档](plugins/courseforge-document/skills/courseforge-document/references/authoring.md) | `python scripts/build.py work.json lesson.html` |
 
+- 儿童动态绘本可以先看[分镜和表演复查](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/child-acting.md)，再用[完整原画与逐姿势挂点](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/pose-track.md)编排换姿。验收会对照全景和手机单页。
 - 绘本支持插画、分镜与录音。可查看[画风](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/styles.md)、[角色动画](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/animation.md)和[连播验收](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/reader-checks.md)。浏览器无法启动内嵌朗读时，动画会静音继续，建议用 Chrome 或 Edge 打开离线有声书。
 - [记忆卡](plugins/courseforge-study-cards/skills/courseforge-study-cards/references/authoring-review.md)会保留答案与复习记录。为不同作品设置不同的 ID，检查保存在本机的答题和阅读记录。
 - 其余工具附可修改示例，各自支持特定教学模型。新的主题超出示例范围时，按对应的说明生成适合的交互或新模型。所有生成器都可以在本机执行，阅读成品无需访问模型服务。

@@ -160,6 +160,100 @@ class Features(unittest.TestCase):
         result = subprocess.run(["node", "-"], input=code.encode(), capture_output=True, timeout=15)
         self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace")[-1300:])
 
+    def test_cel_swap_is_discrete_and_reversible_on_either_leaf(self):
+        story = two_leaves()
+        left, right = (page["motion"] for page in story["pages"])
+        model = left["actors"][0]
+        model.update(rig="free", joints=[dict(id=joint) for joint in ("waiting", "smiling")],
+                     custom=True, parts=[dict(on=joint, image="纸.png", size=[300, 200])
+                                         for joint in ("waiting", "smiling")])
+        left.update(props=[], actions=[])
+        for idx, joint in enumerate(("waiting", "smiling")):
+            frames = [dict(t=t, opacity=int(index % 2 == idx)) for index, t in enumerate((0, .25, .5, 1))]
+            left["actions"].append(act("keyframes", 0, 3200, actor="helper", joint=joint,
+                                       interpolation="step", keys=frames))
+        right["actions"] = [act("keyframes", 0, 1000, actor="helper",
+                                keys=[dict(t=0, x=0), dict(t=1, x=20)])]
+        self.run_rig(story, """
+            const a=timeline(pages[0]),b=timeline(pages[1]);
+            function testPose(at, t, smiling){
+              const n=at(t).actors.helper.nodes;
+              assert.deepEqual([n.waiting.opacity,n.smiling.opacity],[1-smiling,smiling]);
+            }
+            for (const t of [0, 799.999, 800, 1200, 1599.99, 1600, 3199.99, 3200, 831, 10])
+              testPose(a,t,Number(t>=800&&t<1600||t>=3200));
+            testPose(b,0,1); testPose(b,500,1);
+            assert.equal(b(500).actors.helper.root.x,160); // ordinary interpolation stays smooth
+        """)
+        for bad in (False, 1, None, "hold", "ease", [], {}):
+            left["actions"][0]["interpolation"] = bad
+            with self.subTest(value=bad), self.assertRaisesRegex(ValueError, "interpolation"):
+                self.build(story)
+        invalid = two_leaves()
+        invalid["pages"][0]["motion"]["actions"][0]["interpolation"] = "step"
+        with self.assertRaisesRegex(ValueError, "interpolation"):
+            self.build(invalid)
+
+    def test_narrow_frame_requires_a_focused_spread_and_valid_coordinates(self):
+        story = two_leaves()
+        left, right = [p["motion"] for p in story["pages"]]
+        left.update(size=[2880, 1080], narrowFocus=["helper", "tile"])
+        default = dict(scale=.82, anchorY=760)
+        for frame in (default, dict(scale=.5, anchorY=0, panX=-720),
+                      dict(scale=1, anchorY=1080, panX=720)):
+            left["narrowFrame"] = frame
+            pages = self.build(story)["motion"]["pages"]
+            for page in pages:
+                self.assertEqual(page["scene"]["narrowFrame"], {"panX": 0, **frame})
+        for frame in (None, 1, [], {}, {"scale": .82}, {"anchorY": 760},
+                      {**default, "zoom": 1}, {**default, "scale": .49},
+                      {**default, "scale": 1.01}, {**default, "anchorY": -1},
+                      {**default, "anchorY": 1081}, {**default, "panX": 721},
+                      {**default, "panX": -721}):
+            with self.subTest(frame=frame), self.assertRaisesRegex(ValueError, "narrowFrame"):
+                left["narrowFrame"] = frame
+                self.build(story)
+        for field in ("scale", "anchorY", "panX"):
+            for value in (True, "1", float("nan"), float("inf"), -float("inf"), 10**500):
+                with self.subTest(field=field, value=value), self.assertRaisesRegex(
+                        ValueError, "narrowFrame." + field):
+                    left["narrowFrame"] = {**default, field: value}
+                    self.build(story)
+        left["narrowFrame"] = default
+        right["narrowFrame"] = default
+        with self.assertRaisesRegex(ValueError, "narrowFrame"):
+            self.build(story)
+        del right["narrowFrame"]
+        del left["narrowFocus"]
+        with self.assertRaisesRegex(ValueError, "narrowFocus"):
+            self.build(story)
+        for version in (1, 2):
+            left.update(version=version, spread=False, narrowFocus=["helper"])
+            with self.assertRaisesRegex(ValueError, "narrowFrame"):
+                self.build(story)
+
+    def test_narrow_frame_clamps_only_after_offset_and_uses_current_pose(self):
+        story = two_leaves()
+        story["pages"][0]["motion"].update(
+            size=[2880, 1080], narrowFocus=["helper", "tile"],
+            narrowFrame=dict(scale=.75, anchorY=840, panX=600))
+        painter = (SKILL / "assets/motion/paint.js").read_text(encoding="utf-8")
+        self.run_rig(story, painter + """
+            const s=pages[0].scene, a=timeline(pages[0]), b=timeline(pages[1]);
+            const first=a(0);
+            // Initial midpoint (150+500)/2 = 325. Clamp after adding 600.
+            assert.equal(StageArt.viewLeft(s,first),205);
+            assert.deepEqual(StageArt.foregroundFrame(s,205),{scale:.75,x:231.25,y:210});
+            assert.equal(StageArt.viewLeft({...s,narrowFrame:undefined},first),0);
+            const last=a(3200), next=b(0);
+            assert.equal(StageArt.viewLeft(s,last),StageArt.viewLeft(pages[1].scene,next));
+            const start=StageArt.viewLeft(s,a(2000));
+            const far=StageArt.viewLeft(s,b(2800));
+            assert.equal(far,1440);
+            assert.equal(StageArt.viewLeft(s,a(2000)),start);
+            assert.equal(StageArt.viewLeft({...s,narrowFrame:{...s.narrowFrame,panX:-720}},first),0);
+        """)
+
     def test_grips_foot_plant_secondary_motion_and_history(self):
         self.run_rig(two_leaves(), """
             const a=timeline(pages[0]),b=timeline(pages[1]);
@@ -469,6 +563,110 @@ class OfflineFeatures(unittest.TestCase):
         data = json.loads(report.read_text(encoding="utf-8"))
         self.assertEqual(result.returncode, int(failure), data)
         return data
+
+    def test_narrow_frame_projects_attachments_layers_and_ink_but_not_paper(self):
+        from playwright.sync_api import sync_playwright
+
+        def motion(first):
+            frames = [dict(t=0, x=0 if first else 40), dict(t=1, x=40 if first else 0)]
+            return dict(duration_ms=800, actions=[
+                act("keyframes", 0, 800, actor="arm", joint="hook", keys=frames),
+                act("keyframes", 0, 800, actor="edge", keys=[dict(t=0), dict(t=1)])])
+
+        arm = dict(id="arm", at=[430, 230], rig="free", shadow=True,
+                   joints=[dict(id="hook", at=[240, -90])], parts=[
+                       dict(shape="rect", at=[0, -40], size=[40, 20], fill="#da2424"),
+                       dict(shape="rect", on="hook", at=[10, 0], size=[20, 20], fill="#da2424")])
+        load = dict(id="load", at=[660, 140], grips=[[10, 0]], size=[20, 20],
+                    heldBy="arm", joint="hook", hands=1, fill="#175bee")
+        # Outside the original crop [230,710), inside after projection. The
+        # inspector must evaluate the same narrow viewport as the reader.
+        edge = dict(id="edge", rig="free", at=[850, 20], shadow=False,
+                    parts=[dict(shape="rect", size=[30, 30], fill="#368740")])
+        layer = dict(id="flag", at=[770, 60], size=[24, 24], fill="#992277",
+                     plane="front", pivot=[.5, .5])
+        left = dict(**motion(True), spread=True, size=[960, 360], background="纸.png",
+                    paper="#44CCDD", actors=[arm, edge], props=[load], layers=[layer],
+                    narrowFocus=["arm"], narrowFrame=dict(scale=.5, anchorY=300, panX=40))
+        story = dict(id="frame", title="举起来", cover="纸.png", pages=[
+            leaf("left", motion=left), leaf("right", motion=dict(**motion(False), continues="left"))])
+        report = self.audit(story, "--strict")
+        self.assertEqual(report["review"], 0)
+        data = builder.read_book(self.d / "book.json")["motion"]
+        code = "(function(){\n" + builder.stage_source(data) + """
+            window.sample=async data=>{
+              const frames=[],legacy=[],staticChecks=[];
+              for(const p of data.pages){
+                const cv=document.createElement('canvas'),score=compile(p);
+                const draw=await createScene(p,data.pool,cv,new Map());
+                const at=t=>[...score.history,...score.clips.filter(c=>c.scheduled<=t)];
+                const rgba=(x,y)=>Array.from(cv.getContext('2d').getImageData(x,y,1,1).data);
+                const signature=t=>{
+                  draw(t,at(t),p.scene,true);
+                  return cv.toDataURL();
+                };
+                const middle=signature(400),start=signature(0),end=signature(800);
+                const again=signature(400);
+                // The 20-unit grip at a .5 scale and its neighbouring hook
+                // must share exactly the same edge at x=350 at this instant.
+                frames.push({start,end,replay:again===middle,
+                  corner:rgba(1,1),inside:rgba(220,245),outside:rgba(208,245),
+                  load:rgba(349,220),hook:rgba(351,220),edge:rgba(430,160),
+                  layer:rgba(390,180),shadow:rgba(220,265)});
+                draw(800,[...at(800),{actor:'arm',target:'load',action:'trace',start:0,span:800,
+                     from:[660,140],points:[[400,70],[500,70]],distances:[0,100],length:100,
+                     color:'#762731',width:10}],p.scene,true);
+                frames.at(-1).ink=rgba(230,185);
+                const plain=JSON.parse(JSON.stringify(p));
+                delete plain.scene.narrowFrame;
+                const old=document.createElement('canvas');
+                const drawOld=await createScene(plain,data.pool,old,new Map());
+                draw(400,at(400));drawOld(400,at(400));
+                legacy.push(old.toDataURL()===cv.toDataURL());
+                staticChecks.push((await posterFor(p,data.pool,400))===(await posterFor(plain,data.pool,400)));
+              }
+              const seam=frames[0].end===frames[1].start;
+              for(const f of frames){delete f.start;delete f.end;}
+              return {frames,seam,legacy,staticChecks};
+            };
+        })()"""
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(channel="chrome")
+            try:
+                page = browser.new_page(offline=True)
+                page.add_script_tag(content=code)
+                # Check the actual reader too, so the narrow-only paint flag
+                # cannot regress while the lower-level projection still passes.
+                reader = browser.new_page(offline=True, viewport={"width": 375, "height": 812})
+                reader.set_default_timeout(6000)
+                reader.goto((self.d / "输出.html").as_uri())
+                for number, key in enumerate(("left", "right"), 1):
+                    reader.evaluate("key=>CourseForgeBookReader.goTo(key,false)", key)
+                    reader.wait_for_function("""n=>{const s=CourseForgeBookMotion.read();
+                        return !s.folding&&s.active===n&&s.pages[n-1].loaded}""", arg=number)
+                    reader.evaluate("CourseForgeBookMotion.seek(400,false)")
+                    canvas = reader.locator(f'.sheet[data-slot="{number}"] .leaf-canvas').first
+                    actual = canvas.evaluate("""c=>Array.from(c.getContext('2d')
+                        .getImageData(349,220,1,1).data)""")
+                    self.assertEqual(actual, [23, 91, 238, 255])
+
+                summary = page.evaluate("sample", data)
+            finally:
+                browser.close()
+        self.assertTrue(summary["seam"])
+        self.assertTrue(all(summary["legacy"]))
+        self.assertTrue(all(summary["staticChecks"]))
+        for row in summary["frames"]:
+            self.assertTrue(row["replay"])
+            self.assertEqual(row["corner"], [252, 247, 238, 255])
+            self.assertEqual(row["outside"], row["corner"])
+            self.assertEqual(row["inside"], [218, 36, 36, 255])
+            self.assertEqual(row["load"], [23, 91, 238, 255])
+            self.assertEqual(row["hook"], row["inside"])
+            self.assertEqual(row["edge"], [54, 135, 64, 255])
+            self.assertEqual(row["layer"], [153, 34, 119, 255])
+            self.assertLess(row["shadow"][0], row["corner"][0])
+            self.assertEqual(row["ink"], [118, 39, 49, 255])
 
     def test_kinematics_seam_and_posters(self):
         story = two_leaves()

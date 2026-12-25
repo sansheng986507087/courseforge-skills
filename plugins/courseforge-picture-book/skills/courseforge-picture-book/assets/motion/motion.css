@@ -22,6 +22,7 @@
 .listen-strip{width:min(100%,920px)}
 .listen button{min-width:40px;min-height:40px;line-height:1.4;font-size:14px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:0 9px}
 .listen button:hover{background:var(--reader-hover)}
+.listen button.listen-retry{font-size:12px;line-height:1.18;padding-inline:2px}
 .listen .listen-main,.listen .listen-start{display:flex;gap:.7em;color:var(--reader-bg);background:var(--reader-text)}
 .listen .listen-start{min-height:42px;padding:9px 21px;font-weight:600;letter-spacing:.1em}
 .listen .listen-start svg:last-of-type{width:16px}

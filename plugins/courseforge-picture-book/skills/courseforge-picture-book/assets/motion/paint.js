@@ -26,7 +26,16 @@ const StageArt=(()=>{
       const {x}=(world.actors[id]||world.props[id]).root;
       near=Math.min(near,x);far=Math.max(far,x);
     }
-    return Math.min(scene.size[0]-width,Math.max(0,(near+far-width)/2));
+    const pan=scene.narrowFrame?.panX??0;
+    return Math.min(scene.size[0]-width,Math.max(0,(near+far)/2+pan-width/2));
+  }
+  // Map foreground points in world units. The crop is applied separately, so
+  // both pages, all attachments and the inspector share the same projection.
+  function foregroundFrame(scene,left){
+    const frame=scene.view&&scene.narrowFrame;
+    if(!frame)return {scale:1,x:0,y:0};
+    const {scale,anchorY}=frame;
+    return {scale,x:(left+scene.view[1]/2)*(1-scale),y:anchorY*(1-scale)};
   }
   function stage(canvas,scene,art,probe=false){
     const c=canvas.getContext('2d',{alpha:probe,willReadFrequently:probe});
@@ -247,6 +256,10 @@ const StageArt=(()=>{
       c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
       c.fillStyle=scene.paper;c.fillRect(0,0,W,H);
       if(art[scene.background])c.drawImage(art[scene.background],0,0,W,H);
+      if(single&&scene.view&&scene.narrowFrame){
+        const {scale,x,y}=foregroundFrame(scene,left);
+        c.transform(scale,0,0,scale,x,y);
+      }
       const draw=(v,fn)=>{
         const add=(z,paint)=>list.push({z:z+(v.model.z||0),paint});
         fn(v,add);
@@ -265,5 +278,5 @@ const StageArt=(()=>{
       return world;
     };
   }
-  return {assets,stage,viewLeft};
+  return {assets,stage,viewLeft,foregroundFrame};
 })();

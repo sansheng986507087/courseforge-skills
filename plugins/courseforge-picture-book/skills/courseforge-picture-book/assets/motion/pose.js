@@ -30,9 +30,13 @@ const Rig=(()=>{
     const base=point(...entity.at,entity.angle,k*entity.dir,k,entity.alpha);
     return entity.keys.root?local(base,entity.keys.root):base;
   }
-  function keyframe(keys,u){
+  function keyframe(clip,u){
+    const keys=clip.keys;
     let i=1;while(i+1<keys.length&&keys[i].t<u)i++;
-    const a=keys[i-1],b=keys[i],f=smooth((u-a.t)/(b.t-a.t));
+    const a=keys[i-1],b=keys[i];
+    // Hold an illustrated pose until the exact next exposure. A seek, even
+    // backwards or across a spread, must never blend two complete figures.
+    const f=clip.interpolation==='step' ? Number(u>=b.t) : smooth((u-a.t)/(b.t-a.t));
     const value=(k,fallback)=>mix(a[k]??fallback,b[k]??fallback,f);
     return point(value('x',0),value('y',0),value('angle',0),value('sx',1),value('sy',1),value('opacity',1));
   }
@@ -138,7 +142,7 @@ const Rig=(()=>{
       }else if(o.action==='jump'||o.action==='bendDown'||o.action==='stand'||o.action==='lift'){
         speed=(o.action==='bendDown'?-.45:.56)*(o.action==='jump'?1-2*u:1);
       }else if(o.action==='keyframes'&&(o.joint||'root')==='root'){
-        const p=keyframe(o.keys,clamp(u-32/o.span)),q=keyframe(o.keys,clamp(u+32/o.span));
+        const p=keyframe(o,clamp(u-32/o.span)),q=keyframe(o,clamp(u+32/o.span));
         speed=Math.tanh(((q.x-p.x)-.35*(q.y-p.y)+q.angle-p.angle)/30);
       }else continue;
       const envelope=smooth(u*6)*(1-.25*smooth((u-.8)*5));
@@ -177,7 +181,7 @@ const Rig=(()=>{
       case 'keyframes':{
         const node=a||p;
         const q=o.cycles&&o.cycles>1&&u<1?(o.cycles*u)%1:u;
-        const f=keyframe(o.keys,q),k=o.joint||'root';
+        const f=keyframe(o,q),k=o.joint||'root';
         node.keys[k]=o.additive&&node.keys[k]?local(node.keys[k],f):f;
         break;
       }
@@ -256,6 +260,7 @@ const Rig=(()=>{
             if(receiver){
               const rel=lerp(o.receivedAt,o.endRelative,smooth((delta-o.span)/300));
               take(p,receiver,rel,o.hands);receiver.weight=1;receiver.reach=null;
+              if(o.toJoint)link(p,receiver,o.toJoint,p.at,null,1);
             }
           }else if(receiver){
             receiver.reach={prop:p,weight:smooth((u-.13)/.77),hands:o.hands||2};
@@ -270,7 +275,10 @@ const Rig=(()=>{
         if(receiver&&u<1)receiver.reach={to:q,prop:p,weight:smooth((u-.13)/.77),hands:o.hands||2};
         if(u>=1){
           p.at=q;release(p,a);
-          if(receiver){take(p,receiver,o.endRelative,o.hands);receiver.weight=1;receiver.reach=null}
+          if(receiver){
+            take(p,receiver,o.endRelative,o.hands);receiver.weight=1;receiver.reach=null;
+            if(o.toJoint)link(p,receiver,o.toJoint,p.at,null,1);
+          }
           const k=1-smooth((delta-o.span)/300);
           if(k>0&&!o.wasLinked)a.reach={points:o.releasePoints,weight:k,hands:a.hands};
         }

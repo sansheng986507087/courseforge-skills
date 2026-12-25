@@ -16,6 +16,19 @@
 
 [播放时间轴](skills/courseforge-picture-book/assets/motion/transport.js) 直接按音频位置或浏览器本地时钟绘制。拖到更早的位置，会按该时刻的动作重新计算画面。
 
+## 给孩子看的动作
+
+先试一段最难的表演。静音时能看懂起因和结果，带声时能指出旁白提到的物件。看[儿童分镜和表演复查](skills/courseforge-picture-book/references/child-acting.md)和[完整姿势与掌心抓点](skills/courseforge-picture-book/references/pose-track.md)。
+
+从技能目录运行以下命令。第一条只读书稿，不需要插画。第二条对照成书，按 `shot.moments` 抽查线索和掌心位置，保存宽窄屏复看图。报告可能包含书稿内容，保留在本地。
+
+```sh
+python scripts/storyboard.py "作品/book.json" "检查/儿童分镜.md" --child --strict
+python scripts/audit_book.py "作品/book.json" --html "成书/试读.html" --acting "检查/动作" --strict --report "检查/验收.json"
+```
+
+打开 `检查/动作/index.html`。复看手臂遮脸、表情与情节不符、姿态突变或道具消失的时刻。即使数值没有报错，也要回到成书原速看完，核对字幕、音画和情绪。
+
 ## 可选的通用能力
 
 - [分镜与表演](skills/courseforge-picture-book/references/performance.md) 支持动作分解、逐肢抓取和交接、负重、延迟跟随、笔尖轨迹、前后景变化，以及从作品目录读取带动画的 GLB。素材、挂点和动作命名随书稿提供。纯 2D 书不会嵌入 3D 引擎。

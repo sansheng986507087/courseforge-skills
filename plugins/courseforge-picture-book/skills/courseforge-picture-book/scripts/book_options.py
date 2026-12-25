@@ -11,12 +11,14 @@ def require(condition, error):
 
 
 def playback(raw):
-    require(isinstance(raw, dict) and set(raw) <= {"captions", "continuous", "staticPageMs", "quality"},
-            "playback 仅支持 captions、continuous、staticPageMs、quality")
+    require(isinstance(raw, dict) and set(raw) <= {
+        "captions", "continuous", "staticPageMs", "quality", "fallbackCaptions"
+    }, "playback 仅支持 captions、continuous、staticPageMs、quality、fallbackCaptions")
     result = {"captions": "line", "continuous": False, "staticPageMs": 4500, "quality": "auto", **raw}
     require(result["captions"] in ("line", "spoken", "off"), "captions 请选择 line、spoken 或 off")
     require(result["quality"] in ("auto", "lite"), "quality 请选择 auto 或 lite")
     require(type(result["continuous"]) is bool, "continuous 需要布尔值")
+    require(type(result.get("fallbackCaptions", False)) is bool, "fallbackCaptions 需要布尔值")
     ms = result["staticPageMs"]
     require(type(ms) is int and 100 <= ms <= 3600000, "staticPageMs 应为 100 到 3600000 的整数")
     return result
