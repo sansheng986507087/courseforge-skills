@@ -1,0 +1,252 @@
+"""Exercise the examples printed in each public guide. No external assets required."""
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1] / "plugins"
+
+
+def skill(kind):
+    slug = "courseforge-" + kind
+    return ROOT / slug / "skills" / slug
+
+
+def samples(kind):
+    markdown = (skill(kind) / "references/authoring.md").read_text(encoding="utf-8")
+    blocks = re.findall(r"\x60{3}json\n(.*?)\n\x60{3}", markdown, re.S)
+    return [json.loads(block) for block in blocks]
+
+
+class Builder(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name)
+
+    def build(self, kind, recipe, name="作品.html", error=None):
+        source = self.folder / "作品.json"
+        target = self.folder / name
+        raw = recipe if isinstance(recipe, str) else json.dumps(recipe, ensure_ascii=False)
+        source.write_text(raw, encoding="utf-8-sig")
+        result = subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", str(skill(kind) / "scripts/build.py"),
+             str(source), str(target)], cwd=self.folder, encoding="utf-8",
+            capture_output=True, timeout=15)
+        if error is None:
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(target.is_file())
+        else:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(error, result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+        return target
+
+
+class SpatialBuildTests(Builder):
+    def test_guides_are_executable_offline_and_deterministic(self):
+        for kind, minimum in (("animation", 2), ("scene-3d", 1)):
+            works = samples(kind)
+            self.assertGreaterEqual(len(works), minimum)
+            for index, work in enumerate(works):
+                with self.subTest(kind=kind, index=index):
+                    name = f"{kind}{index}.html"
+                    page = self.build(kind, work, name)
+                    copy = self.build(kind, work, "nested/" + name)
+                    self.assertEqual(page.read_bytes(), copy.read_bytes())
+                    markup = page.read_text(encoding="utf-8")
+                    self.assertIn("default-src 'none'", markup)
+                    self.assertIn("connect-src 'none'", markup)
+                    self.assertNotRegex(markup, r'<(?:iframe|script|img)\b[^>]*\bsrc=')
+                    script, = re.findall(r"<script>(.*?)</script>", markup, re.S)
+                    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+                    self.assertIn(f"script-src 'sha256-{digest}'", markup)
+                    self.build(kind, {**work, "title": "改稿"}, name, error="拒绝覆盖")
+                    self.assertEqual(page.read_bytes(), copy.read_bytes())
+
+    def test_titles_and_captions_are_not_executable(self):
+        for kind in ("animation", "scene-3d"):
+            work = samples(kind)[0]
+            work["title"] = '</title><script>alert(1)</script>'
+            attack = '</script><script>void(0)</script>{script}'
+            if kind == "animation":
+                work["steps"][0]["caption"] = attack
+            else:
+                work["parts"][0]["name"] = "<img onerror=alert(1)>"
+                work["parts"][0]["description"] = attack
+            markup = self.build(kind, work, kind + ".html").read_text(encoding="utf-8")
+            self.assertNotIn(attack, markup)
+            self.assertIn('&lt;/title&gt;&lt;script&gt;', markup)
+            data = re.search(r'<script type="application/json"[^>]*>(.*?)</script>', markup, re.S)
+            self.assertEqual(json.loads(data[1]), work)
+
+    def test_invalid_work_cannot_create_a_partial_file(self):
+        timeline, paper = samples("animation")[:2]
+        model = samples("scene-3d")[0]
+        bad_paper = {**paper["scene"], "curve": [[100, 30, 100, 250, 1, 300]]}
+        bad_choices = {**timeline["question"], "correct": True}
+        bad_shape = {"shape": "box", "size": [2, 0, 1], "color": "#aaaaaa"}
+        first, second = model["parts"][:2]
+        for kind, data, reason in [
+            ("animation", '{"id":"one","id":"two"}', "重复"),
+            ("animation", {**timeline, "duration": float("nan")}, "duration"),
+            ("animation", {**timeline, "steps": timeline["steps"][::-1]}, "第一步"),
+            ("animation", {**timeline, "question": bad_choices}, "correct"),
+            ("animation", {**paper, "scene": bad_paper}, "轮廓终点"),
+            ("animation", {**paper, "steps": paper["steps"][:-1]}, "5 步"),
+            ("scene-3d", {**model, "parts": [first, first]}, "唯一"),
+            ("scene-3d", {**model, "view": {"pitch": 95}}, "pitch"),
+            ("scene-3d", {**model, "parts": [{**first, "pieces": [bad_shape]}, second]}, "size"),
+            ("scene-3d", {**model, "parts": [first, {**second, "explode": first["explode"]}]}, "拆开"),
+            ("scene-3d", {**model, "parts": [first, {**second, "center": [0, 1]}]}, "center"),
+            ("scene-3d", {**model, "theme": "external"}, "theme"),
+        ]:
+            with self.subTest(kind=kind, reason=reason):
+                self.assertFalse(self.build(kind, data, error=reason).exists())
+
+
+@unittest.skipUnless(os.getenv("TEST_COURSEFORGE") == "1",
+                     "浏览器试读需 Playwright、Chrome 和 WebKit")
+class SpatialBrowserTests(Builder):
+    @classmethod
+    def setUpClass(cls):
+        from playwright.sync_api import sync_playwright
+        pw = sync_playwright().start()
+        cls.addClassCleanup(pw.stop)
+        chrome = pw.chromium.launch(channel="chrome")
+        cls.addClassCleanup(chrome.close)
+        webkit = pw.webkit.launch()
+        cls.addClassCleanup(webkit.close)
+        cls.engines = (chrome, webkit)
+
+    def visit(self, kind, work, exercise, force_2d=False):
+        source = self.build(kind, work, work["id"] + ("-flat" if force_2d else "") + ".html")
+        for engine in self.engines:
+            for width, height in ((1150, 740), (320, 600)):
+                with self.subTest(engine=engine.browser_type.name, width=width,
+                                  work=work["id"], force_2d=force_2d):
+                    errors = []
+                    page = engine.new_page(
+                        offline=True, has_touch=True, reduced_motion="reduce",
+                        viewport={"width": width, "height": height})
+                    try:
+                        page.set_default_timeout(5000)
+                        page.on("pageerror", lambda error: errors.append(str(error)))
+                        page.on("console", lambda msg: errors.append(msg.text)
+                                if msg.type == "error" else None)
+                        page.on("request", lambda req: errors.append(req.url)
+                                if req.url.startswith(("http:", "https:")) else None)
+                        if force_2d:
+                            page.add_init_script("""
+                            const get = HTMLCanvasElement.prototype.getContext;
+                            HTMLCanvasElement.prototype.getContext = function(type,...args) {
+                                return type.startsWith('webgl') ? null : get.call(this,type,...args);
+                            };
+                            """)
+                        page.goto(source.as_uri())
+                        exercise(page, page.tap if width == 320 else page.click)
+                        self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+                        self.assertEqual(errors, [])
+                    finally:
+                        page.close()
+
+    def test_motion_rebuilds_from_absolute_time(self):
+        def exercise(page, choose):
+            seek = page.locator("#seek")
+
+            def frame(time):
+                seek.evaluate("(el,t)=>{el.value=t;el.dispatchEvent(new Event('input'));}", time)
+                return page.inner_html("#art"), page.inner_text("#caption")
+
+            start = frame(0)
+            middle = frame(3)
+            self.assertNotEqual(start, middle)
+            seek.press("End")
+            self.assertEqual(page.inner_text("#state"), "重播")
+            choose("#play")
+            # Poll the playback control; wait_for_function would need unsafe-eval.
+            for _ in range(40):
+                if float(seek.input_value()) > .04:
+                    break
+                page.wait_for_timeout(25)
+            self.assertGreater(float(seek.input_value()), .04)
+            choose("#play")
+            self.assertEqual(page.inner_text("#state"), "播放")
+            held = seek.input_value()
+            page.wait_for_timeout(90)
+            self.assertEqual(held, seek.input_value())
+            self.assertLess(float(held), 3)
+            self.assertEqual(frame(3), middle)
+            frame(6)
+            self.assertEqual(frame(3), middle)
+            choose("#home")
+            choose("#next")
+            self.assertNotEqual(page.inner_text("#caption"), start[1])
+            choose("#prev")
+            self.assertEqual((page.inner_html("#art"), page.inner_text("#caption")), start)
+            if page.is_visible("#quiz"):
+                choose("#answers button:last-child")
+                self.assertIn("再想", page.inner_text("#feedback"))
+                choose("#answers button:first-child")
+                self.assertIn("答对", page.inner_text("#feedback"))
+            else:
+                cut = frame(7)
+                frame(13)
+                self.assertEqual(cut, frame(7))
+                self.assertIn('id="seam"', cut[0])
+            choose("#play")
+            page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+            self.assertEqual(page.inner_text("#state"), "播放")
+
+        for work in samples("animation"):
+            self.visit("animation", work, exercise)
+
+    def test_model_keeps_dimensions_and_selection_across_views(self):
+        def exercise(page, choose):
+            def marker():
+                return page.locator("#anchor").evaluate(
+                    "n=>[Number(n.getAttribute('cx')),Number(n.getAttribute('cy'))]")
+
+            stage = page.locator("#stage")
+            start = marker()
+            box = stage.bounding_box()
+            stage.click(position={"x": box["width"] / 2, "y": box["height"] / 2})
+            self.assertEqual(page.inner_text("#current"), "圆柱")
+            size = page.inner_text("#dimensions")
+            self.assertIn("半径 2", size)
+            choose("#right")
+            stage.press("ArrowUp")
+            self.assertEqual(size, page.inner_text("#dimensions"))
+            choose("#parts button:last-child")
+            base = marker()
+            choose("#explode")
+            self.assertEqual(page.inner_text("#verb"), "合起来")
+            self.assertNotEqual(marker(), base)
+            choose("#plus")
+            self.assertEqual(page.inner_text("#zoom"), "115%")
+            split = marker()
+            if page.is_visible("#gl"):
+                choose("#mode")
+                self.assertEqual(split, marker())
+            self.assertTrue(page.is_visible("#flat"))
+            self.assertEqual(page.inner_text("#current"), "底座")
+            self.assertEqual(page.inner_text("#verb"), "合起来")
+            choose("#reset")
+            self.assertEqual(marker(), start)
+            self.assertEqual(page.inner_text("#verb"), "拆开看")
+            self.assertEqual(page.inner_text("#zoom"), "100%")
+            self.assertEqual(page.inner_text("#current"), "小球")
+
+        model = samples("scene-3d")[0]
+        self.visit("scene-3d", model, exercise)
+        self.visit("scene-3d", model, exercise, force_2d=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

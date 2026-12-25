@@ -1,0 +1,14 @@
+{
+  "name": "courseforge-data-chart",
+  "version": "0.1.0",
+  "description": "将真实数据转换成可读数、可筛选、可追溯到同源表格的交互图表。适用于由实测数据、统计表或时间序列生成图表、读数比较和交互筛选。",
+  "author": {
+    "name": "sansheng986507087"
+  },
+  "repository": "https://github.com/sansheng986507087/courseforge-skills",
+  "displayName": "课件工坊数据图表",
+  "suggestedPrompts": [
+    "把我上传的每周借阅表做成可筛选图表，保留缺失值和原始单位，比较各年级。",
+    "读取我提供的各组用时，画出按组筛选的用时图，并给出原始值。"
+  ]
+}

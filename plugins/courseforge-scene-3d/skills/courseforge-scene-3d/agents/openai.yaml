@@ -1,0 +1,4 @@
+interface:
+  display_name: "课件工坊 · 3D 演示"
+  short_description: "创建可旋转、拆解与点选的三维模型，配套共用同一数据的二维观察"
+  default_prompt: "使用 $courseforge-scene-3d 给三年级做可旋转、拆开的几何灯塔，找一找圆柱和圆锥，另提供二维正视图。"

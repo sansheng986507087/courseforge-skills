@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{digest}'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>{title}</title>
+<style>{css}</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="m3 10 34-6 7 34-34 6z" fill="#ed845e"/>
+      <path d="M5 10h37v30H5z" fill="#0b7569"/><path d="m19 16 14 9-14 9Z" fill="#fff7cf"/>
+    </svg>
+    <h1>{title}</h1>
+    <p id="meta" class="small"></p>
+  </header>
+  <div class="layout">
+    <div>
+      <div class="board">
+        <svg id="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="{title}" aria-describedby="caption"></svg>
+      </div>
+      <div class="timeline">
+        <input type="range" id="seek" min="0" step="any" value="0" aria-label="动画进度">
+        <span id="clock"></span>
+      </div>
+      <div class="controls">
+        <button id="play" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="stateIcon" fill="currentColor"/></svg><span id="state"></span></button>
+        <button id="home" class="icon" title="回到开头" aria-label="回到开头"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button>
+        <div class="tools">
+          <button id="prev" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M17 5 9 12l8 7M5 5v14"/></svg>上一步</button>
+          <button id="next" aria-label="下一步">下一步<svg viewBox="0 0 24 24"><path d="m7 5 8 7-8 7m12-14v14"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <aside>
+      <section>
+        <div class="row" aria-live="polite"><span id="num"></span><h2 id="current"></h2></div>
+        <p id="caption"></p>
+        <nav id="steps" aria-label="选择步骤"></nav>
+      </section>
+      <section id="quiz" hidden>
+        <h2 id="prompt"></h2>
+        <div id="answers"></div>
+        <p id="feedback" role="status" hidden></p>
+      </section>
+    </aside>
+  </div>
+</main>
+<script type="application/json" id="data">{data}</script>
+<script>{script}</script>
+</body>
+</html>

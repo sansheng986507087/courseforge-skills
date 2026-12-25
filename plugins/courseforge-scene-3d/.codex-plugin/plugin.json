@@ -1,0 +1,22 @@
+{
+  "name": "courseforge-scene-3d",
+  "version": "0.1.0",
+  "description": "创建可旋转、拆解与点选的三维模型，配套共用同一数据的二维观察。适用于三维演示、空间几何、立体结构拆解、旋转观察或部件点选。",
+  "author": {
+    "name": "sansheng986507087"
+  },
+  "repository": "https://github.com/sansheng986507087/courseforge-skills",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "课件工坊3D 演示",
+    "shortDescription": "创建可旋转、拆解与点选的三维模型，配套共用同一数据的二维观察。",
+    "longDescription": "创建可旋转、拆解与点选的三维模型，配套共用同一数据的二维观察。适用于三维演示、空间几何、立体结构拆解、旋转观察或部件点选。",
+    "developerName": "sansheng986507087",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": [
+      "给三年级做可旋转、拆开的几何灯塔，找一找圆柱和圆锥，另提供二维正视图。",
+      "把一座灯塔按几何构件分开观察，允许切到正视图，标出各部件。"
+    ]
+  }
+}

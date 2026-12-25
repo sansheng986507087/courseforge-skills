@@ -1,0 +1,22 @@
+{
+  "name": "courseforge-courseware",
+  "version": "0.1.0",
+  "description": "通过操作变量、比较读数与复位，观察数学或科学模型中的变化。适用于互动实验、数学探究、科学模拟、参数控制、动态课件或变量对照。",
+  "author": {
+    "name": "sansheng986507087"
+  },
+  "repository": "https://github.com/sansheng986507087/courseforge-skills",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "课件工坊动态课件",
+    "shortDescription": "通过操作变量、比较读数与复位，观察数学或科学模型中的变化。",
+    "longDescription": "通过操作变量、比较读数与复位，观察数学或科学模型中的变化。适用于互动实验、数学探究、科学模拟、参数控制、动态课件或变量对照。",
+    "developerName": "sansheng986507087",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": [
+      "做一节互动课，让五年级学生改变平行四边形的底、高和倾斜程度，比较面积。",
+      "做一个可操作的平行四边形实验，剪开再拼成长方形，保留剪拼前后的面积读数。"
+    ]
+  }
+}

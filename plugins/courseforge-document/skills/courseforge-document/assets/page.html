@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>@@TITLE@@</title>
+<style>@@STYLE@@</style>
+</head>
+<body data-work="@@KEY@@">
+<main>
+  <section class="actions" aria-label="阅读和保存">
+    <div class="status"><span class="dot"></span><span id="progress" role="status">阅读中</span></div>
+    <button id="read" type="button" aria-pressed="false">标记已读</button>
+    <a id="download" download="@@NAME@@.docx">下载 Word</a>
+    <button id="print" type="button">打印</button>
+    <div class="notes">
+      <p id="saved"></p>
+      <p id="tip" hidden>填写内容会带入 Word。打印时可展开参考答案一起打印。</p>
+    </div>
+  </section>
+  <article tabindex="-1">
+    <header>
+      <div class="subject">@@AUDIENCE@@</div>
+      <h1>@@TITLE@@</h1>
+      <p>@@GOAL@@</p>
+    </header>
+    <section id="lesson" aria-label="学生任务">@@CONTENT@@</section>
+    <details id="answers" @@HIDDEN@@>
+      <summary>参考答案</summary>
+      <div class="solutions">@@ANSWERS@@</div>
+      <a id="teacher" download="@@NAME@@（含参考答案）.docx" href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,@@WORD@@">下载含参考答案的 Word</a>
+    </details>
+  </article>
+</main>
+<script>@@SCRIPT@@</script>
+</body>
+</html>

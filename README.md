@@ -1,49 +1,95 @@
-# 课件工坊 · CourseForge Skills
+# 课件工坊 · 复制给 AI 就能开始
 
-把故事装订成能翻页的绘本，把讲义做成能反复练习的记忆卡。两个插件可单独安装。每份成品都是一个可以离线打开的 HTML 文件，学生用浏览器就能阅读或练习。
+**[打开通用制作说明](AI.md)**，复制全文到你平时用的 AI 对话框，末尾加上想做的内容，再发送。有教材、表格或草稿时可以一起附上。也可以下载 [Markdown 原文](https://raw.githubusercontent.com/sansheng986507087/courseforge-skills/main/AI.md) 后直接上传。全程无需安装插件。
 
-| 从哪里开始 | 可以做什么 | 进一步了解 |
+例如，复制通用说明后，加上这样一句。
+
+```text
+给二年级做一节能亲手试的数学课。学生要能看出同样 12 个小方块，可以拼出哪些不同的长方形。其余你安排。
+```
+
+暂时不方便打开文档时，可以直接复制下一段。把最后一行换成你的需求即可。
+
+```text
+请直接在这里帮我完成一份能给学生使用的中文课件。先读我发来的要求和资料，缺少主题时只问“让谁学会什么”。在绘本、记忆卡、动态课件、知识游戏、动画演示、3D 演示、数据图表和知识文档中选择合适的一种，简述理由并制作成品。
+交互作品请做成离线单文件 HTML，内嵌样式、脚本和素材。电脑和手机都能用，操作有反馈，有复位或重播。数据、公式和图形保持一致。讲义请给可编辑 Word 或可直接复制的完整正文，答案分开。
+能生成附件就直接给文件。只能发文字时，请将全部 HTML 放进一个完整的代码块，说明用纯文本以 UTF-8 另存为 index.html。不要只列方案。不能运行或无法配音时说明限制，给出两步检查方法。不要虚构数据或测试结果。
+我的需求是给 5 岁孩子讲风把帽子吹走的故事。做一本可翻页的动态绘本，兔子追帽子时耳朵和四肢分别动作，最后用双手接住。其余你安排。
+```
+
+## 已经知道要做哪一种
+
+下表每份说明都可以单独复制。它们包含制作顺序、交付格式和检查办法，不需要再贴通用版。即使 AI 无法打开 GitHub 链接，也可以把原文发给它。
+
+| 完整制作说明 | 适合做什么 | 追加一句需求 |
 | --- | --- | --- |
-| [课件工坊绘本](plugins/courseforge-picture-book/) | 静态绘本、跨页动画、角色表演、朗读跟随、整本连播、互动练习 | [画风](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/styles.md) · [书稿](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/book-format.md) · [动画](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/animation.md) |
-| [课件工坊记忆卡](plugins/courseforge-study-cards/) | 翻面自评、单选、填空、错卡复练和间隔复习 | [如何出卡](plugins/courseforge-study-cards/skills/courseforge-study-cards/references/authoring-review.md) · [卡组格式](plugins/courseforge-study-cards/skills/courseforge-study-cards/references/deck.md) |
+| [绘本](prompts/picture-book.md) | 把原创故事做成有封面、跨页插图、朗读或角色表演的翻页绘本 | 给 5 岁孩子讲小刺猬第一次去寄信的故事，我想要水彩动画，故事细节你来安排。 |
+| [记忆卡](prompts/study-cards.md) | 把一个知识难点拆成能作答、看解析、标记掌握度和复练的卡组 | 给三年级做 8 张长度单位换算记忆卡，练习厘米、分米和米，做错的题可以再来。 |
+| [动态课件](prompts/courseware.md) | 通过操作变量、比较读数与复位，观察数学或科学模型中的变化 | 做一节互动课，让五年级学生改变平行四边形的底、高和倾斜程度，比较面积。 |
+| [玩一玩](prompts/game.md) | 围绕知识目标设计能直接操作、反馈原因、过关和重新挑战的小游戏 | 做一个一年级凑十小游戏，用不同长度的木板把桥补到十格，支持拖放和点选。 |
+| [动画演示](prompts/animation.md) | 用一条可暂停、分步、回拖和重播的时间轴讲清变化过程和因果 | 演示正方形纸沿中线对折、剪出半颗心再展开，学生可以暂停、分步观察对称。 |
+| [3D 演示](prompts/scene-3d.md) | 创建可旋转、拆解与点选的三维模型，配套共用同一数据的二维观察 | 给三年级做可旋转、拆开的几何灯塔，找一找圆柱和圆锥，另提供二维正视图。 |
+| [数据图表](prompts/data-chart.md) | 将真实数据转换成可读数、可筛选、可追溯到同源表格的交互图表 | 把我上传的每周借阅表做成可筛选图表，保留缺失值和原始单位，比较各年级。 |
+| [知识文档](prompts/document.md) | 按学习目标编写讲义、教案、观察记录或笔记，生成可阅读的文档和 Word | 给四年级写一份校园里的对称图形观察单，含示例、记录表和单独的参考答案。 |
 
-## 在 Codex 里安装
+各家 AI 可以使用的能力不同。能写代码的助手可以给完整 HTML，能生成文件的助手还可以给下载附件。插画、录音、真实浏览器验收和 Word 导出需要相应工具。先用已获准分享的材料，学生姓名等隐私信息请在粘贴前移除。
 
-在终端添加课件工坊市场，再运行需要的插件安装命令。
+## 可选的本地工具
+
+<details>
+<summary>使用 Codex 的人可以安装一个或多个 Skill</summary>
+
+先添加市场，再选择需要的安装命令。
 
 ```sh
 codex plugin marketplace add sansheng986507087/courseforge-skills
 codex plugin add courseforge-picture-book@courseforge
 codex plugin add courseforge-study-cards@courseforge
+codex plugin add courseforge-courseware@courseforge
+codex plugin add courseforge-game@courseforge
+codex plugin add courseforge-animation@courseforge
+codex plugin add courseforge-scene-3d@courseforge
+codex plugin add courseforge-data-chart@courseforge
+codex plugin add courseforge-document@courseforge
 ```
 
-新开一个会话试试。下列两段指令可以分别使用。
+新建对话，说出想做的作品即可。例如「用 $courseforge-game 做一个凑十搭桥游戏，给一年级孩子玩」。每种插件都可以独立安装。
 
-> 用 $courseforge-picture-book 给 5–7 岁的孩子做一本 6 页蜡笔绘本。小鼹鼠想把春天请进地洞，请你续写故事。让孩子翻到最后一页时能找到三处春天的线索，导出离线 HTML。
+</details>
 
-> 用 $courseforge-study-cards 给三年级学生做一套 8 张的时间计算记忆卡。从读整点开始，到计算一趟车经过的时间结束。安排 2 张翻面、4 张单选和 2 张选词填空，每题解释怎么算。
+<details>
+<summary>使用 Python 从原稿生成作品</summary>
 
-## 自己装订
+用 Python 3.10 或更高版本。制作绘本需要 Pillow，其他七类生成器只使用标准库。选择下表对应的目录，按各自文档准备 UTF-8 原稿，在对应 Skill 目录中执行命令。输出文件使用新文件名。
 
-制作端使用 Python 3.10 或更新版本。绘本装订需要 Pillow，记忆卡只用 Python 标准库。准备好自己的书稿、插画或卡组后，可在仓库根目录运行以下命令。把 `work` 换成作品目录，输出文件使用新文件名。
+| 制作工具与原稿示例 | 生成命令 |
+| --- | --- |
+| [绘本](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/book-format.md) | `python scripts/build_book.py book.json lesson.html` |
+| [记忆卡](plugins/courseforge-study-cards/skills/courseforge-study-cards/references/deck.md) | `python scripts/build_deck.py deck.json lesson.html` |
+| [动态课件](plugins/courseforge-courseware/skills/courseforge-courseware/references/authoring.md) | `python scripts/build.py work.json lesson.html` |
+| [玩一玩](plugins/courseforge-game/skills/courseforge-game/references/authoring.md) | `python scripts/build.py work.json lesson.html` |
+| [动画演示](plugins/courseforge-animation/skills/courseforge-animation/references/authoring.md) | `python scripts/build.py work.json lesson.html` |
+| [3D 演示](plugins/courseforge-scene-3d/skills/courseforge-scene-3d/references/authoring.md) | `python scripts/build.py work.json lesson.html` |
+| [数据图表](plugins/courseforge-data-chart/skills/courseforge-data-chart/references/authoring.md) | `python scripts/build.py work.json lesson.html` |
+| [知识文档](plugins/courseforge-document/skills/courseforge-document/references/authoring.md) | `python scripts/build.py work.json lesson.html` |
 
-```sh
-python -m pip install Pillow
-python plugins/courseforge-picture-book/skills/courseforge-picture-book/scripts/build_book.py work/book.json work/book.html
-python plugins/courseforge-study-cards/skills/courseforge-study-cards/scripts/build_deck.py work/deck.json work/deck.html
-```
+- 绘本支持插画、分镜与录音。可查看[画风](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/styles.md)、[角色动画](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/animation.md)和[连播验收](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/reader-checks.md)。浏览器无法启动内嵌朗读时，动画会静音继续，建议用 Chrome 或 Edge 打开离线有声书。
+- [记忆卡](plugins/courseforge-study-cards/skills/courseforge-study-cards/references/authoring-review.md)会保留答案与复习记录。为不同作品设置不同的 ID，检查保存在本机的答题和阅读记录。
+- 其余工具附可修改示例，各自支持特定教学模型。新的主题超出示例范围时，按对应的说明生成适合的交互或新模型。所有生成器都可以在本机执行，阅读成品无需访问模型服务。
+- 导出前核对插画元数据、原稿引用、答案及个人信息。
 
-- 可以带自己的插画和录音。生成新插画、合成语音需另备相应能力。所有离线作品在打开时均无需调用模型。
-- 有声绘本推荐用 Chrome 或 Edge 打开。浏览器无法启动内嵌音频时，动画会静音继续。允许声音后可以点扬声器图标重试。
-- 导出的绘本保留图片原有的元数据与陪读说明。卡组包含答案，适合自测。请在分享前核对作品内容。
-- 进度保存在允许本地存储的浏览器中。用不同的作品 ID 隔开不同的学习记录。保留原稿和素材，以便更换插图、配音或单道题。
+</details>
 
 ## 开发与验证
 
-先安装 Pillow。浏览器验收另需 Python Playwright、本机 Chrome 与 Node.js。WebKit 试练可按需安装。下面第一条命令执行常规检查。在 PowerShell 中再运行后两条即可加入浏览器实测。
+常规检查使用 Python、Pillow 和 Node.js。完整浏览器验收还需要本机 Chrome 以及 Playwright 的 Chromium 和 WebKit。在 PowerShell 中按需运行以下命令。
 
 ```powershell
+python -m pip install Pillow
 python -B -X utf8 -m unittest discover -s tests -v
+
+python -m pip install playwright
+python -m playwright install chromium webkit
 $env:TEST_COURSEFORGE = '1'
 python -B -X utf8 -m unittest discover -s tests -v
 ```

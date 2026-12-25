@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{digest}'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>{title}</title>
+<style>{css}</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M3 14 24 3l21 11-21 11Z" fill="#ffb64b"/>
+      <path d="m3 14 21 11v21L3 34Z" fill="#1479a3"/>
+      <path d="M24 25l21-11v20L24 46Z" fill="#135876"/>
+      <path d="M3 14l21 11 21-11M24 25v20" fill="none" stroke="#fff" stroke-width="2.5"/>
+    </svg>
+    <h1>{title}</h1>
+    <p id="meta" class="small"></p>
+  </header>
+  <div class="layout">
+    <div>
+      <div class="board" id="board">
+        <svg id="sea" viewBox="0 0 800 520" preserveAspectRatio="none" aria-hidden="true" hidden>
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#8ad5f3"/><stop offset=".72" stop-color="#e6f5ee"/>
+            </linearGradient>
+            <linearGradient id="waves" x2="0" y2="1">
+              <stop stop-color="#59c7d4"/><stop offset="1" stop-color="#277fa5"/>
+            </linearGradient>
+            <linearGradient id="cloud" x2=".22" y2="1">
+              <stop stop-color="#fffef2"/><stop offset="1" stop-color="#f2f7ec"/>
+            </linearGradient>
+            <g id="puff" fill="url(#cloud)">
+              <path d="M8 46C-10 40 2 13 23 18c7-23 49-30 58 0 20-14 37 0 37 10 21-4 23 16 8 18Z"/>
+              <path d="M8 46h118" fill="none" stroke="#82c7d4" opacity=".36" stroke-width="4"/>
+            </g>
+          </defs>
+          <rect width="800" height="520" fill="url(#sky)"/>
+          <use href="#puff" transform="translate(55 117)"/>
+          <use href="#puff" transform="translate(615 70) scale(.86)"/>
+          <use href="#puff" transform="translate(655 231) scale(.5)"/>
+          <g fill="none" stroke="#43829a" stroke-linecap="round" stroke-width="3.8">
+            <path d="M130 227q13-5 25 9 2-14 19-17m23-16q8-2 14 7 2-8 12-9"/>
+          </g>
+          <path d="M0 368q50-10 100-8t100 3 200-3 200 4 200-2v158H0Z" fill="url(#waves)"/>
+          <g transform="translate(667 344)">
+            <path d="M-51 16h100l-17 18h-64Z" fill="#ef6547"/><path d="M0-61V17" stroke="#845745" stroke-width="4"/>
+            <path d="M-6-54V8h-41Z" fill="#fffadd"/><path d="M6-37V8h31Z" fill="#ffcf72"/>
+            <path d="M-43 36H36" stroke="#fff6cd" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g fill="none" stroke-linecap="round">
+            <path d="M-5 417q60-19 157 1t150-6 145 3 160-6 199-4M-10 501q115-33 205-4t200-1 160-4 267-4" stroke="#8dd8e1" stroke-width="6"/>
+            <path d="M20 389q24 6 72-2m30 12q27 4 70-1m394-12h35m60 35 54-4m-130 48q30 3 68-5m-497-12 57 4M67 455q51-2 69 4" stroke="#ccf2ed" stroke-width="4"/>
+          </g>
+        </svg>
+        <div id="shadow"></div>
+        <div id="stage" tabindex="0" role="group" aria-label="拖动可旋转模型。方向键旋转，加减键缩放。点选部件或使用旁边的列表。">
+          <canvas id="gl" aria-hidden="true"></canvas>
+          <canvas id="flat" hidden aria-hidden="true"></canvas>
+        </div>
+        <svg id="line" aria-hidden="true">
+          <path id="under"/><path id="lead"/>
+          <circle id="anchor" r="4" fill="#ffbf42" stroke="#173d54" stroke-width="2"/>
+        </svg>
+        <span id="tag"></span>
+        <button id="mode" title="切换绘图方式"></button>
+        <div id="zoomtools">
+          <button id="plus" class="icon" title="放大" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+          <output id="zoom" aria-label="缩放"></output>
+          <button id="minus" class="icon" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="primary" id="explode"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span id="verb"></span></button>
+        <div class="tools">
+          <button id="left" class="icon" aria-label="向左转" title="向左转"><svg viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 1 1 0 12"/></svg></button>
+          <button id="right" class="icon" aria-label="向右转" title="向右转"><svg viewBox="0 0 24 24"><path d="m16 4 5 5-5 5m5-5H10a6 6 0 1 0 0 12"/></svg></button>
+          <button id="reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>复位</button>
+        </div>
+      </div>
+      <p id="hint" class="small">拖动旋转，点选部件。双指捏合或用加减键调整大小。</p>
+    </div>
+    <aside>
+      <section>
+        <h2 id="task"></h2>
+        <nav id="parts" aria-label="选择模型部件"></nav>
+      </section>
+      <section aria-live="polite">
+        <div class="row"><span id="num"></span><h2 id="current"></h2></div>
+        <p id="description"></p>
+        <p id="dimensions" class="small"></p>
+      </section>
+      <p id="note" class="small"></p>
+    </aside>
+  </div>
+</main>
+<script type="application/json" id="data">{data}</script>
+<script>{script}</script>
+</body>
+</html>

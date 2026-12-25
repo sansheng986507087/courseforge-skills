@@ -1,0 +1,4 @@
+interface:
+  display_name: "课件工坊 · 动画演示"
+  short_description: "用一条可暂停、分步、回拖和重播的时间轴讲清变化过程和因果"
+  default_prompt: "使用 $courseforge-animation 演示正方形纸沿中线对折、剪出半颗心再展开，学生可以暂停、分步观察对称。"

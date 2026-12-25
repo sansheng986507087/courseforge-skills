@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{DIGEST}}'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>{{TITLE}}</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>{{TITLE}}</h1>
+    <div class="level"><span id="number"></span><div id="progress" aria-hidden="true"></div></div>
+  </header>
+  <section class="game" aria-label="拼接挑战">
+    <div class="scene">
+      <svg class="picture" viewBox="0 0 900 340" aria-hidden="true" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">{{SCENE}}</svg>
+      <div id="mission"><span id="objective"></span><b id="target"></b>格</div>
+      <div id="goal" aria-label="放置区">
+        <div id="slots" aria-hidden="true"></div>
+        <div id="joined" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="bench">
+      <div class="score"><strong id="sum"></strong><span id="remaining"></span></div>
+      <p id="feedback" role="status" aria-live="polite"></p>
+      <div id="rack" role="group" aria-label="选择一件放到空格里"></div>
+      <div class="actions">
+        <button id="undo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4 2.5 10 8 16M3 10h10q9 0 8 10"/></svg>撤回</button>
+        <button id="reset"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg>本关重置</button>
+        <button id="next" class="primary" hidden></button>
+      </div>
+      <div id="record" hidden></div>
+    </div>
+  </section>
+</main>
+<script id="work" type="application/json">{{DATA}}</script>
+<script>{{CODE}}</script>
+</body>
+</html>

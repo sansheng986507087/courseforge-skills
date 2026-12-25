@@ -1,0 +1,14 @@
+{
+  "name": "courseforge-animation",
+  "version": "0.1.0",
+  "description": "用一条可暂停、分步、回拖和重播的时间轴讲清变化过程和因果。适用于讲清变化过程的教学动画、分步演示、回放、运动轨迹或时间轴。",
+  "author": {
+    "name": "sansheng986507087"
+  },
+  "repository": "https://github.com/sansheng986507087/courseforge-skills",
+  "displayName": "课件工坊动画演示",
+  "suggestedPrompts": [
+    "演示正方形纸沿中线对折、剪出半颗心再展开，学生可以暂停、分步观察对称。",
+    "做一个可以拉动时间轴的轴对称剪纸示范，标出对折线。"
+  ]
+}

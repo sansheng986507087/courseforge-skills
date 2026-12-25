@@ -1,0 +1,31 @@
+<defs>
+  <pattern id="dots" patternUnits="userSpaceOnUse" width="30" height="30"><circle cx="8" cy="8" r="2.5" fill="#c6bbdb"/></pattern>
+  <g id="rosette">
+    <path d="M-70 0-26-27 0-70 27-27 70 0 27 27 0 70-27 27Z" fill="#d6a2b2"/>
+    <path d="M-50-49 0-35 50-49 34 0 50 49 0 35-50 49-34 0Z" fill="#735d9e"/>
+    <circle r="27" fill="#ffcf77"/>
+    <circle r="12" fill="#fff5cc"/>
+  </g>
+  <g id="kite">
+    <path d="M0 16 20 0 40 16 20 32Z" fill="#fbdd8c"/>
+    <path d="M40 16 60 0 80 16 60 32Z" fill="#e59383"/>
+  </g>
+  <pattern id="trim" patternUnits="userSpaceOnUse" width="80" height="32"><use href="#kite"/></pattern>
+</defs>
+<path d="M0 0H900V340H0Z" fill="#eae2ef"/>
+<path d="M0 0H900V340H0Z" fill="url(#dots)"/>
+<path d="M34 152H866V310H34Z" fill="#685586"/>
+<path d="M34 160H866V194H34ZM34 265H866V300H34Z" fill="url(#trim)"/>
+<use href="#rosette" transform="translate(95 230)"/>
+<use href="#rosette" transform="translate(803 230)"/>
+<g id="traveler">
+  <g id="walk">
+    <path d="M96 107 128 65 160 107 128 149Z" fill="#a5689a"/>
+    <path d="M96 107 128 65 128 107Z" fill="#e99990"/>
+    <path d="M128 107 160 107 128 149Z" fill="#ffce72"/>
+    <path d="M128 149V188l-10-15h20Z" fill="#966c9c"/>
+  </g>
+</g>
+<g id="sparkle" fill="#ec9c41">
+  <circle cx="720" cy="81" r="10"/><circle cx="819" cy="91" r="14"/><circle cx="779" cy="33" r="8"/>
+</g>

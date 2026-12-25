@@ -2,6 +2,8 @@
 
 把一个故事做成带封面、逐页插画和正文的单文件 HTML。在浏览器中可以离线翻页，宽屏看跨页，窄屏看单页。
 
+[可直接贴给 AI 的绘本说明](../../prompts/picture-book.md) · [画面试演与分层制作](skills/courseforge-picture-book/references/illustrated-motion.md)
+
 ## 从一句故事开始
 
 > 用 $courseforge-picture-book 做一本 6 页的剪纸绘本，讲小鼹鼠怎样把春天请进地洞。请你编完整故事，用两个连续跨页表现它回家的路，末页加一个排序游戏。

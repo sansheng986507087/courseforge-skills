@@ -1,0 +1,14 @@
+{
+  "name": "courseforge-game",
+  "version": "0.1.0",
+  "description": "围绕知识目标设计能直接操作、反馈原因、过关和重新挑战的小游戏。适用于知识游戏、闯关练习、数学拼装、凑数挑战或教学小游戏。",
+  "author": {
+    "name": "sansheng986507087"
+  },
+  "repository": "https://github.com/sansheng986507087/courseforge-skills",
+  "displayName": "课件工坊玩一玩",
+  "suggestedPrompts": [
+    "做一个一年级凑十小游戏，用不同长度的木板把桥补到十格，支持拖放和点选。",
+    "设计一组长度组合挑战，关卡中有不止一种搭法，做错可以撤销。"
+  ]
+}

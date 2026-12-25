@@ -1,0 +1,4 @@
+interface:
+  display_name: "课件工坊 · 数据图表"
+  short_description: "将真实数据转换成可读数、可筛选、可追溯到同源表格的交互图表"
+  default_prompt: "使用 $courseforge-data-chart 把我上传的每周借阅表做成可筛选图表，保留缺失值和原始单位，比较各年级。"

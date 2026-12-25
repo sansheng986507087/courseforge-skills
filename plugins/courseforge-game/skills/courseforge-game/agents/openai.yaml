@@ -1,0 +1,4 @@
+interface:
+  display_name: "课件工坊 · 玩一玩"
+  short_description: "围绕知识目标设计能直接操作、反馈原因、过关和重新挑战的小游戏"
+  default_prompt: "使用 $courseforge-game 做一个一年级凑十小游戏，用不同长度的木板把桥补到十格，支持拖放和点选。"

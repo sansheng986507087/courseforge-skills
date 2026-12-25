@@ -1,0 +1,4 @@
+interface:
+  display_name: "课件工坊 · 动态课件"
+  short_description: "通过操作变量、比较读数与复位，观察数学或科学模型中的变化"
+  default_prompt: "使用 $courseforge-courseware 做一节互动课，让五年级学生改变平行四边形的底、高和倾斜程度，比较面积。"

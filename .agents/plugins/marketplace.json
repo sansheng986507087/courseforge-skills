@@ -27,6 +27,78 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Productivity"
+    },
+    {
+      "name": "courseforge-courseware",
+      "source": {
+        "source": "local",
+        "path": "./plugins/courseforge-courseware"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "courseforge-game",
+      "source": {
+        "source": "local",
+        "path": "./plugins/courseforge-game"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "courseforge-animation",
+      "source": {
+        "source": "local",
+        "path": "./plugins/courseforge-animation"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "courseforge-scene-3d",
+      "source": {
+        "source": "local",
+        "path": "./plugins/courseforge-scene-3d"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "courseforge-data-chart",
+      "source": {
+        "source": "local",
+        "path": "./plugins/courseforge-data-chart"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "courseforge-document",
+      "source": {
+        "source": "local",
+        "path": "./plugins/courseforge-document"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
     }
   ]
 }

@@ -1,0 +1,22 @@
+{
+  "name": "courseforge-document",
+  "version": "0.1.0",
+  "description": "按学习目标编写讲义、教案、观察记录或笔记，生成可阅读的文档和 Word。适用于面向学习的知识文档、教案、讲义、观察单、课堂笔记或可填写的 Word 作业。",
+  "author": {
+    "name": "sansheng986507087"
+  },
+  "repository": "https://github.com/sansheng986507087/courseforge-skills",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "课件工坊知识文档",
+    "shortDescription": "按学习目标编写讲义、教案、观察记录或笔记，生成可阅读的文档和 Word。",
+    "longDescription": "按学习目标编写讲义、教案、观察记录或笔记，生成可阅读的文档和 Word。适用于面向学习的知识文档、教案、讲义、观察单、课堂笔记或可填写的 Word 作业。",
+    "developerName": "sansheng986507087",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": [
+      "给四年级写一份校园里的对称图形观察单，含示例、记录表和单独的参考答案。",
+      "把提供的学习目标和课堂照片整理成学生观察单，教师答案单独放。"
+    ]
+  }
+}

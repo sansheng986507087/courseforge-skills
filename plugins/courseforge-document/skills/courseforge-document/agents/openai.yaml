@@ -1,0 +1,4 @@
+interface:
+  display_name: "课件工坊 · 知识文档"
+  short_description: "按学习目标编写讲义、教案、观察记录或笔记，生成可阅读的文档和 Word"
+  default_prompt: "使用 $courseforge-document 给四年级写一份校园里的对称图形观察单，含示例、记录表和单独的参考答案。"
