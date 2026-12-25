@@ -1,0 +1,32 @@
+{
+  "name": "courseforge",
+  "interface": {
+    "displayName": "课件工坊"
+  },
+  "plugins": [
+    {
+      "name": "courseforge-picture-book",
+      "source": {
+        "source": "local",
+        "path": "./plugins/courseforge-picture-book"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "courseforge-study-cards",
+      "source": {
+        "source": "local",
+        "path": "./plugins/courseforge-study-cards"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

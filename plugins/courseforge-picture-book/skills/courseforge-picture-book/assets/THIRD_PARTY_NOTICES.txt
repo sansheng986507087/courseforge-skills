@@ -1,0 +1,34 @@
+StPageFlip 2.0.7 (npm package: page-flip)
+https://github.com/Nodlik/StPageFlip
+https://registry.npmjs.org/page-flip/-/page-flip-2.0.7.tgz
+
+MIT License
+
+Copyright (c) 2020 Nodlik
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+CourseForge local compatibility patch (2026-11-13): in Flip.fold, validate/start the calculation before entering user_fold. A drag beyond the last page otherwise leaves the upstream controller busy with no active calculation. All other vendor behavior is unchanged.
+
+Local compatibility fix (2026-11-13): PageFlip.userMove initializes the fold from the pointer-down point before applying movement. Fast or coalesced pointer moves must not infer the opposite direction from their first delivered position. A rejected origin cancels that gesture rather than retrying from a later point.
+New pointer-down gestures are ignored while a page-turn animation is running, so an in-flight animation cannot complete using a replacement calculation.
+
+Rendering compatibility fix (2026-11-13): the HTML renderer opts into drawing when invalidated or when an animation advances, instead of rewriting unchanged page DOM on every idle frame. Canvas rendering retains its continuous redraw for asynchronous images. Geometry, page selection, fold and shadow setters invalidate HTML rendering. HTMLPage.simpleDraw skips identical visible static geometry (and redraws after hiding or leaving simple mode); hidden sheets are not repeatedly assigned the same display style. The reader owns resize scheduling and removes the vendor's eager window resize listener after initialization.
+
+Portrait navigation fix (2026-11-13): Flip.flipNext/flipPrev mark their internal flip call as programmatic. Only direct pointer clicks apply disableFlipByClick's corner restriction; explicit navigation still uses the original direction and page-boundary checks. This fixes the previous-page button/thumbnail being blocked in portrait mode while ordinary center clicks remain disabled.

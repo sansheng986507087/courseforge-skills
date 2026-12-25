@@ -1,0 +1,22 @@
+{
+  "name": "courseforge-study-cards",
+  "version": "0.1.2",
+  "description": "从教学主题或资料制作离线互动记忆卡，支持翻面自评、选择、填空、错卡复练与间隔复习。",
+  "author": {
+    "name": "sansheng986507087"
+  },
+  "repository": "https://github.com/sansheng986507087/courseforge-skills",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "课件工坊记忆卡",
+    "shortDescription": "制作可离线作答与复习错卡的教学卡组。",
+    "longDescription": "从教学主题或资料制作离线互动记忆卡，支持翻面自评、选择、填空、错卡复练与间隔复习。",
+    "developerName": "sansheng986507087",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": [
+      "给三年级做 8 张读钟表的记忆卡，练习整点、半点和经过的时间。",
+      "把我提供的讲义做成记忆卡，按知识点安排张数。"
+    ]
+  }
+}

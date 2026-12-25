@@ -1,0 +1,78 @@
+.book-reader .can-move .picture{cursor:pointer}
+.book-reader .leaf-canvas{display:block;position:absolute;pointer-events:none;left:0;top:0;width:100%;height:100%;object-fit:contain;user-select:none}
+.book-reader:not(.show-whole-text) .timed-leaf .story-text:not(.phrase){
+  position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+.book-reader .phrase{display:none}
+.book-reader:not(.show-whole-text) .timed-leaf .phrase{
+ display:block;font-family:"Kaiti SC","STKaiti","KaiTi","FangSong",serif;
+ font-weight:600;line-height:1.55;font-size:clamp(16px,4.54cqw,34px);letter-spacing:.02em;
+ margin:0;text-align:center;text-shadow:0 2px 4px #321d0ed4,-1px 0 2px #4228139c,1px -1px 2px #35231685
+}
+.book-reader:not(.show-whole-text) .timed-leaf .caption-bottom{
+ inset:auto 0 0;width:100%;max-height:38%;padding:8% 4% 4.4%;
+ background:linear-gradient(0deg,#3024147d,#36261450 55%,transparent 100%);
+ pointer-events:none
+}
+.book-reader:not(.show-whole-text) .can-move .caption .phrase-line{pointer-events:auto}
+.book-reader .focus-leaf .live-word{color:#fff191}
+.book-reader .cover-art{cursor:pointer}
+.book-reader .listen{position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0;block-size:62px;color:var(--reader-text);background:var(--reader-bg);padding-inline:14px}
+.listen-strip,.listen-open,.listen-tabs{display:flex;align-items:center;justify-content:center;gap:10px}
+.listen-strip{width:min(100%,920px)}
+.listen button{min-width:40px;min-height:40px;line-height:1.4;font-size:14px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:0 9px}
+.listen button:hover{background:var(--reader-hover)}
+.listen .listen-main,.listen .listen-start{display:flex;gap:.7em;color:var(--reader-bg);background:var(--reader-text)}
+.listen .listen-start{min-height:42px;padding:9px 21px;font-weight:600;letter-spacing:.1em}
+.listen .listen-start svg:last-of-type{width:16px}
+.listen .listen-main:hover,.listen .listen-start:hover{background:var(--reader-text);filter:brightness(1.18)}
+.listen-tabs{gap:2px;border:1px solid var(--reader-border);padding:2px;border-radius:40px}
+.listen .listen-page{padding:0 14px;white-space:nowrap;min-height:33px;font-size:13px}
+.listen-page[aria-pressed="true"]{background:var(--reader-hover);font-weight:bold}
+.listen-time,.listen-speed{font-family:"Segoe UI",sans-serif;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.listen .listen-speed{font-weight:600;min-width:59px}
+.listen .listen-all{white-space:nowrap;min-width:55px}
+.listen-range{appearance:none;box-shadow:none;margin:0 6px;height:34px;background:none;min-width:32px;flex:1;cursor:pointer;touch-action:none;accent-color:var(--reader-text)}
+.listen-range::-webkit-slider-runnable-track{border-radius:12px;height:5px;background:linear-gradient(90deg,var(--reader-text) var(--ratio,0%),var(--reader-border) var(--ratio,0%))}
+.listen-range::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:var(--reader-text);margin-top:-5px;border:2px solid var(--reader-bg);box-shadow:0 1px 4px #0003}
+.listen-note{max-inline-size:42%;font-size:12px;margin-inline:8px;color:var(--reader-muted)}
+@media(max-width:719px){
+  .book-reader .listen{padding-inline:9px;block-size:52px}
+  .listen .listen-strip{gap:4px}
+  .listen button{min-width:36px;min-height:36px;padding-inline:4px}
+  .listen .listen-all,.listen .listen-speed{min-width:38px;font-size:13px}
+  .listen .listen-range{margin-inline:3px}
+  .listen .listen-time{font-size:12px}
+}
+@media(max-width:380px){.listen .listen-total,.listen .listen-repeat{display:none}}
+@media(max-height:525px){
+  .book-reader .listen{block-size:45px}
+  .listen .listen-start{min-height:36px;padding-block:4px}
+}
+
+.listen-review{display:flex;justify-content:center;gap:12px}
+.listen .listen-resume{display:flex;align-items:center;gap:5px;border:1px solid var(--reader-border,#d6dfd9);border-radius:22px;padding:3px 13px}
+.listen .listen-resume:hover{background:var(--reader-text);color:var(--reader-bg)}
+
+.book-reader .phrase-line>span{cursor:pointer}
+.book-reader .phrase-line>span:hover{text-decoration:underline;text-underline-offset:4px}
+.listen .listen-note{max-width:min(34vw,174px);line-height:1.4}
+@media(max-width:600px){.listen-note{position:absolute;left:10px;bottom:100%;background:var(--reader-bg);padding:3px 6px;border-radius:6px}}
+@media(max-width:333px){.listen .listen-time{display:none}}
+
+/* Follow the voice without painting text on idle leaves or the next page. */
+.book-reader.timed-captions .timed-leaf .caption.speaking{
+  pointer-events:none;display:flex;justify-content:center;align-items:center;
+  padding:0 4%;background:none;inset:auto 0 4%;width:100%;max-height:26%
+}
+.book-reader.timed-captions .timed-leaf .phrase-line{
+  display:inline-block;padding:.24em .66em;border-radius:.45em;color:#fff;
+  background:rgba(24,35,47,.84);line-height:1.45;overflow-wrap:anywhere;
+}
+.book-reader.timed-captions .timed-leaf .phrase{font-size:clamp(14px,4.8cqw,34px)}
+.listen button.start-series{border:1px solid var(--reader-border);padding-inline:15px;gap:6px}
+@media(max-width:360px){
+  .listen .listen-open{gap:6px}
+  .listen .listen-open button{padding-inline:10px;font-size:13px;letter-spacing:0}
+  .listen .listen-open button svg:last-of-type{display:none}
+}

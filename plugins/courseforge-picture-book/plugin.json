@@ -1,0 +1,15 @@
+{
+  "name": "courseforge-picture-book",
+  "version": "0.2.1",
+  "description": "制作可离线翻页的绘本，支持跨页动画、逐肢表演、朗读字幕、整本连播和互动练习。",
+  "author": {
+    "name": "sansheng986507087"
+  },
+  "repository": "https://github.com/sansheng986507087/courseforge-skills",
+  "displayName": "课件工坊绘本",
+  "suggestedPrompts": [
+    "用课件工坊绘本把我的故事做成一本能左右翻页的绘本。",
+    "给 5–7 岁的孩子做一本剪纸绘本，讲小鼹鼠怎样把春天请进地洞，故事由你来写。",
+    "让角色走过书脊、接住道具，按我的录音逐词跟读，保留原有翻页功能。"
+  ]
+}

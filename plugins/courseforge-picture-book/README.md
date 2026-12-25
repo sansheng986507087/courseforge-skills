@@ -1,0 +1,39 @@
+# 课件工坊绘本
+
+把一个故事做成带封面、逐页插画和正文的单文件 HTML。在浏览器中可以离线翻页，宽屏看跨页，窄屏看单页。
+
+## 从一句故事开始
+
+> 用 $courseforge-picture-book 做一本 6 页的剪纸绘本，讲小鼹鼠怎样把春天请进地洞。请你编完整故事，用两个连续跨页表现它回家的路，末页加一个排序游戏。
+
+## 动画绘本
+
+可在制作或修改时说明“让角色跟着故事表演，保留左右翻页”。使用相同的书稿和导出命令，给需要动画的页加 `motion`，用 `motionLibrary` 跨页复用角色与道具。动画在浏览器中实时绘制，可暂停和倒拖。保留封面、单页和双页卷页、观察题与阅读记录。
+
+[动作稿格式与可运行示例](skills/courseforge-picture-book/references/animation.md) 包含双人抓取与传递、跨页联动场景（`spread` + `continues` 让左右两页共用同一舞台）、关节动画、录音跟读和无声编排。跨页全景插画可用 `scripts/split_spread.py` 一键裁成左右两页。跨平台配音可使用 `scripts/narrate.py`（支持本机离线 Qwen3-TTS 可选音色如 `MOM_SOFT` 温柔睡前妈妈、`MOM_CLEAR` 知性陪读妈妈，及可选小米 MiMo TTS），Windows 系统自带语音也保留 `scripts/narrate.ps1`。从动作稿自动绘制备用图时，`scripts/render_posters.py` 需要 Python Playwright 和本地 Chromium、Edge 或 Chrome。已有完整插画可直接用 Python 与 Pillow 装订。
+
+[播放时间轴](skills/courseforge-picture-book/assets/motion/transport.js) 直接按音频位置或浏览器本地时钟绘制。拖到更早的位置，会按该时刻的动作重新计算画面。
+
+## 可选的通用能力
+
+- [分镜与表演](skills/courseforge-picture-book/references/performance.md) 支持动作分解、逐肢抓取和交接、负重、延迟跟随、笔尖轨迹、前后景变化，以及从作品目录读取带动画的 GLB。素材、挂点和动作命名随书稿提供。纯 2D 书不会嵌入 3D 引擎。
+- [播放、互动与验收](skills/courseforge-picture-book/references/reader-checks.md) 包含整本连播、按发音显隐的字幕、五类互动、低配显示和离线验收。保留现有书稿格式、单文件导出、翻页和阅读记录。
+- `scripts/storyboard.py` 从早期正文生成分镜工作稿。`scripts/mesh_asset.py` 列出可用节点与动作。`scripts/audit_book.py` 用本机 Playwright 和 Chromium、Edge 或 Chrome 抽检动作、跨页、控制和字幕。命令从技能目录运行。
+- 验收按每段行走检查可见腿脚、交替抬落与支撑，按原挂点核对松手前的抓点和落点。另查单页裁切、前景遮挡和空白录音。需要待复核项也阻止自动通过时，为验收命令加 `--strict`。连播和字幕开关可与备选插画一起使用，练习换图后重新计算本题进度版本。
+- 跨页在窄屏下默认保留左右半幅。若动作需要跨过书脊，可以在联动左页写 `motion.narrowFocus`，指定需要跟随的角色和道具 ID。宽屏继续共用一幅全景。
+- GLB 运行时已内嵌 [Three.js 0.180.0 的 MIT 许可](skills/courseforge-picture-book/assets/motion/THREE-LICENSE.txt)，构建入口见 [three-entry.mjs](skills/courseforge-picture-book/scripts/three-entry.mjs)。制作和阅读不需要安装 Node 或访问 CDN。关闭 WebGL 时使用简化材质，保留骨骼运动。
+
+## 安装与制作
+
+添加市场并安装绘本插件。已添加过市场时只需运行第二行。
+
+```sh
+codex plugin marketplace add sansheng986507087/courseforge-skills
+codex plugin add courseforge-picture-book@courseforge
+```
+
+在新聊天中输入「用 $courseforge-picture-book 制作一本六页绘本」。只有一句话时，技能会先询问故事方向。尚未指定画风时，可在同一次提问中选择。制作新插画需要当前环境提供图像生成能力，也可以使用已有插画。导出脚本使用 Python 3.10+ 和 Pillow，阅读成品只需浏览器。
+
+[技能说明](skills/courseforge-picture-book/SKILL.md) · [画风配方](skills/courseforge-picture-book/references/styles.md) · [书稿格式](skills/courseforge-picture-book/references/book-format.md) · [阅读器第三方声明](skills/courseforge-picture-book/assets/THIRD_PARTY_NOTICES.txt)
+
+导出时指定新的 `.html` 文件名。同名文件已存在会停止，修订稿可以使用 `-v2.html` 后缀。装订会原样嵌入图片字节，包含原图已有的元数据。对外分享前检查图片和陪读说明是否适合公开。

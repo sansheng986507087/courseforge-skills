@@ -1,0 +1,4 @@
+interface:
+  display_name: "课件工坊 · 记忆卡"
+  short_description: "把教学资料或主题做成可离线翻面、作答和复习错卡的互动卡组"
+  default_prompt: "用 $courseforge-study-cards 做一套小学科学记忆卡，让学生练习区分声音的高低和强弱。"
