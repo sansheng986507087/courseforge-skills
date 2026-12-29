@@ -1,0 +1,10031 @@
+{
+ "id": "fir-lift",
+ "title": "雪松湖的空中缆车",
+ "grade": "小学科学",
+ "unit": "模型格",
+ "task": "点「随镜头看」，跟红车去山顶。上坡时车门会歪吗？到山顶找找钢索在哪里掉头。想自己看看，暂停后点「从此处探索」，再点车厢或部件图鉴，选「凑近看」。",
+ "note": "教学示意，比例有夸张。车厢按平稳悬挂时的姿态展示，忽略摆动。钢索沿预设曲线运行，省略张紧、驱动和过渡托轮。导览每次从同一车位出发。",
+ "view": {
+  "yaw": 18,
+  "pitch": 17
+ },
+ "stage": {
+  "surface": "water",
+  "height": 0,
+  "play": false,
+  "tourStart": 0,
+  "light": [
+   -0.62,
+   1,
+   0.81
+  ],
+  "palette": {
+   "sky": "#8BCBEA",
+   "horizon": "#F5FAF1",
+   "floor": "#3BAEB5",
+   "sun": "#FBE2BA",
+   "fill": "#DAEEFF",
+   "accent": "#F5B738",
+   "glow": 0.32
+  },
+  "scenery": [
+   {
+    "shape": "loft",
+    "color": "#7AA3AA",
+    "center": [
+     -4.5,
+     0,
+     0
+    ],
+    "finish": "grain",
+    "rings": [
+     [
+      -0.32,
+      3.66,
+      3.91,
+      0,
+      0,
+      0
+     ],
+     [
+      0.01,
+      3.66,
+      3.91,
+      0,
+      0,
+      0
+     ],
+     [
+      0.28786,
+      3.44772,
+      3.6754,
+      0.02,
+      0,
+      2
+     ],
+     [
+      0.46662,
+      3.111,
+      3.57374,
+      -0.04,
+      0,
+      1
+     ],
+     [
+      0.536,
+      3.04146,
+      3.2844,
+      0,
+      0,
+      0
+     ]
+    ],
+    "segments": 15
+   },
+   {
+    "shape": "loft",
+    "color": "#E1EDF0",
+    "center": [
+     -4.5,
+     0,
+     0
+    ],
+    "finish": "grain",
+    "rings": [
+     [
+      0.381,
+      3.05976,
+      3.4408,
+      0,
+      0,
+      0
+     ],
+     [
+      0.471,
+      3.14394,
+      3.47599,
+      0,
+      0,
+      0
+     ],
+     [
+      0.562,
+      3.08904,
+      3.40952,
+      0,
+      0,
+      0
+     ],
+     [
+      0.606,
+      2.928,
+      3.18274,
+      0,
+      0,
+      0
+     ]
+    ],
+    "segments": 22
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.2369,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.0943,
+       0.51405
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.68425,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.529,
+       0.0138,
+       0.8625
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.813625,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.400982,
+       0.01035,
+       0.6615375
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       1.035575,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.44045,
+       0.0138,
+       0.81995
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.1585675,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.3338611,
+       0.01035,
+       0.6289016
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       1.393225,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.3082,
+       0.0138,
+       0.78545
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.5110425,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2336156,
+       0.01035,
+       0.6024401
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -6.45,
+     0.606,
+     -2.24
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.08858,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.03526,
+       0.19221
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.25585,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.1978,
+       0.00516,
+       0.3225
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.304225,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1499324,
+       0.00387,
+       0.2473575
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.387215,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.16469,
+       0.00516,
+       0.30659
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.4332035,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.124835,
+       0.00387,
+       0.2351545
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.520945,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.11524,
+       0.00516,
+       0.29369
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.5649985,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.0873519,
+       0.00387,
+       0.2252602
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -5.82,
+     0.606,
+     -2.5
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.08858,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.03526,
+       0.19221
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.25585,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.1978,
+       0.00516,
+       0.3225
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.304225,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1499324,
+       0.00387,
+       0.2473575
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.387215,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.16469,
+       0.00516,
+       0.30659
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.4332035,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.124835,
+       0.00387,
+       0.2351545
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.520945,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.11524,
+       0.00516,
+       0.29369
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.5649985,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.0873519,
+       0.00387,
+       0.2252602
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -7.168,
+     0.606,
+     -0.55
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.08858,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.03526,
+       0.19221
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.25585,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.1978,
+       0.00516,
+       0.3225
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.304225,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1499324,
+       0.00387,
+       0.2473575
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.387215,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.16469,
+       0.00516,
+       0.30659
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.4332035,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.124835,
+       0.00387,
+       0.2351545
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.520945,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.11524,
+       0.00516,
+       0.29369
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.5649985,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.0873519,
+       0.00387,
+       0.2252602
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -6.97,
+     0.606,
+     1.25
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.10918,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.04346,
+       0.23691
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.31535,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.2438,
+       0.00636,
+       0.3975
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.374975,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1848004,
+       0.00477,
+       0.3048825
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.477265,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.20299,
+       0.00636,
+       0.37789
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.5339485,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1538664,
+       0.00477,
+       0.2898416
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.642095,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.14204,
+       0.00636,
+       0.36199
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.6963935,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1076663,
+       0.00477,
+       0.2776463
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -2.63,
+     0.606,
+     -2.2
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.08858,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.03526,
+       0.19221
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.25585,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.1978,
+       0.00516,
+       0.3225
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.304225,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1499324,
+       0.00387,
+       0.2473575
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.387215,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.16469,
+       0.00516,
+       0.30659
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.4332035,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.124835,
+       0.00387,
+       0.2351545
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.520945,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.11524,
+       0.00516,
+       0.29369
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.5649985,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.0873519,
+       0.00387,
+       0.2252602
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -2.92,
+     0.606,
+     2.178
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.0824,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.0328,
+       0.1788
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.238,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.184,
+       0.0048,
+       0.3
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.283,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.139472,
+       0.0036,
+       0.2301
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.3602,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.1532,
+       0.0048,
+       0.2852
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.40298,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1161256,
+       0.0036,
+       0.2187484
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.4846,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.1072,
+       0.0048,
+       0.2732
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.52558,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.0812576,
+       0.0036,
+       0.2095444
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -6.0,
+     0.606,
+     2.122
+    ]
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     -5.5533937,
+     0.634,
+     2.6563817
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     -6.4533793,
+     0.634,
+     2.0609085
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     -7.0884596,
+     0.634,
+     1.1194447
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     -2.3146656,
+     0.634,
+     1.8030029
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     -1.7494489,
+     0.634,
+     0.595667
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     -1.8256291,
+     0.634,
+     -0.8853337
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     -2.5466207,
+     0.634,
+     -2.0609085
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     -3.4922693,
+     0.634,
+     -2.6747079
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "torus",
+    "color": "#B2F7F2",
+    "center": [
+     -4.5,
+     0.017,
+     0
+    ],
+    "finish": "metal",
+    "size": [
+     3.72,
+     0.017
+    ],
+    "segments": 80,
+    "rotate": [
+     90,
+     0,
+     0
+    ]
+   },
+   {
+    "shape": "torus",
+    "color": "#B2F7F2",
+    "center": [
+     -4.5,
+     0.017,
+     0
+    ],
+    "finish": "metal",
+    "size": [
+     3.875,
+     0.017
+    ],
+    "segments": 80,
+    "rotate": [
+     90,
+     0,
+     0
+    ]
+   },
+   {
+    "shape": "loft",
+    "color": "#7AA3AA",
+    "center": [
+     4.5,
+     0,
+     0
+    ],
+    "finish": "grain",
+    "rings": [
+     [
+      -0.32,
+      3.66,
+      3.91,
+      0,
+      0,
+      0
+     ],
+     [
+      0.01,
+      3.66,
+      3.91,
+      0,
+      0,
+      0
+     ],
+     [
+      1.17136,
+      3.44772,
+      3.6754,
+      0.02,
+      0,
+      2
+     ],
+     [
+      2.66112,
+      3.111,
+      3.57374,
+      -0.04,
+      0,
+      1
+     ],
+     [
+      3.386,
+      3.04146,
+      3.2844,
+      0,
+      0,
+      0
+     ]
+    ],
+    "segments": 15
+   },
+   {
+    "shape": "loft",
+    "color": "#E1EDF0",
+    "center": [
+     4.5,
+     0,
+     0
+    ],
+    "finish": "grain",
+    "rings": [
+     [
+      3.231,
+      3.05976,
+      3.4408,
+      0,
+      0,
+      0
+     ],
+     [
+      3.321,
+      3.14394,
+      3.47599,
+      0,
+      0,
+      0
+     ],
+     [
+      3.412,
+      3.08904,
+      3.40952,
+      0,
+      0,
+      0
+     ],
+     [
+      3.456,
+      2.928,
+      3.18274,
+      0,
+      0,
+      0
+     ]
+    ],
+    "segments": 22
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.2369,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.0943,
+       0.51405
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.68425,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.529,
+       0.0138,
+       0.8625
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.813625,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.400982,
+       0.01035,
+       0.6615375
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       1.035575,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.44045,
+       0.0138,
+       0.81995
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.1585675,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.3338611,
+       0.01035,
+       0.6289016
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       1.393225,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.3082,
+       0.0138,
+       0.78545
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.5110425,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2336156,
+       0.01035,
+       0.6024401
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     6.45,
+     3.456,
+     -2.24
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.08858,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.03526,
+       0.19221
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.25585,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.1978,
+       0.00516,
+       0.3225
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.304225,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1499324,
+       0.00387,
+       0.2473575
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.387215,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.16469,
+       0.00516,
+       0.30659
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.4332035,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.124835,
+       0.00387,
+       0.2351545
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.520945,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.11524,
+       0.00516,
+       0.29369
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.5649985,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.0873519,
+       0.00387,
+       0.2252602
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     5.82,
+     3.456,
+     -2.5
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.08858,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.03526,
+       0.19221
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.25585,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.1978,
+       0.00516,
+       0.3225
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.304225,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1499324,
+       0.00387,
+       0.2473575
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.387215,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.16469,
+       0.00516,
+       0.30659
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.4332035,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.124835,
+       0.00387,
+       0.2351545
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.520945,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.11524,
+       0.00516,
+       0.29369
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.5649985,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.0873519,
+       0.00387,
+       0.2252602
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     7.168,
+     3.456,
+     -0.55
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.08858,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.03526,
+       0.19221
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.25585,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.1978,
+       0.00516,
+       0.3225
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.304225,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1499324,
+       0.00387,
+       0.2473575
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.387215,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.16469,
+       0.00516,
+       0.30659
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.4332035,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.124835,
+       0.00387,
+       0.2351545
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.520945,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.11524,
+       0.00516,
+       0.29369
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.5649985,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.0873519,
+       0.00387,
+       0.2252602
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     6.97,
+     3.456,
+     1.25
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.10918,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.04346,
+       0.23691
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.31535,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.2438,
+       0.00636,
+       0.3975
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.374975,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1848004,
+       0.00477,
+       0.3048825
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.477265,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.20299,
+       0.00636,
+       0.37789
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.5339485,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1538664,
+       0.00477,
+       0.2898416
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.642095,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.14204,
+       0.00636,
+       0.36199
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.6963935,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1076663,
+       0.00477,
+       0.2776463
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     2.63,
+     3.456,
+     -2.2
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.08858,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.03526,
+       0.19221
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.25585,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.1978,
+       0.00516,
+       0.3225
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.304225,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1499324,
+       0.00387,
+       0.2473575
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.387215,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.16469,
+       0.00516,
+       0.30659
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.4332035,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.124835,
+       0.00387,
+       0.2351545
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.520945,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.11524,
+       0.00516,
+       0.29369
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.5649985,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.0873519,
+       0.00387,
+       0.2252602
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     2.92,
+     3.456,
+     2.178
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.0824,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.0328,
+       0.1788
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.238,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.184,
+       0.0048,
+       0.3
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.283,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.139472,
+       0.0036,
+       0.2301
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.3602,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.1532,
+       0.0048,
+       0.2852
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.40298,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1161256,
+       0.0036,
+       0.2187484
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.4846,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.1072,
+       0.0048,
+       0.2732
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.52558,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.0812576,
+       0.0036,
+       0.2095444
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     6.0,
+     3.456,
+     2.122
+    ]
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     3.4466063,
+     3.484,
+     2.6563817
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     2.5466207,
+     3.484,
+     2.0609085
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     1.9115404,
+     3.484,
+     1.1194447
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     6.6853344,
+     3.484,
+     1.8030029
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     7.2505511,
+     3.484,
+     0.595667
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     7.1743709,
+     3.484,
+     -0.8853337
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     6.4533793,
+     3.484,
+     -2.0609085
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "ellipsoid",
+    "color": "#C7E8EE",
+    "center": [
+     5.5077307,
+     3.484,
+     -2.6747079
+    ],
+    "finish": "grain",
+    "size": [
+     0.22,
+     0.133,
+     0.17
+    ],
+    "segments": 9
+   },
+   {
+    "shape": "torus",
+    "color": "#B2F7F2",
+    "center": [
+     4.5,
+     0.017,
+     0
+    ],
+    "finish": "metal",
+    "size": [
+     3.72,
+     0.017
+    ],
+    "segments": 80,
+    "rotate": [
+     90,
+     0,
+     0
+    ]
+   },
+   {
+    "shape": "torus",
+    "color": "#B2F7F2",
+    "center": [
+     4.5,
+     0.017,
+     0
+    ],
+    "finish": "metal",
+    "size": [
+     3.875,
+     0.017
+    ],
+    "segments": 80,
+    "rotate": [
+     90,
+     0,
+     0
+    ]
+   },
+   {
+    "shape": "loft",
+    "color": "#7AA3AA",
+    "center": [
+     -2.3,
+     0,
+     -7.7
+    ],
+    "finish": "grain",
+    "rings": [
+     [
+      -0.32,
+      1.78,
+      1.375,
+      0,
+      0,
+      0
+     ],
+     [
+      0.01,
+      1.78,
+      1.375,
+      0,
+      0,
+      0
+     ],
+     [
+      0.3077,
+      1.67676,
+      1.2925,
+      0.02,
+      0,
+      2
+     ],
+     [
+      0.5159,
+      1.513,
+      1.25675,
+      -0.04,
+      0,
+      1
+     ],
+     [
+      0.6,
+      1.47918,
+      1.155,
+      0,
+      0,
+      0
+     ]
+    ],
+    "segments": 15
+   },
+   {
+    "shape": "loft",
+    "color": "#E1EDF0",
+    "center": [
+     -2.3,
+     0,
+     -7.7
+    ],
+    "finish": "grain",
+    "rings": [
+     [
+      0.445,
+      1.48808,
+      1.21,
+      0,
+      0,
+      0
+     ],
+     [
+      0.535,
+      1.52902,
+      1.222375,
+      0,
+      0,
+      0
+     ],
+     [
+      0.626,
+      1.50232,
+      1.199,
+      0,
+      0,
+      0
+     ],
+     [
+      0.67,
+      1.424,
+      1.11925,
+      0,
+      0,
+      0
+     ]
+    ],
+    "segments": 22
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.21424,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.08528,
+       0.46488
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.6188,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.4784,
+       0.01248,
+       0.78
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.7358,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.3626272,
+       0.00936,
+       0.59826
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.93652,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.39832,
+       0.01248,
+       0.74152
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.047748,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.3019266,
+       0.00936,
+       0.5687458
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       1.25996,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.27872,
+       0.01248,
+       0.71032
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.366508,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2112698,
+       0.00936,
+       0.5448154
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -2.96,
+     0.67,
+     -7.68
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.35432,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.14104,
+       0.76884
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       1.0234,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.7912,
+       0.02064,
+       1.29
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       1.2169,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.5997296,
+       0.01548,
+       0.98943
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       1.54886,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.65876,
+       0.02064,
+       1.22636
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.732814,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.4993401,
+       0.01548,
+       0.9406181
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       2.08378,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.46096,
+       0.02064,
+       1.17476
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       2.259994,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.3494077,
+       0.01548,
+       0.9010409
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -1.94,
+     0.67,
+     -8.06
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.16068,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.06396,
+       0.34866
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.4641,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.3588,
+       0.00936,
+       0.585
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.55185,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2719704,
+       0.00702,
+       0.448695
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.70239,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.29874,
+       0.00936,
+       0.55614
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.785811,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2264449,
+       0.00702,
+       0.4265594
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.94497,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.20904,
+       0.00936,
+       0.53274
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.024881,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1584523,
+       0.00702,
+       0.4086116
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -1.565,
+     0.67,
+     -7.46
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.12772,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.05084,
+       0.27714
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.3689,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.2852,
+       0.00744,
+       0.465
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.43865,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2161816,
+       0.00558,
+       0.356655
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.55831,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.23746,
+       0.00744,
+       0.44206
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.624619,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1799947,
+       0.00558,
+       0.33906
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.75113,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.16616,
+       0.00744,
+       0.42346
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.814649,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1259493,
+       0.00558,
+       0.3247938
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -2.624,
+     0.67,
+     -7.144
+    ]
+   },
+   {
+    "shape": "loft",
+    "color": "#7AA3AA",
+    "center": [
+     5.75,
+     0,
+     -8.2
+    ],
+    "finish": "grain",
+    "rings": [
+     [
+      -0.32,
+      1.78,
+      1.375,
+      0,
+      0,
+      0
+     ],
+     [
+      0.01,
+      1.78,
+      1.375,
+      0,
+      0,
+      0
+     ],
+     [
+      0.3976,
+      1.67676,
+      1.2925,
+      0.02,
+      0,
+      2
+     ],
+     [
+      0.7392,
+      1.513,
+      1.25675,
+      -0.04,
+      0,
+      1
+     ],
+     [
+      0.89,
+      1.47918,
+      1.155,
+      0,
+      0,
+      0
+     ]
+    ],
+    "segments": 15
+   },
+   {
+    "shape": "loft",
+    "color": "#E1EDF0",
+    "center": [
+     5.75,
+     0,
+     -8.2
+    ],
+    "finish": "grain",
+    "rings": [
+     [
+      0.735,
+      1.48808,
+      1.21,
+      0,
+      0,
+      0
+     ],
+     [
+      0.825,
+      1.52902,
+      1.222375,
+      0,
+      0,
+      0
+     ],
+     [
+      0.916,
+      1.50232,
+      1.199,
+      0,
+      0,
+      0
+     ],
+     [
+      0.96,
+      1.424,
+      1.11925,
+      0,
+      0,
+      0
+     ]
+    ],
+    "segments": 22
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.21424,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.08528,
+       0.46488
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.6188,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.4784,
+       0.01248,
+       0.78
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.7358,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.3626272,
+       0.00936,
+       0.59826
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.93652,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.39832,
+       0.01248,
+       0.74152
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.047748,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.3019266,
+       0.00936,
+       0.5687458
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       1.25996,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.27872,
+       0.01248,
+       0.71032
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.366508,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2112698,
+       0.00936,
+       0.5448154
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     5.09,
+     0.96,
+     -8.18
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.35432,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.14104,
+       0.76884
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       1.0234,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.7912,
+       0.02064,
+       1.29
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       1.2169,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.5997296,
+       0.01548,
+       0.98943
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       1.54886,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.65876,
+       0.02064,
+       1.22636
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.732814,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.4993401,
+       0.01548,
+       0.9406181
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       2.08378,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.46096,
+       0.02064,
+       1.17476
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       2.259994,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.3494077,
+       0.01548,
+       0.9010409
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     6.11,
+     0.96,
+     -8.56
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.16068,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.06396,
+       0.34866
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.4641,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.3588,
+       0.00936,
+       0.585
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.55185,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2719704,
+       0.00702,
+       0.448695
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.70239,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.29874,
+       0.00936,
+       0.55614
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.785811,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2264449,
+       0.00702,
+       0.4265594
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.94497,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.20904,
+       0.00936,
+       0.53274
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.024881,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1584523,
+       0.00702,
+       0.4086116
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     6.485,
+     0.96,
+     -7.96
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.12772,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.05084,
+       0.27714
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.3689,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.2852,
+       0.00744,
+       0.465
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.43865,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2161816,
+       0.00558,
+       0.356655
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.55831,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.23746,
+       0.00744,
+       0.44206
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.624619,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1799947,
+       0.00558,
+       0.33906
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.75113,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.16616,
+       0.00744,
+       0.42346
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.814649,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1259493,
+       0.00558,
+       0.3247938
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     5.426,
+     0.96,
+     -7.644
+    ]
+   },
+   {
+    "shape": "loft",
+    "color": "#7AA3AA",
+    "center": [
+     -9.24,
+     0,
+     -3.61
+    ],
+    "finish": "grain",
+    "rings": [
+     [
+      -0.32,
+      1.78,
+      1.375,
+      0,
+      0,
+      0
+     ],
+     [
+      0.01,
+      1.78,
+      1.375,
+      0,
+      0,
+      0
+     ],
+     [
+      0.2922,
+      1.67676,
+      1.2925,
+      0.02,
+      0,
+      2
+     ],
+     [
+      0.4774,
+      1.513,
+      1.25675,
+      -0.04,
+      0,
+      1
+     ],
+     [
+      0.55,
+      1.47918,
+      1.155,
+      0,
+      0,
+      0
+     ]
+    ],
+    "segments": 15
+   },
+   {
+    "shape": "loft",
+    "color": "#E1EDF0",
+    "center": [
+     -9.24,
+     0,
+     -3.61
+    ],
+    "finish": "grain",
+    "rings": [
+     [
+      0.395,
+      1.48808,
+      1.21,
+      0,
+      0,
+      0
+     ],
+     [
+      0.485,
+      1.52902,
+      1.222375,
+      0,
+      0,
+      0
+     ],
+     [
+      0.576,
+      1.50232,
+      1.199,
+      0,
+      0,
+      0
+     ],
+     [
+      0.62,
+      1.424,
+      1.11925,
+      0,
+      0,
+      0
+     ]
+    ],
+    "segments": 22
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.21424,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.08528,
+       0.46488
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.6188,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.4784,
+       0.01248,
+       0.78
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.7358,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.3626272,
+       0.00936,
+       0.59826
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.93652,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.39832,
+       0.01248,
+       0.74152
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.047748,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.3019266,
+       0.00936,
+       0.5687458
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       1.25996,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.27872,
+       0.01248,
+       0.71032
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.366508,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2112698,
+       0.00936,
+       0.5448154
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -9.9,
+     0.62,
+     -3.59
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.35432,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.14104,
+       0.76884
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       1.0234,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.7912,
+       0.02064,
+       1.29
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       1.2169,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.5997296,
+       0.01548,
+       0.98943
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       1.54886,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.65876,
+       0.02064,
+       1.22636
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.732814,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.4993401,
+       0.01548,
+       0.9406181
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       2.08378,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.46096,
+       0.02064,
+       1.17476
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       2.259994,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.3494077,
+       0.01548,
+       0.9010409
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -8.88,
+     0.62,
+     -3.97
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.16068,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.06396,
+       0.34866
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.4641,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.3588,
+       0.00936,
+       0.585
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.55185,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2719704,
+       0.00702,
+       0.448695
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.70239,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.29874,
+       0.00936,
+       0.55614
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.785811,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2264449,
+       0.00702,
+       0.4265594
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.94497,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.20904,
+       0.00936,
+       0.53274
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.024881,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1584523,
+       0.00702,
+       0.4086116
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -8.505,
+     0.62,
+     -3.37
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.12772,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.05084,
+       0.27714
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.3689,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.2852,
+       0.00744,
+       0.465
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.43865,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2161816,
+       0.00558,
+       0.356655
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.55831,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.23746,
+       0.00744,
+       0.44206
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.624619,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1799947,
+       0.00558,
+       0.33906
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.75113,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.16616,
+       0.00744,
+       0.42346
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.814649,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1259493,
+       0.00558,
+       0.3247938
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     -9.564,
+     0.62,
+     -3.054
+    ]
+   },
+   {
+    "shape": "loft",
+    "color": "#7AA3AA",
+    "center": [
+     9.77,
+     0,
+     -2.79
+    ],
+    "finish": "grain",
+    "rings": [
+     [
+      -0.32,
+      1.78,
+      1.375,
+      0,
+      0,
+      0
+     ],
+     [
+      0.01,
+      1.78,
+      1.375,
+      0,
+      0,
+      0
+     ],
+     [
+      0.3604,
+      1.67676,
+      1.2925,
+      0.02,
+      0,
+      2
+     ],
+     [
+      0.6468,
+      1.513,
+      1.25675,
+      -0.04,
+      0,
+      1
+     ],
+     [
+      0.77,
+      1.47918,
+      1.155,
+      0,
+      0,
+      0
+     ]
+    ],
+    "segments": 15
+   },
+   {
+    "shape": "loft",
+    "color": "#E1EDF0",
+    "center": [
+     9.77,
+     0,
+     -2.79
+    ],
+    "finish": "grain",
+    "rings": [
+     [
+      0.615,
+      1.48808,
+      1.21,
+      0,
+      0,
+      0
+     ],
+     [
+      0.705,
+      1.52902,
+      1.222375,
+      0,
+      0,
+      0
+     ],
+     [
+      0.796,
+      1.50232,
+      1.199,
+      0,
+      0,
+      0
+     ],
+     [
+      0.84,
+      1.424,
+      1.11925,
+      0,
+      0,
+      0
+     ]
+    ],
+    "segments": 22
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.21424,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.08528,
+       0.46488
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.6188,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.4784,
+       0.01248,
+       0.78
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.7358,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.3626272,
+       0.00936,
+       0.59826
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.93652,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.39832,
+       0.01248,
+       0.74152
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.047748,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.3019266,
+       0.00936,
+       0.5687458
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       1.25996,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.27872,
+       0.01248,
+       0.71032
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.366508,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2112698,
+       0.00936,
+       0.5448154
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     9.11,
+     0.84,
+     -2.77
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.35432,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.14104,
+       0.76884
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       1.0234,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.7912,
+       0.02064,
+       1.29
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       1.2169,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.5997296,
+       0.01548,
+       0.98943
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       1.54886,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.65876,
+       0.02064,
+       1.22636
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.732814,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.4993401,
+       0.01548,
+       0.9406181
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       2.08378,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.46096,
+       0.02064,
+       1.17476
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       2.259994,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.3494077,
+       0.01548,
+       0.9010409
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     10.13,
+     0.84,
+     -3.15
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.16068,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.06396,
+       0.34866
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.4641,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.3588,
+       0.00936,
+       0.585
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.55185,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2719704,
+       0.00702,
+       0.448695
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.70239,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.29874,
+       0.00936,
+       0.55614
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.785811,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2264449,
+       0.00702,
+       0.4265594
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.94497,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.20904,
+       0.00936,
+       0.53274
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       1.024881,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1584523,
+       0.00702,
+       0.4086116
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     10.505,
+     0.84,
+     -2.55
+    ]
+   },
+   {
+    "shape": "group",
+    "pieces": [
+     {
+      "shape": "cylinder",
+      "color": "#795638",
+      "center": [
+       0,
+       0.12772,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.05084,
+       0.27714
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#1F655D",
+      "center": [
+       0,
+       0.3689,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.2852,
+       0.00744,
+       0.465
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#C7E8EE",
+      "center": [
+       0,
+       0.43865,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.2161816,
+       0.00558,
+       0.356655
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#247F74",
+      "center": [
+       0,
+       0.55831,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.23746,
+       0.00744,
+       0.44206
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.624619,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1799947,
+       0.00558,
+       0.33906
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#289081",
+      "center": [
+       0,
+       0.75113,
+       0
+      ],
+      "finish": "leaf",
+      "size": [
+       0.16616,
+       0.00744,
+       0.42346
+      ],
+      "segments": 9
+     },
+     {
+      "shape": "frustum",
+      "color": "#E1EDF0",
+      "center": [
+       0,
+       0.814649,
+       0
+      ],
+      "finish": "grain",
+      "size": [
+       0.1259493,
+       0.00558,
+       0.3247938
+      ],
+      "segments": 9
+     }
+    ],
+    "center": [
+     9.446,
+     0.84,
+     -2.234
+    ]
+   }
+  ],
+  "tour": [
+   {
+    "label": "跟上红车，找一找门中间的白边。",
+    "part": "cab",
+    "move": 1.8,
+    "hold": 1.5,
+    "yaw": 14,
+    "pitch": 8,
+    "span": 4.65,
+    "offset": [
+     0,
+     0.82,
+     0
+    ]
+   },
+   {
+    "label": "钢索向上斜。重力把车厢往下拉，吊臂能绕黄轴转。",
+    "part": "pin",
+    "move": 1.3,
+    "hold": 2.2,
+    "yaw": 10,
+    "pitch": 5,
+    "span": 2.62,
+    "offset": [
+     0,
+     -0.405,
+     0
+    ]
+   },
+   {
+    "label": "看大轮的边缘，钢索正贴着凹槽走。",
+    "part": "topWheel",
+    "move": 1.85,
+    "hold": 1.12,
+    "yaw": -32,
+    "pitch": 26,
+    "span": 6.35,
+    "offset": [
+     0,
+     -1.19,
+     0
+    ]
+   },
+   {
+    "label": "从上面看，绕过半圈，红车就驶向另一边。",
+    "part": "topWheel",
+    "move": 1.8,
+    "hold": 2.56,
+    "yaw": -77,
+    "pitch": 70,
+    "span": 6.63,
+    "offset": [
+     0,
+     -0.38,
+     0
+    ]
+   },
+   {
+    "label": "下坡了！再看白边，它也跟着钢索斜了吗？",
+    "part": "cab",
+    "move": 2.9,
+    "hold": 4.15,
+    "yaw": -167,
+    "pitch": 7,
+    "span": 4.65,
+    "offset": [
+     0,
+     0.73,
+     0
+    ]
+   },
+   {
+    "label": "湖边也有一个大轮。看红车怎样转回来。",
+    "part": "lowWheel",
+    "move": 2.5,
+    "hold": 2.95,
+    "yaw": -224,
+    "pitch": 45,
+    "span": 7.47,
+    "offset": [
+     0,
+     -1.28,
+     0
+    ]
+   },
+   {
+    "label": "暂停后点「从此处探索」，转一转，再点车厢看一看。",
+    "yaw": -349,
+    "pitch": 17,
+    "move": 4.1,
+    "hold": 1.27
+   }
+  ]
+ },
+ "parts": [
+  {
+   "id": "cab",
+   "name": "朱红车厢",
+   "description": "找一找车门中间的白边。缆车爬坡时，钢索是斜的，门边仍然竖直。把它和站里的立柱比一比。",
+   "center": [
+    -2.25,
+    4.834375,
+    1.78
+   ],
+   "pieces": [
+    {
+     "shape": "group",
+     "pieces": [
+      {
+       "shape": "box",
+       "color": "#F7442D",
+       "center": [
+        0,
+        0,
+        0
+       ],
+       "finish": "enamel",
+       "size": [
+        2.12,
+        1.62,
+        1.54
+       ],
+       "bevel": 0.29
+      },
+      {
+       "shape": "box",
+       "color": "#183647",
+       "center": [
+        0,
+        0.177,
+        0
+       ],
+       "finish": "enamel",
+       "size": [
+        2.145,
+        0.99,
+        1.565
+       ],
+       "bevel": 0.165
+      },
+      {
+       "shape": "box",
+       "color": "#E1EDF0",
+       "center": [
+        0,
+        0.756,
+        0
+       ],
+       "finish": "ceramic",
+       "size": [
+        2.16,
+        0.18,
+        1.6
+       ],
+       "bevel": 0.077
+      },
+      {
+       "shape": "box",
+       "color": "#F7442D",
+       "center": [
+        0,
+        0.625,
+        0
+       ],
+       "finish": "enamel",
+       "size": [
+        2.175,
+        0.079,
+        1.62
+       ],
+       "bevel": 0.038
+      },
+      {
+       "shape": "box",
+       "color": "#183647",
+       "center": [
+        0,
+        -0.717,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        2.0,
+        0.21,
+        1.405
+       ],
+       "bevel": 0.095
+      },
+      {
+       "shape": "box",
+       "color": "#306675",
+       "center": [
+        0,
+        -0.815,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        1.68,
+        0.103,
+        1.12
+       ],
+       "bevel": 0.038
+      },
+      {
+       "shape": "box",
+       "color": "#306675",
+       "center": [
+        0,
+        0.87,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.93,
+        0.112,
+        0.66
+       ],
+       "bevel": 0.04
+      },
+      {
+       "shape": "box",
+       "color": "#FFBE39",
+       "center": [
+        0,
+        0.947,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.52,
+        0.08,
+        0.48
+       ],
+       "bevel": 0.03
+      },
+      {
+       "shape": "box",
+       "color": "#265374",
+       "center": [
+        -0.464,
+        0.148,
+        0.79
+       ],
+       "finish": "enamel",
+       "size": [
+        0.817,
+        0.796,
+        0.04
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#63BFCB",
+       "center": [
+        -0.465,
+        0.5,
+        0.816
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.726,
+        0.026,
+        0.015
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#306675",
+       "center": [
+        -0.464,
+        0.145,
+        0.815
+       ],
+       "finish": "enamel",
+       "size": [
+        0.047,
+        0.56,
+        0.009
+       ],
+       "rotate": [
+        0,
+        0,
+        -28
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#FFBE39",
+       "center": [
+        -0.113,
+        -0.128,
+        0.84
+       ],
+       "finish": "metal",
+       "size": [
+        0.056,
+        0.21,
+        0.062
+       ],
+       "bevel": 0.021
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        -0.83,
+        -0.474,
+        0.766
+       ],
+       "finish": "lamp",
+       "size": [
+        0.14,
+        0.059,
+        0.038
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#265374",
+       "center": [
+        0.464,
+        0.148,
+        0.79
+       ],
+       "finish": "enamel",
+       "size": [
+        0.817,
+        0.796,
+        0.04
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#63BFCB",
+       "center": [
+        0.465,
+        0.5,
+        0.816
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.726,
+        0.026,
+        0.015
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#306675",
+       "center": [
+        0.464,
+        0.145,
+        0.815
+       ],
+       "finish": "enamel",
+       "size": [
+        0.047,
+        0.56,
+        0.009
+       ],
+       "rotate": [
+        0,
+        0,
+        -28
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#FFBE39",
+       "center": [
+        0.113,
+        -0.128,
+        0.84
+       ],
+       "finish": "metal",
+       "size": [
+        0.056,
+        0.21,
+        0.062
+       ],
+       "bevel": 0.021
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        0.83,
+        -0.474,
+        0.766
+       ],
+       "finish": "lamp",
+       "size": [
+        0.14,
+        0.059,
+        0.038
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#E1EDF0",
+       "center": [
+        0,
+        0.157,
+        0.803
+       ],
+       "finish": "metal",
+       "size": [
+        0.075,
+        0.862,
+        0.073
+       ],
+       "bevel": 0.025
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        0,
+        -0.343,
+        0.785
+       ],
+       "finish": "ceramic",
+       "size": [
+        1.805,
+        0.06,
+        0.05
+       ],
+       "bevel": 0.022
+      },
+      {
+       "shape": "box",
+       "color": "#183647",
+       "center": [
+        0,
+        -0.523,
+        0.771
+       ],
+       "finish": "matte",
+       "size": [
+        0.023,
+        0.29,
+        0.022
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#265374",
+       "center": [
+        1.071,
+        0.136,
+        0
+       ],
+       "finish": "enamel",
+       "size": [
+        0.046,
+        0.774,
+        1.13
+       ],
+       "bevel": 0.02
+      },
+      {
+       "shape": "box",
+       "color": "#E1EDF0",
+       "center": [
+        1.105,
+        0.148,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.037,
+        0.815,
+        0.056
+       ],
+       "bevel": 0.015
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        1.042,
+        -0.35,
+        0
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.052,
+        0.066,
+        1.125
+       ],
+       "bevel": 0.023
+      },
+      {
+       "shape": "cylinder",
+       "color": "#FFF2CA",
+       "center": [
+        0.568,
+        -0.538,
+        0.774
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.112,
+        0.027
+       ],
+       "segments": 20,
+       "rotate": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "shape": "cylinder",
+       "color": "#F7442D",
+       "center": [
+        0.568,
+        -0.538,
+        0.799
+       ],
+       "finish": "enamel",
+       "size": [
+        0.068,
+        0.029
+       ],
+       "segments": 20,
+       "rotate": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#265374",
+       "center": [
+        -0.464,
+        0.148,
+        -0.79
+       ],
+       "finish": "enamel",
+       "size": [
+        0.817,
+        0.796,
+        0.04
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#63BFCB",
+       "center": [
+        -0.465,
+        0.5,
+        -0.816
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.726,
+        0.026,
+        0.015
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#306675",
+       "center": [
+        -0.464,
+        0.145,
+        -0.815
+       ],
+       "finish": "enamel",
+       "size": [
+        0.047,
+        0.56,
+        0.009
+       ],
+       "rotate": [
+        0,
+        0,
+        -28
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#FFBE39",
+       "center": [
+        -0.113,
+        -0.128,
+        -0.84
+       ],
+       "finish": "metal",
+       "size": [
+        0.056,
+        0.21,
+        0.062
+       ],
+       "bevel": 0.021
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        -0.83,
+        -0.474,
+        -0.766
+       ],
+       "finish": "lamp",
+       "size": [
+        0.14,
+        0.059,
+        0.038
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#265374",
+       "center": [
+        0.464,
+        0.148,
+        -0.79
+       ],
+       "finish": "enamel",
+       "size": [
+        0.817,
+        0.796,
+        0.04
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#63BFCB",
+       "center": [
+        0.465,
+        0.5,
+        -0.816
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.726,
+        0.026,
+        0.015
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#306675",
+       "center": [
+        0.464,
+        0.145,
+        -0.815
+       ],
+       "finish": "enamel",
+       "size": [
+        0.047,
+        0.56,
+        0.009
+       ],
+       "rotate": [
+        0,
+        0,
+        -28
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#FFBE39",
+       "center": [
+        0.113,
+        -0.128,
+        -0.84
+       ],
+       "finish": "metal",
+       "size": [
+        0.056,
+        0.21,
+        0.062
+       ],
+       "bevel": 0.021
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        0.83,
+        -0.474,
+        -0.766
+       ],
+       "finish": "lamp",
+       "size": [
+        0.14,
+        0.059,
+        0.038
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#E1EDF0",
+       "center": [
+        0,
+        0.157,
+        -0.803
+       ],
+       "finish": "metal",
+       "size": [
+        0.075,
+        0.862,
+        0.073
+       ],
+       "bevel": 0.025
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        0,
+        -0.343,
+        -0.785
+       ],
+       "finish": "ceramic",
+       "size": [
+        1.805,
+        0.06,
+        0.05
+       ],
+       "bevel": 0.022
+      },
+      {
+       "shape": "box",
+       "color": "#183647",
+       "center": [
+        0,
+        -0.523,
+        -0.771
+       ],
+       "finish": "matte",
+       "size": [
+        0.023,
+        0.29,
+        0.022
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#265374",
+       "center": [
+        -1.071,
+        0.136,
+        0
+       ],
+       "finish": "enamel",
+       "size": [
+        0.046,
+        0.774,
+        1.13
+       ],
+       "bevel": 0.02
+      },
+      {
+       "shape": "box",
+       "color": "#E1EDF0",
+       "center": [
+        -1.105,
+        0.148,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.037,
+        0.815,
+        0.056
+       ],
+       "bevel": 0.015
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        -1.042,
+        -0.35,
+        0
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.052,
+        0.066,
+        1.125
+       ],
+       "bevel": 0.023
+      },
+      {
+       "shape": "cylinder",
+       "color": "#FFF2CA",
+       "center": [
+        -0.568,
+        -0.538,
+        0.774
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.112,
+        0.027
+       ],
+       "segments": 20,
+       "rotate": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "shape": "cylinder",
+       "color": "#F7442D",
+       "center": [
+        -0.568,
+        -0.538,
+        0.799
+       ],
+       "finish": "enamel",
+       "size": [
+        0.068,
+        0.029
+       ],
+       "segments": 20,
+       "rotate": [
+        90,
+        0,
+        0
+       ]
+      }
+     ],
+     "center": [
+      0,
+      -2.08,
+      0
+     ]
+    }
+   ],
+   "focus": {
+    "yaw": 17,
+    "pitch": 7,
+    "span": 3.68,
+    "offset": [
+     0,
+     0.43,
+     0
+    ]
+   },
+   "motion": {
+    "kind": "route",
+    "period": 32,
+    "follow": true,
+    "path": [
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.375,
+      0.1484375,
+      0.0
+     ],
+     [
+      0.75,
+      0.296875,
+      0.0
+     ],
+     [
+      1.125,
+      0.4453125,
+      0.0
+     ],
+     [
+      1.5,
+      0.59375,
+      0.0
+     ],
+     [
+      1.875,
+      0.7421875,
+      0.0
+     ],
+     [
+      2.25,
+      0.890625,
+      0.0
+     ],
+     [
+      2.625,
+      1.0390625,
+      0.0
+     ],
+     [
+      3.0,
+      1.1875,
+      0.0
+     ],
+     [
+      3.375,
+      1.3359375,
+      0.0
+     ],
+     [
+      3.75,
+      1.484375,
+      0.0
+     ],
+     [
+      4.125,
+      1.6328125,
+      0.0
+     ],
+     [
+      4.5,
+      1.78125,
+      0.0
+     ],
+     [
+      4.875,
+      1.9296875,
+      0.0
+     ],
+     [
+      5.25,
+      2.0682292,
+      0.0
+     ],
+     [
+      5.625,
+      2.1764648,
+      0.0
+     ],
+     [
+      6.0,
+      2.253776,
+      0.0
+     ],
+     [
+      6.375,
+      2.3001628,
+      0.0
+     ],
+     [
+      6.75,
+      2.315625,
+      0.0
+     ],
+     [
+      6.9823366,
+      2.315625,
+      -0.0152281
+     ],
+     [
+      7.2106979,
+      2.315625,
+      -0.060652
+     ],
+     [
+      7.4311765,
+      2.315625,
+      -0.1354944
+     ],
+     [
+      7.64,
+      2.315625,
+      -0.2384748
+     ],
+     [
+      7.8335953,
+      2.315625,
+      -0.3678311
+     ],
+     [
+      8.0086501,
+      2.315625,
+      -0.5213499
+     ],
+     [
+      8.1621689,
+      2.315625,
+      -0.6964047
+     ],
+     [
+      8.2915252,
+      2.315625,
+      -0.89
+     ],
+     [
+      8.3945056,
+      2.315625,
+      -1.0988235
+     ],
+     [
+      8.469348,
+      2.315625,
+      -1.3193021
+     ],
+     [
+      8.5147719,
+      2.315625,
+      -1.5476634
+     ],
+     [
+      8.53,
+      2.315625,
+      -1.78
+     ],
+     [
+      8.5147719,
+      2.315625,
+      -2.0123366
+     ],
+     [
+      8.469348,
+      2.315625,
+      -2.2406979
+     ],
+     [
+      8.3945056,
+      2.315625,
+      -2.4611765
+     ],
+     [
+      8.2915252,
+      2.315625,
+      -2.67
+     ],
+     [
+      8.1621689,
+      2.315625,
+      -2.8635953
+     ],
+     [
+      8.0086501,
+      2.315625,
+      -3.0386501
+     ],
+     [
+      7.8335953,
+      2.315625,
+      -3.1921689
+     ],
+     [
+      7.64,
+      2.315625,
+      -3.3215252
+     ],
+     [
+      7.4311765,
+      2.315625,
+      -3.4245056
+     ],
+     [
+      7.2106979,
+      2.315625,
+      -3.499348
+     ],
+     [
+      6.9823366,
+      2.315625,
+      -3.5447719
+     ],
+     [
+      6.75,
+      2.315625,
+      -3.56
+     ],
+     [
+      6.375,
+      2.3001628,
+      -3.56
+     ],
+     [
+      6.0,
+      2.253776,
+      -3.56
+     ],
+     [
+      5.625,
+      2.1764648,
+      -3.56
+     ],
+     [
+      5.25,
+      2.0682292,
+      -3.56
+     ],
+     [
+      4.875,
+      1.9296875,
+      -3.56
+     ],
+     [
+      4.5,
+      1.78125,
+      -3.56
+     ],
+     [
+      4.125,
+      1.6328125,
+      -3.56
+     ],
+     [
+      3.75,
+      1.484375,
+      -3.56
+     ],
+     [
+      3.375,
+      1.3359375,
+      -3.56
+     ],
+     [
+      3.0,
+      1.1875,
+      -3.56
+     ],
+     [
+      2.625,
+      1.0390625,
+      -3.56
+     ],
+     [
+      2.25,
+      0.890625,
+      -3.56
+     ],
+     [
+      1.875,
+      0.7421875,
+      -3.56
+     ],
+     [
+      1.5,
+      0.59375,
+      -3.56
+     ],
+     [
+      1.125,
+      0.4453125,
+      -3.56
+     ],
+     [
+      0.75,
+      0.296875,
+      -3.56
+     ],
+     [
+      0.375,
+      0.1484375,
+      -3.56
+     ],
+     [
+      0.0,
+      0.0,
+      -3.56
+     ],
+     [
+      -0.375,
+      -0.1484375,
+      -3.56
+     ],
+     [
+      -0.75,
+      -0.2869792,
+      -3.56
+     ],
+     [
+      -1.125,
+      -0.3952148,
+      -3.56
+     ],
+     [
+      -1.5,
+      -0.472526,
+      -3.56
+     ],
+     [
+      -1.875,
+      -0.5189128,
+      -3.56
+     ],
+     [
+      -2.25,
+      -0.534375,
+      -3.56
+     ],
+     [
+      -2.4823366,
+      -0.534375,
+      -3.5447719
+     ],
+     [
+      -2.7106979,
+      -0.534375,
+      -3.499348
+     ],
+     [
+      -2.9311765,
+      -0.534375,
+      -3.4245056
+     ],
+     [
+      -3.14,
+      -0.534375,
+      -3.3215252
+     ],
+     [
+      -3.3335953,
+      -0.534375,
+      -3.1921689
+     ],
+     [
+      -3.5086501,
+      -0.534375,
+      -3.0386501
+     ],
+     [
+      -3.6621689,
+      -0.534375,
+      -2.8635953
+     ],
+     [
+      -3.7915252,
+      -0.534375,
+      -2.67
+     ],
+     [
+      -3.8945056,
+      -0.534375,
+      -2.4611765
+     ],
+     [
+      -3.969348,
+      -0.534375,
+      -2.2406979
+     ],
+     [
+      -4.0147719,
+      -0.534375,
+      -2.0123366
+     ],
+     [
+      -4.03,
+      -0.534375,
+      -1.78
+     ],
+     [
+      -4.0147719,
+      -0.534375,
+      -1.5476634
+     ],
+     [
+      -3.969348,
+      -0.534375,
+      -1.3193021
+     ],
+     [
+      -3.8945056,
+      -0.534375,
+      -1.0988235
+     ],
+     [
+      -3.7915252,
+      -0.534375,
+      -0.89
+     ],
+     [
+      -3.6621689,
+      -0.534375,
+      -0.6964047
+     ],
+     [
+      -3.5086501,
+      -0.534375,
+      -0.5213499
+     ],
+     [
+      -3.3335953,
+      -0.534375,
+      -0.3678311
+     ],
+     [
+      -3.14,
+      -0.534375,
+      -0.2384748
+     ],
+     [
+      -2.9311765,
+      -0.534375,
+      -0.1354944
+     ],
+     [
+      -2.7106979,
+      -0.534375,
+      -0.060652
+     ],
+     [
+      -2.4823366,
+      -0.534375,
+      -0.0152281
+     ],
+     [
+      -2.25,
+      -0.534375,
+      0.0
+     ],
+     [
+      -1.875,
+      -0.5189128,
+      0.0
+     ],
+     [
+      -1.5,
+      -0.472526,
+      0.0
+     ],
+     [
+      -1.125,
+      -0.3952148,
+      0.0
+     ],
+     [
+      -0.75,
+      -0.2869792,
+      0.0
+     ],
+     [
+      -0.375,
+      -0.1484375,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "pin",
+   "name": "吊臂和转轴",
+   "description": "黄色转轴能让吊臂相对夹头转动。车厢的重心在转轴下方，重力让它有回到下方的趋势。这里省略了摇晃。",
+   "center": [
+    -2.25,
+    4.834375,
+    1.78
+   ],
+   "pieces": [
+    {
+     "shape": "cylinder",
+     "color": "#FFBE39",
+     "center": [
+      0,
+      -0.222,
+      0.265
+     ],
+     "finish": "enamel",
+     "size": [
+      0.164,
+      0.2
+     ],
+     "segments": 36,
+     "rotate": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "cylinder",
+     "color": "#183647",
+     "center": [
+      0,
+      -0.222,
+      0.386
+     ],
+     "finish": "metal",
+     "size": [
+      0.102,
+      0.06
+     ],
+     "segments": 24,
+     "rotate": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "cylinder",
+     "color": "#FFF2CA",
+     "center": [
+      0,
+      -0.222,
+      0.425
+     ],
+     "finish": "metal",
+     "size": [
+      0.067,
+      0.034
+     ],
+     "segments": 6,
+     "rotate": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "box",
+     "color": "#42707B",
+     "center": [
+      0,
+      -0.091,
+      0.108
+     ],
+     "finish": "metal",
+     "size": [
+      0.242,
+      0.43,
+      0.118
+     ],
+     "bevel": 0.041
+    },
+    {
+     "shape": "box",
+     "color": "#183647",
+     "center": [
+      0,
+      0.065,
+      0.101
+     ],
+     "finish": "metal",
+     "size": [
+      0.34,
+      0.13,
+      0.142
+     ],
+     "bevel": 0.045
+    },
+    {
+     "shape": "cylinder",
+     "color": "#183647",
+     "center": [
+      0,
+      -0.222,
+      0.148
+     ],
+     "finish": "metal",
+     "size": [
+      0.11,
+      0.155
+     ],
+     "segments": 24,
+     "rotate": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "tube",
+     "color": "#FFF2CA",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.082
+     ],
+     "path": [
+      [
+       0,
+       -0.223,
+       0.27
+      ],
+      [
+       0,
+       -0.39,
+       0.27
+      ],
+      [
+       0,
+       -0.6,
+       0.27
+      ],
+      [
+       0,
+       -0.695,
+       0.239
+      ],
+      [
+       0,
+       -0.78,
+       0.03
+      ],
+      [
+       0,
+       -0.955,
+       0
+      ]
+     ],
+     "segments": 32
+    },
+    {
+     "shape": "cylinder",
+     "color": "#183647",
+     "center": [
+      0,
+      -0.963,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.136,
+      0.16
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#FFBE39",
+     "center": [
+      0,
+      -1.05,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.19,
+      0.1
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "tube",
+     "color": "#306675",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.035
+     ],
+     "path": [
+      [
+       -0.06,
+       -0.71,
+       0.2
+      ],
+      [
+       -0.19,
+       -0.828,
+       0.1
+      ],
+      [
+       -0.315,
+       -1.138,
+       0
+      ]
+     ],
+     "segments": 12
+    },
+    {
+     "shape": "tube",
+     "color": "#306675",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.035
+     ],
+     "path": [
+      [
+       0.06,
+       -0.71,
+       0.2
+      ],
+      [
+       0.19,
+       -0.828,
+       0.1
+      ],
+      [
+       0.315,
+       -1.138,
+       0
+      ]
+     ],
+     "segments": 12
+    }
+   ],
+   "focus": {
+    "yaw": -15,
+    "pitch": 8,
+    "span": 2.08,
+    "offset": [
+     0,
+     -0.34,
+     0
+    ]
+   },
+   "motion": {
+    "kind": "route",
+    "period": 32,
+    "follow": true,
+    "path": [
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.375,
+      0.1484375,
+      0.0
+     ],
+     [
+      0.75,
+      0.296875,
+      0.0
+     ],
+     [
+      1.125,
+      0.4453125,
+      0.0
+     ],
+     [
+      1.5,
+      0.59375,
+      0.0
+     ],
+     [
+      1.875,
+      0.7421875,
+      0.0
+     ],
+     [
+      2.25,
+      0.890625,
+      0.0
+     ],
+     [
+      2.625,
+      1.0390625,
+      0.0
+     ],
+     [
+      3.0,
+      1.1875,
+      0.0
+     ],
+     [
+      3.375,
+      1.3359375,
+      0.0
+     ],
+     [
+      3.75,
+      1.484375,
+      0.0
+     ],
+     [
+      4.125,
+      1.6328125,
+      0.0
+     ],
+     [
+      4.5,
+      1.78125,
+      0.0
+     ],
+     [
+      4.875,
+      1.9296875,
+      0.0
+     ],
+     [
+      5.25,
+      2.0682292,
+      0.0
+     ],
+     [
+      5.625,
+      2.1764648,
+      0.0
+     ],
+     [
+      6.0,
+      2.253776,
+      0.0
+     ],
+     [
+      6.375,
+      2.3001628,
+      0.0
+     ],
+     [
+      6.75,
+      2.315625,
+      0.0
+     ],
+     [
+      6.9823366,
+      2.315625,
+      -0.0152281
+     ],
+     [
+      7.2106979,
+      2.315625,
+      -0.060652
+     ],
+     [
+      7.4311765,
+      2.315625,
+      -0.1354944
+     ],
+     [
+      7.64,
+      2.315625,
+      -0.2384748
+     ],
+     [
+      7.8335953,
+      2.315625,
+      -0.3678311
+     ],
+     [
+      8.0086501,
+      2.315625,
+      -0.5213499
+     ],
+     [
+      8.1621689,
+      2.315625,
+      -0.6964047
+     ],
+     [
+      8.2915252,
+      2.315625,
+      -0.89
+     ],
+     [
+      8.3945056,
+      2.315625,
+      -1.0988235
+     ],
+     [
+      8.469348,
+      2.315625,
+      -1.3193021
+     ],
+     [
+      8.5147719,
+      2.315625,
+      -1.5476634
+     ],
+     [
+      8.53,
+      2.315625,
+      -1.78
+     ],
+     [
+      8.5147719,
+      2.315625,
+      -2.0123366
+     ],
+     [
+      8.469348,
+      2.315625,
+      -2.2406979
+     ],
+     [
+      8.3945056,
+      2.315625,
+      -2.4611765
+     ],
+     [
+      8.2915252,
+      2.315625,
+      -2.67
+     ],
+     [
+      8.1621689,
+      2.315625,
+      -2.8635953
+     ],
+     [
+      8.0086501,
+      2.315625,
+      -3.0386501
+     ],
+     [
+      7.8335953,
+      2.315625,
+      -3.1921689
+     ],
+     [
+      7.64,
+      2.315625,
+      -3.3215252
+     ],
+     [
+      7.4311765,
+      2.315625,
+      -3.4245056
+     ],
+     [
+      7.2106979,
+      2.315625,
+      -3.499348
+     ],
+     [
+      6.9823366,
+      2.315625,
+      -3.5447719
+     ],
+     [
+      6.75,
+      2.315625,
+      -3.56
+     ],
+     [
+      6.375,
+      2.3001628,
+      -3.56
+     ],
+     [
+      6.0,
+      2.253776,
+      -3.56
+     ],
+     [
+      5.625,
+      2.1764648,
+      -3.56
+     ],
+     [
+      5.25,
+      2.0682292,
+      -3.56
+     ],
+     [
+      4.875,
+      1.9296875,
+      -3.56
+     ],
+     [
+      4.5,
+      1.78125,
+      -3.56
+     ],
+     [
+      4.125,
+      1.6328125,
+      -3.56
+     ],
+     [
+      3.75,
+      1.484375,
+      -3.56
+     ],
+     [
+      3.375,
+      1.3359375,
+      -3.56
+     ],
+     [
+      3.0,
+      1.1875,
+      -3.56
+     ],
+     [
+      2.625,
+      1.0390625,
+      -3.56
+     ],
+     [
+      2.25,
+      0.890625,
+      -3.56
+     ],
+     [
+      1.875,
+      0.7421875,
+      -3.56
+     ],
+     [
+      1.5,
+      0.59375,
+      -3.56
+     ],
+     [
+      1.125,
+      0.4453125,
+      -3.56
+     ],
+     [
+      0.75,
+      0.296875,
+      -3.56
+     ],
+     [
+      0.375,
+      0.1484375,
+      -3.56
+     ],
+     [
+      0.0,
+      0.0,
+      -3.56
+     ],
+     [
+      -0.375,
+      -0.1484375,
+      -3.56
+     ],
+     [
+      -0.75,
+      -0.2869792,
+      -3.56
+     ],
+     [
+      -1.125,
+      -0.3952148,
+      -3.56
+     ],
+     [
+      -1.5,
+      -0.472526,
+      -3.56
+     ],
+     [
+      -1.875,
+      -0.5189128,
+      -3.56
+     ],
+     [
+      -2.25,
+      -0.534375,
+      -3.56
+     ],
+     [
+      -2.4823366,
+      -0.534375,
+      -3.5447719
+     ],
+     [
+      -2.7106979,
+      -0.534375,
+      -3.499348
+     ],
+     [
+      -2.9311765,
+      -0.534375,
+      -3.4245056
+     ],
+     [
+      -3.14,
+      -0.534375,
+      -3.3215252
+     ],
+     [
+      -3.3335953,
+      -0.534375,
+      -3.1921689
+     ],
+     [
+      -3.5086501,
+      -0.534375,
+      -3.0386501
+     ],
+     [
+      -3.6621689,
+      -0.534375,
+      -2.8635953
+     ],
+     [
+      -3.7915252,
+      -0.534375,
+      -2.67
+     ],
+     [
+      -3.8945056,
+      -0.534375,
+      -2.4611765
+     ],
+     [
+      -3.969348,
+      -0.534375,
+      -2.2406979
+     ],
+     [
+      -4.0147719,
+      -0.534375,
+      -2.0123366
+     ],
+     [
+      -4.03,
+      -0.534375,
+      -1.78
+     ],
+     [
+      -4.0147719,
+      -0.534375,
+      -1.5476634
+     ],
+     [
+      -3.969348,
+      -0.534375,
+      -1.3193021
+     ],
+     [
+      -3.8945056,
+      -0.534375,
+      -1.0988235
+     ],
+     [
+      -3.7915252,
+      -0.534375,
+      -0.89
+     ],
+     [
+      -3.6621689,
+      -0.534375,
+      -0.6964047
+     ],
+     [
+      -3.5086501,
+      -0.534375,
+      -0.5213499
+     ],
+     [
+      -3.3335953,
+      -0.534375,
+      -0.3678311
+     ],
+     [
+      -3.14,
+      -0.534375,
+      -0.2384748
+     ],
+     [
+      -2.9311765,
+      -0.534375,
+      -0.1354944
+     ],
+     [
+      -2.7106979,
+      -0.534375,
+      -0.060652
+     ],
+     [
+      -2.4823366,
+      -0.534375,
+      -0.0152281
+     ],
+     [
+      -2.25,
+      -0.534375,
+      0.0
+     ],
+     [
+      -1.875,
+      -0.5189128,
+      0.0
+     ],
+     [
+      -1.5,
+      -0.472526,
+      0.0
+     ],
+     [
+      -1.125,
+      -0.3952148,
+      0.0
+     ],
+     [
+      -0.75,
+      -0.2869792,
+      0.0
+     ],
+     [
+      -0.375,
+      -0.1484375,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "return",
+   "name": "湖蓝车厢",
+   "description": "这辆车挂在另一侧的钢索上。转到上面看，两辆车沿同一个圈前进，经过斜坡的方向却相反。",
+   "center": [
+    2.25,
+    6.615625,
+    -1.78
+   ],
+   "pieces": [
+    {
+     "shape": "group",
+     "pieces": [
+      {
+       "shape": "box",
+       "color": "#00A6B4",
+       "center": [
+        0,
+        0,
+        0
+       ],
+       "finish": "enamel",
+       "size": [
+        2.12,
+        1.62,
+        1.54
+       ],
+       "bevel": 0.29
+      },
+      {
+       "shape": "box",
+       "color": "#183647",
+       "center": [
+        0,
+        0.177,
+        0
+       ],
+       "finish": "enamel",
+       "size": [
+        2.145,
+        0.99,
+        1.565
+       ],
+       "bevel": 0.165
+      },
+      {
+       "shape": "box",
+       "color": "#E1EDF0",
+       "center": [
+        0,
+        0.756,
+        0
+       ],
+       "finish": "ceramic",
+       "size": [
+        2.16,
+        0.18,
+        1.6
+       ],
+       "bevel": 0.077
+      },
+      {
+       "shape": "box",
+       "color": "#00A6B4",
+       "center": [
+        0,
+        0.625,
+        0
+       ],
+       "finish": "enamel",
+       "size": [
+        2.175,
+        0.079,
+        1.62
+       ],
+       "bevel": 0.038
+      },
+      {
+       "shape": "box",
+       "color": "#183647",
+       "center": [
+        0,
+        -0.717,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        2.0,
+        0.21,
+        1.405
+       ],
+       "bevel": 0.095
+      },
+      {
+       "shape": "box",
+       "color": "#306675",
+       "center": [
+        0,
+        -0.815,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        1.68,
+        0.103,
+        1.12
+       ],
+       "bevel": 0.038
+      },
+      {
+       "shape": "box",
+       "color": "#306675",
+       "center": [
+        0,
+        0.87,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.93,
+        0.112,
+        0.66
+       ],
+       "bevel": 0.04
+      },
+      {
+       "shape": "box",
+       "color": "#FFBE39",
+       "center": [
+        0,
+        0.947,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.52,
+        0.08,
+        0.48
+       ],
+       "bevel": 0.03
+      },
+      {
+       "shape": "box",
+       "color": "#265374",
+       "center": [
+        -0.464,
+        0.148,
+        0.79
+       ],
+       "finish": "enamel",
+       "size": [
+        0.817,
+        0.796,
+        0.04
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#63BFCB",
+       "center": [
+        -0.465,
+        0.5,
+        0.816
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.726,
+        0.026,
+        0.015
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#306675",
+       "center": [
+        -0.464,
+        0.145,
+        0.815
+       ],
+       "finish": "enamel",
+       "size": [
+        0.047,
+        0.56,
+        0.009
+       ],
+       "rotate": [
+        0,
+        0,
+        -28
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#FFBE39",
+       "center": [
+        -0.113,
+        -0.128,
+        0.84
+       ],
+       "finish": "metal",
+       "size": [
+        0.056,
+        0.21,
+        0.062
+       ],
+       "bevel": 0.021
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        -0.83,
+        -0.474,
+        0.766
+       ],
+       "finish": "lamp",
+       "size": [
+        0.14,
+        0.059,
+        0.038
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#265374",
+       "center": [
+        0.464,
+        0.148,
+        0.79
+       ],
+       "finish": "enamel",
+       "size": [
+        0.817,
+        0.796,
+        0.04
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#63BFCB",
+       "center": [
+        0.465,
+        0.5,
+        0.816
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.726,
+        0.026,
+        0.015
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#306675",
+       "center": [
+        0.464,
+        0.145,
+        0.815
+       ],
+       "finish": "enamel",
+       "size": [
+        0.047,
+        0.56,
+        0.009
+       ],
+       "rotate": [
+        0,
+        0,
+        -28
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#FFBE39",
+       "center": [
+        0.113,
+        -0.128,
+        0.84
+       ],
+       "finish": "metal",
+       "size": [
+        0.056,
+        0.21,
+        0.062
+       ],
+       "bevel": 0.021
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        0.83,
+        -0.474,
+        0.766
+       ],
+       "finish": "lamp",
+       "size": [
+        0.14,
+        0.059,
+        0.038
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#E1EDF0",
+       "center": [
+        0,
+        0.157,
+        0.803
+       ],
+       "finish": "metal",
+       "size": [
+        0.075,
+        0.862,
+        0.073
+       ],
+       "bevel": 0.025
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        0,
+        -0.343,
+        0.785
+       ],
+       "finish": "ceramic",
+       "size": [
+        1.805,
+        0.06,
+        0.05
+       ],
+       "bevel": 0.022
+      },
+      {
+       "shape": "box",
+       "color": "#183647",
+       "center": [
+        0,
+        -0.523,
+        0.771
+       ],
+       "finish": "matte",
+       "size": [
+        0.023,
+        0.29,
+        0.022
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#265374",
+       "center": [
+        1.071,
+        0.136,
+        0
+       ],
+       "finish": "enamel",
+       "size": [
+        0.046,
+        0.774,
+        1.13
+       ],
+       "bevel": 0.02
+      },
+      {
+       "shape": "box",
+       "color": "#E1EDF0",
+       "center": [
+        1.105,
+        0.148,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.037,
+        0.815,
+        0.056
+       ],
+       "bevel": 0.015
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        1.042,
+        -0.35,
+        0
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.052,
+        0.066,
+        1.125
+       ],
+       "bevel": 0.023
+      },
+      {
+       "shape": "cylinder",
+       "color": "#FFF2CA",
+       "center": [
+        0.568,
+        -0.538,
+        0.774
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.112,
+        0.027
+       ],
+       "segments": 20,
+       "rotate": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "shape": "cylinder",
+       "color": "#00A6B4",
+       "center": [
+        0.568,
+        -0.538,
+        0.799
+       ],
+       "finish": "enamel",
+       "size": [
+        0.068,
+        0.029
+       ],
+       "segments": 20,
+       "rotate": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#265374",
+       "center": [
+        -0.464,
+        0.148,
+        -0.79
+       ],
+       "finish": "enamel",
+       "size": [
+        0.817,
+        0.796,
+        0.04
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#63BFCB",
+       "center": [
+        -0.465,
+        0.5,
+        -0.816
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.726,
+        0.026,
+        0.015
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#306675",
+       "center": [
+        -0.464,
+        0.145,
+        -0.815
+       ],
+       "finish": "enamel",
+       "size": [
+        0.047,
+        0.56,
+        0.009
+       ],
+       "rotate": [
+        0,
+        0,
+        -28
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#FFBE39",
+       "center": [
+        -0.113,
+        -0.128,
+        -0.84
+       ],
+       "finish": "metal",
+       "size": [
+        0.056,
+        0.21,
+        0.062
+       ],
+       "bevel": 0.021
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        -0.83,
+        -0.474,
+        -0.766
+       ],
+       "finish": "lamp",
+       "size": [
+        0.14,
+        0.059,
+        0.038
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#265374",
+       "center": [
+        0.464,
+        0.148,
+        -0.79
+       ],
+       "finish": "enamel",
+       "size": [
+        0.817,
+        0.796,
+        0.04
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#63BFCB",
+       "center": [
+        0.465,
+        0.5,
+        -0.816
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.726,
+        0.026,
+        0.015
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#306675",
+       "center": [
+        0.464,
+        0.145,
+        -0.815
+       ],
+       "finish": "enamel",
+       "size": [
+        0.047,
+        0.56,
+        0.009
+       ],
+       "rotate": [
+        0,
+        0,
+        -28
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#FFBE39",
+       "center": [
+        0.113,
+        -0.128,
+        -0.84
+       ],
+       "finish": "metal",
+       "size": [
+        0.056,
+        0.21,
+        0.062
+       ],
+       "bevel": 0.021
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        0.83,
+        -0.474,
+        -0.766
+       ],
+       "finish": "lamp",
+       "size": [
+        0.14,
+        0.059,
+        0.038
+       ],
+       "bevel": 0.018
+      },
+      {
+       "shape": "box",
+       "color": "#E1EDF0",
+       "center": [
+        0,
+        0.157,
+        -0.803
+       ],
+       "finish": "metal",
+       "size": [
+        0.075,
+        0.862,
+        0.073
+       ],
+       "bevel": 0.025
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        0,
+        -0.343,
+        -0.785
+       ],
+       "finish": "ceramic",
+       "size": [
+        1.805,
+        0.06,
+        0.05
+       ],
+       "bevel": 0.022
+      },
+      {
+       "shape": "box",
+       "color": "#183647",
+       "center": [
+        0,
+        -0.523,
+        -0.771
+       ],
+       "finish": "matte",
+       "size": [
+        0.023,
+        0.29,
+        0.022
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#265374",
+       "center": [
+        -1.071,
+        0.136,
+        0
+       ],
+       "finish": "enamel",
+       "size": [
+        0.046,
+        0.774,
+        1.13
+       ],
+       "bevel": 0.02
+      },
+      {
+       "shape": "box",
+       "color": "#E1EDF0",
+       "center": [
+        -1.105,
+        0.148,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.037,
+        0.815,
+        0.056
+       ],
+       "bevel": 0.015
+      },
+      {
+       "shape": "box",
+       "color": "#FFF2CA",
+       "center": [
+        -1.042,
+        -0.35,
+        0
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.052,
+        0.066,
+        1.125
+       ],
+       "bevel": 0.023
+      },
+      {
+       "shape": "cylinder",
+       "color": "#FFF2CA",
+       "center": [
+        -0.568,
+        -0.538,
+        0.774
+       ],
+       "finish": "ceramic",
+       "size": [
+        0.112,
+        0.027
+       ],
+       "segments": 20,
+       "rotate": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "shape": "cylinder",
+       "color": "#00A6B4",
+       "center": [
+        -0.568,
+        -0.538,
+        0.799
+       ],
+       "finish": "enamel",
+       "size": [
+        0.068,
+        0.029
+       ],
+       "segments": 20,
+       "rotate": [
+        90,
+        0,
+        0
+       ]
+      }
+     ],
+     "center": [
+      0,
+      -2.08,
+      0
+     ],
+     "rotate": [
+      0,
+      180,
+      0
+     ]
+    },
+    {
+     "shape": "group",
+     "pieces": [
+      {
+       "shape": "cylinder",
+       "color": "#FFBE39",
+       "center": [
+        0,
+        -0.222,
+        0.265
+       ],
+       "finish": "enamel",
+       "size": [
+        0.164,
+        0.2
+       ],
+       "segments": 36,
+       "rotate": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "shape": "cylinder",
+       "color": "#183647",
+       "center": [
+        0,
+        -0.222,
+        0.386
+       ],
+       "finish": "metal",
+       "size": [
+        0.102,
+        0.06
+       ],
+       "segments": 24,
+       "rotate": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "shape": "cylinder",
+       "color": "#FFF2CA",
+       "center": [
+        0,
+        -0.222,
+        0.425
+       ],
+       "finish": "metal",
+       "size": [
+        0.067,
+        0.034
+       ],
+       "segments": 6,
+       "rotate": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "shape": "box",
+       "color": "#42707B",
+       "center": [
+        0,
+        -0.091,
+        0.108
+       ],
+       "finish": "metal",
+       "size": [
+        0.242,
+        0.43,
+        0.118
+       ],
+       "bevel": 0.041
+      },
+      {
+       "shape": "box",
+       "color": "#183647",
+       "center": [
+        0,
+        0.065,
+        0.101
+       ],
+       "finish": "metal",
+       "size": [
+        0.34,
+        0.13,
+        0.142
+       ],
+       "bevel": 0.045
+      },
+      {
+       "shape": "cylinder",
+       "color": "#183647",
+       "center": [
+        0,
+        -0.222,
+        0.148
+       ],
+       "finish": "metal",
+       "size": [
+        0.11,
+        0.155
+       ],
+       "segments": 24,
+       "rotate": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "shape": "tube",
+       "color": "#FFF2CA",
+       "center": [
+        0,
+        0,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.082
+       ],
+       "path": [
+        [
+         0,
+         -0.223,
+         0.27
+        ],
+        [
+         0,
+         -0.39,
+         0.27
+        ],
+        [
+         0,
+         -0.6,
+         0.27
+        ],
+        [
+         0,
+         -0.695,
+         0.239
+        ],
+        [
+         0,
+         -0.78,
+         0.03
+        ],
+        [
+         0,
+         -0.955,
+         0
+        ]
+       ],
+       "segments": 32
+      },
+      {
+       "shape": "cylinder",
+       "color": "#183647",
+       "center": [
+        0,
+        -0.963,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.136,
+        0.16
+       ],
+       "segments": 24
+      },
+      {
+       "shape": "cylinder",
+       "color": "#FFBE39",
+       "center": [
+        0,
+        -1.05,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.19,
+        0.1
+       ],
+       "segments": 24
+      },
+      {
+       "shape": "tube",
+       "color": "#306675",
+       "center": [
+        0,
+        0,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.035
+       ],
+       "path": [
+        [
+         -0.06,
+         -0.71,
+         0.2
+        ],
+        [
+         -0.19,
+         -0.828,
+         0.1
+        ],
+        [
+         -0.315,
+         -1.138,
+         0
+        ]
+       ],
+       "segments": 12
+      },
+      {
+       "shape": "tube",
+       "color": "#306675",
+       "center": [
+        0,
+        0,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.035
+       ],
+       "path": [
+        [
+         0.06,
+         -0.71,
+         0.2
+        ],
+        [
+         0.19,
+         -0.828,
+         0.1
+        ],
+        [
+         0.315,
+         -1.138,
+         0
+        ]
+       ],
+       "segments": 12
+      }
+     ],
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "rotate": [
+      0,
+      180,
+      0
+     ]
+    }
+   ],
+   "focus": {
+    "yaw": 166,
+    "pitch": 8,
+    "span": 3.75,
+    "offset": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "motion": {
+    "kind": "route",
+    "period": 32,
+    "follow": true,
+    "path": [
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      -0.375,
+      -0.1484375,
+      0.0
+     ],
+     [
+      -0.75,
+      -0.296875,
+      0.0
+     ],
+     [
+      -1.125,
+      -0.4453125,
+      0.0
+     ],
+     [
+      -1.5,
+      -0.59375,
+      0.0
+     ],
+     [
+      -1.875,
+      -0.7421875,
+      0.0
+     ],
+     [
+      -2.25,
+      -0.890625,
+      0.0
+     ],
+     [
+      -2.625,
+      -1.0390625,
+      0.0
+     ],
+     [
+      -3.0,
+      -1.1875,
+      0.0
+     ],
+     [
+      -3.375,
+      -1.3359375,
+      0.0
+     ],
+     [
+      -3.75,
+      -1.484375,
+      0.0
+     ],
+     [
+      -4.125,
+      -1.6328125,
+      0.0
+     ],
+     [
+      -4.5,
+      -1.78125,
+      0.0
+     ],
+     [
+      -4.875,
+      -1.9296875,
+      0.0
+     ],
+     [
+      -5.25,
+      -2.0682292,
+      0.0
+     ],
+     [
+      -5.625,
+      -2.1764648,
+      0.0
+     ],
+     [
+      -6.0,
+      -2.253776,
+      0.0
+     ],
+     [
+      -6.375,
+      -2.3001628,
+      0.0
+     ],
+     [
+      -6.75,
+      -2.315625,
+      0.0
+     ],
+     [
+      -6.9823366,
+      -2.315625,
+      0.0152281
+     ],
+     [
+      -7.2106979,
+      -2.315625,
+      0.060652
+     ],
+     [
+      -7.4311765,
+      -2.315625,
+      0.1354944
+     ],
+     [
+      -7.64,
+      -2.315625,
+      0.2384748
+     ],
+     [
+      -7.8335953,
+      -2.315625,
+      0.3678311
+     ],
+     [
+      -8.0086501,
+      -2.315625,
+      0.5213499
+     ],
+     [
+      -8.1621689,
+      -2.315625,
+      0.6964047
+     ],
+     [
+      -8.2915252,
+      -2.315625,
+      0.89
+     ],
+     [
+      -8.3945056,
+      -2.315625,
+      1.0988235
+     ],
+     [
+      -8.469348,
+      -2.315625,
+      1.3193021
+     ],
+     [
+      -8.5147719,
+      -2.315625,
+      1.5476634
+     ],
+     [
+      -8.53,
+      -2.315625,
+      1.78
+     ],
+     [
+      -8.5147719,
+      -2.315625,
+      2.0123366
+     ],
+     [
+      -8.469348,
+      -2.315625,
+      2.2406979
+     ],
+     [
+      -8.3945056,
+      -2.315625,
+      2.4611765
+     ],
+     [
+      -8.2915252,
+      -2.315625,
+      2.67
+     ],
+     [
+      -8.1621689,
+      -2.315625,
+      2.8635953
+     ],
+     [
+      -8.0086501,
+      -2.315625,
+      3.0386501
+     ],
+     [
+      -7.8335953,
+      -2.315625,
+      3.1921689
+     ],
+     [
+      -7.64,
+      -2.315625,
+      3.3215252
+     ],
+     [
+      -7.4311765,
+      -2.315625,
+      3.4245056
+     ],
+     [
+      -7.2106979,
+      -2.315625,
+      3.499348
+     ],
+     [
+      -6.9823366,
+      -2.315625,
+      3.5447719
+     ],
+     [
+      -6.75,
+      -2.315625,
+      3.56
+     ],
+     [
+      -6.375,
+      -2.3001628,
+      3.56
+     ],
+     [
+      -6.0,
+      -2.253776,
+      3.56
+     ],
+     [
+      -5.625,
+      -2.1764648,
+      3.56
+     ],
+     [
+      -5.25,
+      -2.0682292,
+      3.56
+     ],
+     [
+      -4.875,
+      -1.9296875,
+      3.56
+     ],
+     [
+      -4.5,
+      -1.78125,
+      3.56
+     ],
+     [
+      -4.125,
+      -1.6328125,
+      3.56
+     ],
+     [
+      -3.75,
+      -1.484375,
+      3.56
+     ],
+     [
+      -3.375,
+      -1.3359375,
+      3.56
+     ],
+     [
+      -3.0,
+      -1.1875,
+      3.56
+     ],
+     [
+      -2.625,
+      -1.0390625,
+      3.56
+     ],
+     [
+      -2.25,
+      -0.890625,
+      3.56
+     ],
+     [
+      -1.875,
+      -0.7421875,
+      3.56
+     ],
+     [
+      -1.5,
+      -0.59375,
+      3.56
+     ],
+     [
+      -1.125,
+      -0.4453125,
+      3.56
+     ],
+     [
+      -0.75,
+      -0.296875,
+      3.56
+     ],
+     [
+      -0.375,
+      -0.1484375,
+      3.56
+     ],
+     [
+      0.0,
+      -0.0,
+      3.56
+     ],
+     [
+      0.375,
+      0.1484375,
+      3.56
+     ],
+     [
+      0.75,
+      0.2869792,
+      3.56
+     ],
+     [
+      1.125,
+      0.3952148,
+      3.56
+     ],
+     [
+      1.5,
+      0.472526,
+      3.56
+     ],
+     [
+      1.875,
+      0.5189128,
+      3.56
+     ],
+     [
+      2.25,
+      0.534375,
+      3.56
+     ],
+     [
+      2.4823366,
+      0.534375,
+      3.5447719
+     ],
+     [
+      2.7106979,
+      0.534375,
+      3.499348
+     ],
+     [
+      2.9311765,
+      0.534375,
+      3.4245056
+     ],
+     [
+      3.14,
+      0.534375,
+      3.3215252
+     ],
+     [
+      3.3335953,
+      0.534375,
+      3.1921689
+     ],
+     [
+      3.5086501,
+      0.534375,
+      3.0386501
+     ],
+     [
+      3.6621689,
+      0.534375,
+      2.8635953
+     ],
+     [
+      3.7915252,
+      0.534375,
+      2.67
+     ],
+     [
+      3.8945056,
+      0.534375,
+      2.4611765
+     ],
+     [
+      3.969348,
+      0.534375,
+      2.2406979
+     ],
+     [
+      4.0147719,
+      0.534375,
+      2.0123366
+     ],
+     [
+      4.03,
+      0.534375,
+      1.78
+     ],
+     [
+      4.0147719,
+      0.534375,
+      1.5476634
+     ],
+     [
+      3.969348,
+      0.534375,
+      1.3193021
+     ],
+     [
+      3.8945056,
+      0.534375,
+      1.0988235
+     ],
+     [
+      3.7915252,
+      0.534375,
+      0.89
+     ],
+     [
+      3.6621689,
+      0.534375,
+      0.6964047
+     ],
+     [
+      3.5086501,
+      0.534375,
+      0.5213499
+     ],
+     [
+      3.3335953,
+      0.534375,
+      0.3678311
+     ],
+     [
+      3.14,
+      0.534375,
+      0.2384748
+     ],
+     [
+      2.9311765,
+      0.534375,
+      0.1354944
+     ],
+     [
+      2.7106979,
+      0.534375,
+      0.060652
+     ],
+     [
+      2.4823366,
+      0.534375,
+      0.0152281
+     ],
+     [
+      2.25,
+      0.534375,
+      0.0
+     ],
+     [
+      1.875,
+      0.5189128,
+      0.0
+     ],
+     [
+      1.5,
+      0.472526,
+      0.0
+     ],
+     [
+      1.125,
+      0.3952148,
+      0.0
+     ],
+     [
+      0.75,
+      0.2869792,
+      0.0
+     ],
+     [
+      0.375,
+      0.1484375,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "rope",
+   "name": "环形钢索",
+   "description": "从两座站之间看，钢索像两条斜线。再看俯视图，顺着任意一条走，绕过大轮就接到了另一边。",
+   "center": [
+    0.0,
+    5.725,
+    1.78
+   ],
+   "pieces": [
+    {
+     "shape": "tube",
+     "color": "#183647",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.053
+     ],
+     "path": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.375,
+       0.1484375,
+       0.0
+      ],
+      [
+       0.75,
+       0.296875,
+       0.0
+      ],
+      [
+       1.125,
+       0.4453125,
+       0.0
+      ],
+      [
+       1.5,
+       0.59375,
+       0.0
+      ],
+      [
+       1.875,
+       0.7421875,
+       0.0
+      ],
+      [
+       2.25,
+       0.890625,
+       0.0
+      ],
+      [
+       2.625,
+       1.0390625,
+       0.0
+      ],
+      [
+       3.0,
+       1.1776042,
+       0.0
+      ],
+      [
+       3.375,
+       1.2858398,
+       0.0
+      ],
+      [
+       3.75,
+       1.363151,
+       0.0
+      ],
+      [
+       4.125,
+       1.4095378,
+       0.0
+      ],
+      [
+       4.5,
+       1.425,
+       0.0
+      ],
+      [
+       4.7323366,
+       1.425,
+       -0.0152281
+      ],
+      [
+       4.9606979,
+       1.425,
+       -0.060652
+      ],
+      [
+       5.1811765,
+       1.425,
+       -0.1354944
+      ],
+      [
+       5.39,
+       1.425,
+       -0.2384748
+      ],
+      [
+       5.5835953,
+       1.425,
+       -0.3678311
+      ],
+      [
+       5.7586501,
+       1.425,
+       -0.5213499
+      ],
+      [
+       5.9121689,
+       1.425,
+       -0.6964047
+      ],
+      [
+       6.0415252,
+       1.425,
+       -0.89
+      ],
+      [
+       6.1445056,
+       1.425,
+       -1.0988235
+      ],
+      [
+       6.219348,
+       1.425,
+       -1.3193021
+      ],
+      [
+       6.2647719,
+       1.425,
+       -1.5476634
+      ],
+      [
+       6.28,
+       1.425,
+       -1.78
+      ],
+      [
+       6.2647719,
+       1.425,
+       -2.0123366
+      ],
+      [
+       6.219348,
+       1.425,
+       -2.2406979
+      ],
+      [
+       6.1445056,
+       1.425,
+       -2.4611765
+      ],
+      [
+       6.0415252,
+       1.425,
+       -2.67
+      ],
+      [
+       5.9121689,
+       1.425,
+       -2.8635953
+      ],
+      [
+       5.7586501,
+       1.425,
+       -3.0386501
+      ],
+      [
+       5.5835953,
+       1.425,
+       -3.1921689
+      ],
+      [
+       5.39,
+       1.425,
+       -3.3215252
+      ],
+      [
+       5.1811765,
+       1.425,
+       -3.4245056
+      ],
+      [
+       4.9606979,
+       1.425,
+       -3.499348
+      ],
+      [
+       4.7323366,
+       1.425,
+       -3.5447719
+      ],
+      [
+       4.5,
+       1.425,
+       -3.56
+      ],
+      [
+       4.125,
+       1.4095378,
+       -3.56
+      ],
+      [
+       3.75,
+       1.363151,
+       -3.56
+      ],
+      [
+       3.375,
+       1.2858398,
+       -3.56
+      ],
+      [
+       3.0,
+       1.1776042,
+       -3.56
+      ],
+      [
+       2.625,
+       1.0390625,
+       -3.56
+      ],
+      [
+       2.25,
+       0.890625,
+       -3.56
+      ],
+      [
+       1.875,
+       0.7421875,
+       -3.56
+      ],
+      [
+       1.5,
+       0.59375,
+       -3.56
+      ],
+      [
+       1.125,
+       0.4453125,
+       -3.56
+      ],
+      [
+       0.75,
+       0.296875,
+       -3.56
+      ],
+      [
+       0.375,
+       0.1484375,
+       -3.56
+      ],
+      [
+       0.0,
+       0.0,
+       -3.56
+      ],
+      [
+       -0.375,
+       -0.1484375,
+       -3.56
+      ],
+      [
+       -0.75,
+       -0.296875,
+       -3.56
+      ],
+      [
+       -1.125,
+       -0.4453125,
+       -3.56
+      ],
+      [
+       -1.5,
+       -0.59375,
+       -3.56
+      ],
+      [
+       -1.875,
+       -0.7421875,
+       -3.56
+      ],
+      [
+       -2.25,
+       -0.890625,
+       -3.56
+      ],
+      [
+       -2.625,
+       -1.0390625,
+       -3.56
+      ],
+      [
+       -3.0,
+       -1.1776042,
+       -3.56
+      ],
+      [
+       -3.375,
+       -1.2858398,
+       -3.56
+      ],
+      [
+       -3.75,
+       -1.363151,
+       -3.56
+      ],
+      [
+       -4.125,
+       -1.4095378,
+       -3.56
+      ],
+      [
+       -4.5,
+       -1.425,
+       -3.56
+      ],
+      [
+       -4.7323366,
+       -1.425,
+       -3.5447719
+      ],
+      [
+       -4.9606979,
+       -1.425,
+       -3.499348
+      ],
+      [
+       -5.1811765,
+       -1.425,
+       -3.4245056
+      ],
+      [
+       -5.39,
+       -1.425,
+       -3.3215252
+      ],
+      [
+       -5.5835953,
+       -1.425,
+       -3.1921689
+      ],
+      [
+       -5.7586501,
+       -1.425,
+       -3.0386501
+      ],
+      [
+       -5.9121689,
+       -1.425,
+       -2.8635953
+      ],
+      [
+       -6.0415252,
+       -1.425,
+       -2.67
+      ],
+      [
+       -6.1445056,
+       -1.425,
+       -2.4611765
+      ],
+      [
+       -6.219348,
+       -1.425,
+       -2.2406979
+      ],
+      [
+       -6.2647719,
+       -1.425,
+       -2.0123366
+      ],
+      [
+       -6.28,
+       -1.425,
+       -1.78
+      ],
+      [
+       -6.2647719,
+       -1.425,
+       -1.5476634
+      ],
+      [
+       -6.219348,
+       -1.425,
+       -1.3193021
+      ],
+      [
+       -6.1445056,
+       -1.425,
+       -1.0988235
+      ],
+      [
+       -6.0415252,
+       -1.425,
+       -0.89
+      ],
+      [
+       -5.9121689,
+       -1.425,
+       -0.6964047
+      ],
+      [
+       -5.7586501,
+       -1.425,
+       -0.5213499
+      ],
+      [
+       -5.5835953,
+       -1.425,
+       -0.3678311
+      ],
+      [
+       -5.39,
+       -1.425,
+       -0.2384748
+      ],
+      [
+       -5.1811765,
+       -1.425,
+       -0.1354944
+      ],
+      [
+       -4.9606979,
+       -1.425,
+       -0.060652
+      ],
+      [
+       -4.7323366,
+       -1.425,
+       -0.0152281
+      ],
+      [
+       -4.5,
+       -1.425,
+       0.0
+      ],
+      [
+       -4.125,
+       -1.4095378,
+       0.0
+      ],
+      [
+       -3.75,
+       -1.363151,
+       0.0
+      ],
+      [
+       -3.375,
+       -1.2858398,
+       0.0
+      ],
+      [
+       -3.0,
+       -1.1776042,
+       0.0
+      ],
+      [
+       -2.625,
+       -1.0390625,
+       0.0
+      ],
+      [
+       -2.25,
+       -0.890625,
+       0.0
+      ],
+      [
+       -1.875,
+       -0.7421875,
+       0.0
+      ],
+      [
+       -1.5,
+       -0.59375,
+       0.0
+      ],
+      [
+       -1.125,
+       -0.4453125,
+       0.0
+      ],
+      [
+       -0.75,
+       -0.296875,
+       0.0
+      ],
+      [
+       -0.375,
+       -0.1484375,
+       0.0
+      ]
+     ],
+     "segments": 96,
+     "closed": true
+    }
+   ],
+   "focus": {
+    "yaw": 19,
+    "pitch": 34,
+    "span": 9.8,
+    "offset": [
+     0,
+     0,
+     -1.78
+    ]
+   }
+  },
+  {
+   "id": "topWheel",
+   "name": "山顶轮",
+   "description": "看金色轮缘中间的凹槽。钢索贴着轮槽走过半圈，方向也就掉了个头。轮辐上有一小段红色，记住它就能看出轮子在转。",
+   "center": [
+    4.5,
+    7.15,
+    0
+   ],
+   "pieces": [
+    {
+     "shape": "cylinder",
+     "color": "#306675",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.365,
+      0.315
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#FFBE39",
+     "center": [
+      0,
+      0.194,
+      0
+     ],
+     "finish": "enamel",
+     "size": [
+      0.286,
+      0.113
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#183647",
+     "center": [
+      0,
+      0.262,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.167,
+      0.077
+     ],
+     "segments": 12
+    },
+    {
+     "shape": "cylinder",
+     "color": "#E1EDF0",
+     "center": [
+      0,
+      0.302,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.103,
+      0.031
+     ],
+     "segments": 6
+    },
+    {
+     "shape": "lathe",
+     "color": "#FFBE39",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "enamel",
+     "profile": [
+      [
+       1.52,
+       -0.127
+      ],
+      [
+       1.762,
+       -0.127
+      ],
+      [
+       1.773,
+       -0.083
+      ],
+      [
+       1.749,
+       -0.051
+      ],
+      [
+       1.727,
+       -0.02
+      ],
+      [
+       1.727,
+       0.019
+      ],
+      [
+       1.749,
+       0.051
+      ],
+      [
+       1.773,
+       0.083
+      ],
+      [
+       1.762,
+       0.127
+      ],
+      [
+       1.52,
+       0.127
+      ],
+      [
+       1.52,
+       -0.127
+      ]
+     ],
+     "segments": 96
+    },
+    {
+     "shape": "torus",
+     "color": "#FFF2CA",
+     "center": [
+      0,
+      0.13,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      1.566,
+      0.022
+     ],
+     "segments": 60,
+     "rotate": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "torus",
+     "color": "#FFF2CA",
+     "center": [
+      0,
+      -0.13,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      1.566,
+      0.022
+     ],
+     "segments": 60,
+     "rotate": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "group",
+     "pieces": [
+      {
+       "shape": "box",
+       "color": "#EE7C14",
+       "center": [
+        0.91,
+        0,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        1.313,
+        0.136,
+        0.156
+       ],
+       "bevel": 0.032
+      },
+      {
+       "shape": "box",
+       "color": "#FFBE39",
+       "center": [
+        0.935,
+        0.07,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        1.285,
+        0.036,
+        0.105
+       ],
+       "bevel": 0.015
+      },
+      {
+       "shape": "cylinder",
+       "color": "#183647",
+       "center": [
+        1.614,
+        0.143,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.046,
+        0.042
+       ],
+       "segments": 10
+      },
+      {
+       "shape": "cylinder",
+       "color": "#183647",
+       "center": [
+        0.44,
+        0.096,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.034,
+        0.032
+       ],
+       "segments": 10
+      }
+     ],
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "repeat": {
+      "count": 10,
+      "angle": 36,
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    },
+    {
+     "shape": "box",
+     "color": "#F7442D",
+     "center": [
+      1.11,
+      0.105,
+      0
+     ],
+     "finish": "enamel",
+     "size": [
+      0.54,
+      0.044,
+      0.148
+     ],
+     "bevel": 0.021
+    }
+   ],
+   "focus": {
+    "yaw": -24,
+    "pitch": 54,
+    "span": 5.3,
+    "offset": [
+     0,
+     0,
+     0
+    ]
+   },
+   "motion": {
+    "kind": "spin",
+    "period": 11.8611432,
+    "axis": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "summit",
+   "name": "山顶立柱",
+   "description": "站里的立柱固定在地面上，托住大轮的轴。轮子可以转，柱子一直竖直。转到正面，看看它和车门边是否平行。",
+   "center": [
+    4.5,
+    7.15,
+    0
+   ],
+   "pieces": [
+    {
+     "shape": "frustum",
+     "color": "#E1EDF0",
+     "center": [
+      0,
+      -1.97,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.434,
+      0.275,
+      2.93
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#183647",
+     "center": [
+      0,
+      -0.25,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.19,
+      0.4
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#306675",
+     "center": [
+      0,
+      -0.435,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.461,
+      0.167
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#183647",
+     "center": [
+      0,
+      -0.615,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.43,
+      0.201
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#FFBE39",
+     "center": [
+      0,
+      -0.81,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.347,
+      0.13
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#306675",
+     "center": [
+      0,
+      -3.398,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.54,
+      0.46
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#183647",
+     "center": [
+      0,
+      -3.61,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.713,
+      0.182
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#FFBE39",
+     "center": [
+      0,
+      -3.133,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.435,
+      0.103
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "group",
+     "pieces": [
+      {
+       "shape": "cylinder",
+       "color": "#FFF2CA",
+       "center": [
+        0.607,
+        -3.5,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.043,
+        0.084
+       ],
+       "segments": 6
+      }
+     ],
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "repeat": {
+      "count": 8,
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "angle": 45
+     }
+    },
+    {
+     "shape": "group",
+     "pieces": [
+      {
+       "shape": "box",
+       "color": "#306675",
+       "center": [
+        0,
+        -1.14,
+        0.358
+       ],
+       "finish": "matte",
+       "size": [
+        0.435,
+        0.03,
+        0.054
+       ]
+      }
+     ],
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "repeat": {
+      "count": 9,
+      "step": [
+       0,
+       -0.211,
+       0.012
+      ]
+     }
+    },
+    {
+     "shape": "tube",
+     "color": "#42707B",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.024
+     ],
+     "path": [
+      [
+       -0.186,
+       -1.14,
+       0.16
+      ],
+      [
+       -0.186,
+       -1.14,
+       0.358
+      ]
+     ],
+     "segments": 12
+    },
+    {
+     "shape": "tube",
+     "color": "#42707B",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.024
+     ],
+     "path": [
+      [
+       -0.186,
+       -2.828,
+       0.16
+      ],
+      [
+       -0.186,
+       -2.828,
+       0.454
+      ]
+     ],
+     "segments": 12
+    },
+    {
+     "shape": "tube",
+     "color": "#42707B",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.022
+     ],
+     "path": [
+      [
+       -0.186,
+       -1.038,
+       0.352
+      ],
+      [
+       -0.186,
+       -2.845,
+       0.455
+      ]
+     ],
+     "segments": 12
+    },
+    {
+     "shape": "tube",
+     "color": "#42707B",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.024
+     ],
+     "path": [
+      [
+       0.186,
+       -1.14,
+       0.16
+      ],
+      [
+       0.186,
+       -1.14,
+       0.358
+      ]
+     ],
+     "segments": 12
+    },
+    {
+     "shape": "tube",
+     "color": "#42707B",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.024
+     ],
+     "path": [
+      [
+       0.186,
+       -2.828,
+       0.16
+      ],
+      [
+       0.186,
+       -2.828,
+       0.454
+      ]
+     ],
+     "segments": 12
+    },
+    {
+     "shape": "tube",
+     "color": "#42707B",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.022
+     ],
+     "path": [
+      [
+       0.186,
+       -1.038,
+       0.352
+      ],
+      [
+       0.186,
+       -2.845,
+       0.455
+      ]
+     ],
+     "segments": 12
+    }
+   ],
+   "focus": {
+    "yaw": -27,
+    "pitch": 13,
+    "span": 5.33,
+    "offset": [
+     0,
+     0.29,
+     0
+    ]
+   }
+  },
+  {
+   "id": "lowWheel",
+   "name": "湖畔轮",
+   "description": "看金色轮缘中间的凹槽。钢索贴着轮槽走过半圈，方向也就掉了个头。轮辐上有一小段红色，记住它就能看出轮子在转。",
+   "center": [
+    -4.5,
+    4.3,
+    0
+   ],
+   "pieces": [
+    {
+     "shape": "cylinder",
+     "color": "#306675",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.365,
+      0.315
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#FFBE39",
+     "center": [
+      0,
+      0.194,
+      0
+     ],
+     "finish": "enamel",
+     "size": [
+      0.286,
+      0.113
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#183647",
+     "center": [
+      0,
+      0.262,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.167,
+      0.077
+     ],
+     "segments": 12
+    },
+    {
+     "shape": "cylinder",
+     "color": "#E1EDF0",
+     "center": [
+      0,
+      0.302,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.103,
+      0.031
+     ],
+     "segments": 6
+    },
+    {
+     "shape": "lathe",
+     "color": "#FFBE39",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "enamel",
+     "profile": [
+      [
+       1.52,
+       -0.127
+      ],
+      [
+       1.762,
+       -0.127
+      ],
+      [
+       1.773,
+       -0.083
+      ],
+      [
+       1.749,
+       -0.051
+      ],
+      [
+       1.727,
+       -0.02
+      ],
+      [
+       1.727,
+       0.019
+      ],
+      [
+       1.749,
+       0.051
+      ],
+      [
+       1.773,
+       0.083
+      ],
+      [
+       1.762,
+       0.127
+      ],
+      [
+       1.52,
+       0.127
+      ],
+      [
+       1.52,
+       -0.127
+      ]
+     ],
+     "segments": 96
+    },
+    {
+     "shape": "torus",
+     "color": "#FFF2CA",
+     "center": [
+      0,
+      0.13,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      1.566,
+      0.022
+     ],
+     "segments": 60,
+     "rotate": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "torus",
+     "color": "#FFF2CA",
+     "center": [
+      0,
+      -0.13,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      1.566,
+      0.022
+     ],
+     "segments": 60,
+     "rotate": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "group",
+     "pieces": [
+      {
+       "shape": "box",
+       "color": "#EE7C14",
+       "center": [
+        0.91,
+        0,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        1.313,
+        0.136,
+        0.156
+       ],
+       "bevel": 0.032
+      },
+      {
+       "shape": "box",
+       "color": "#FFBE39",
+       "center": [
+        0.935,
+        0.07,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        1.285,
+        0.036,
+        0.105
+       ],
+       "bevel": 0.015
+      },
+      {
+       "shape": "cylinder",
+       "color": "#183647",
+       "center": [
+        1.614,
+        0.143,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.046,
+        0.042
+       ],
+       "segments": 10
+      },
+      {
+       "shape": "cylinder",
+       "color": "#183647",
+       "center": [
+        0.44,
+        0.096,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.034,
+        0.032
+       ],
+       "segments": 10
+      }
+     ],
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "repeat": {
+      "count": 10,
+      "angle": 36,
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    },
+    {
+     "shape": "box",
+     "color": "#F7442D",
+     "center": [
+      1.11,
+      0.105,
+      0
+     ],
+     "finish": "enamel",
+     "size": [
+      0.54,
+      0.044,
+      0.148
+     ],
+     "bevel": 0.021
+    }
+   ],
+   "focus": {
+    "yaw": -24,
+    "pitch": 54,
+    "span": 5.3,
+    "offset": [
+     0,
+     0,
+     0
+    ]
+   },
+   "motion": {
+    "kind": "spin",
+    "period": 11.8611432,
+    "axis": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "foot",
+   "name": "湖畔立柱",
+   "description": "站里的立柱固定在地面上，托住大轮的轴。轮子可以转，柱子一直竖直。转到正面，看看它和车门边是否平行。",
+   "center": [
+    -4.5,
+    4.3,
+    0
+   ],
+   "pieces": [
+    {
+     "shape": "frustum",
+     "color": "#E1EDF0",
+     "center": [
+      0,
+      -1.97,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.434,
+      0.275,
+      2.93
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#183647",
+     "center": [
+      0,
+      -0.25,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.19,
+      0.4
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#306675",
+     "center": [
+      0,
+      -0.435,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.461,
+      0.167
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#183647",
+     "center": [
+      0,
+      -0.615,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.43,
+      0.201
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#FFBE39",
+     "center": [
+      0,
+      -0.81,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.347,
+      0.13
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#306675",
+     "center": [
+      0,
+      -3.398,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.54,
+      0.46
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#183647",
+     "center": [
+      0,
+      -3.61,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.713,
+      0.182
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "cylinder",
+     "color": "#FFBE39",
+     "center": [
+      0,
+      -3.133,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.435,
+      0.103
+     ],
+     "segments": 24
+    },
+    {
+     "shape": "group",
+     "pieces": [
+      {
+       "shape": "cylinder",
+       "color": "#FFF2CA",
+       "center": [
+        0.607,
+        -3.5,
+        0
+       ],
+       "finish": "metal",
+       "size": [
+        0.043,
+        0.084
+       ],
+       "segments": 6
+      }
+     ],
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "repeat": {
+      "count": 8,
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "angle": 45
+     }
+    },
+    {
+     "shape": "group",
+     "pieces": [
+      {
+       "shape": "box",
+       "color": "#306675",
+       "center": [
+        0,
+        -1.14,
+        0.358
+       ],
+       "finish": "matte",
+       "size": [
+        0.435,
+        0.03,
+        0.054
+       ]
+      }
+     ],
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "repeat": {
+      "count": 9,
+      "step": [
+       0,
+       -0.211,
+       0.012
+      ]
+     }
+    },
+    {
+     "shape": "tube",
+     "color": "#42707B",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.024
+     ],
+     "path": [
+      [
+       -0.186,
+       -1.14,
+       0.16
+      ],
+      [
+       -0.186,
+       -1.14,
+       0.358
+      ]
+     ],
+     "segments": 12
+    },
+    {
+     "shape": "tube",
+     "color": "#42707B",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.024
+     ],
+     "path": [
+      [
+       -0.186,
+       -2.828,
+       0.16
+      ],
+      [
+       -0.186,
+       -2.828,
+       0.454
+      ]
+     ],
+     "segments": 12
+    },
+    {
+     "shape": "tube",
+     "color": "#42707B",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.022
+     ],
+     "path": [
+      [
+       -0.186,
+       -1.038,
+       0.352
+      ],
+      [
+       -0.186,
+       -2.845,
+       0.455
+      ]
+     ],
+     "segments": 12
+    },
+    {
+     "shape": "tube",
+     "color": "#42707B",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.024
+     ],
+     "path": [
+      [
+       0.186,
+       -1.14,
+       0.16
+      ],
+      [
+       0.186,
+       -1.14,
+       0.358
+      ]
+     ],
+     "segments": 12
+    },
+    {
+     "shape": "tube",
+     "color": "#42707B",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.024
+     ],
+     "path": [
+      [
+       0.186,
+       -2.828,
+       0.16
+      ],
+      [
+       0.186,
+       -2.828,
+       0.454
+      ]
+     ],
+     "segments": 12
+    },
+    {
+     "shape": "tube",
+     "color": "#42707B",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "finish": "metal",
+     "size": [
+      0.022
+     ],
+     "path": [
+      [
+       0.186,
+       -1.038,
+       0.352
+      ],
+      [
+       0.186,
+       -2.845,
+       0.455
+      ]
+     ],
+     "segments": 12
+    }
+   ],
+   "focus": {
+    "yaw": -27,
+    "pitch": 13,
+    "span": 5.33,
+    "offset": [
+     0,
+     0.29,
+     0
+    ]
+   }
+  }
+ ]
+}

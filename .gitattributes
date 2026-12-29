@@ -4,3 +4,8 @@
 *.wav binary
 *.mp3 binary
 *.glb binary
+*.docx binary
+
+# Preserve the original, standalone offline exports and review their source separately.
+examples/*/index.html -text -diff linguist-generated
+examples/paper-bridge/teacher.html -text -diff linguist-generated

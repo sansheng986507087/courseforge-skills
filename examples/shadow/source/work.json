@@ -1,0 +1,20 @@
+{
+  "id": "shadow-lab-01",
+  "model": "point-source",
+  "title": "影子实验室",
+  "grade": "小学高年级",
+  "height": 10,
+  "ranges": {"cat": [30, 40, 50], "screen": [72, 80, 88]},
+  "investigations": [
+    {
+      "lead": "把纸猫移向灯，影子会怎样？",
+      "change": "cat", "to": 32, "expect": "more",
+      "reflect": "光屏没动。对照虚线，猫耳和脚尖分别往哪边移了？"
+    },
+    {
+      "lead": "纸猫和灯都不动，影子就一定一样高吗？",
+      "change": "screen", "to": 88, "expect": "more",
+      "reflect": "纸猫没动，影子却变了。沿着光线看，光屏移远时两条线的间距怎样变？"
+    }
+  ]
+}

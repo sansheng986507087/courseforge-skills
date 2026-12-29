@@ -1,0 +1,24 @@
+{
+"id":"tide-isle","title":"潮汐岛","grade":"小学三至五年级","theme":"sea","unit":"格",
+"task":"从海上正面望去，有一间小屋藏在书屋后面。转到空中，找找它在哪儿。",
+"note":"原创微缩海岛。取首个主体的几何中心为定位点，所有测量基于合拢时的坐标。列车、海面、日夜和透视均为示意。","view":{"yaw":-24,"pitch":12.5},
+"parts":[
+{"id":"library","name":"红顶书屋","description":"山墙上有一本摊开的书。从正面看，屋脊把后面的小屋藏了起来。","center":[0,2.605,2],"explode":[0,0.8,2.65],"pieces":[{"shape":"box","size":[2.32,1.65,1.85],"color":"#ffe49b"}]},
+{"id":"post","name":"蓝顶邮局","description":"屋顶上有一封信。从岛上方看，能同时找到这封信和前排的书屋。","center":[0,2.605,-2],"explode":[0,4.1,-1.65],"pieces":[{"shape":"box","size":[1.72,1.65,1.5],"color":"#cce8eb"}]},
+{"id":"bakery","name":"面包铺","description":"条纹雨篷给橱窗遮阳。沿着门前的小路走，旁边就是书屋。","center":[-3,2.605,2],"explode":[-2.48,1.35,1.65],"pieces":[{"shape":"box","size":[2.02,1.65,1.65],"color":"#ffc977"}]},
+{"id":"tower","name":"星月钟楼","description":"站在不同的方向都能看见钟面。试着从背面数数，哪一层有钟？","center":[-3,3.78,-2],"explode":[-2.8,2.23,-1.6],"pieces":[{"shape":"box","size":[1.8,4,1.8],"color":"#f5d499"}]},
+{"id":"mill","name":"风车磨坊","description":"四片风叶围着同一根轴转。换到右面，看看这根轴伸向哪边。","center":[3,2.88,1.7],"explode":[2.8,1.24,1.8],"pieces":[{"shape":"frustum","size":[0.92,0.63,2.2],"color":"#fff1d1"}]},
+{"id":"light","name":"海角灯塔","description":"环形灯室外有一圈栏杆。切到夜晚，看灯光沿什么方向扫过海面。","center":[3.62,3.95,-2.18],"explode":[2.35,2.8,-1.45],"pieces":[{"shape":"frustum","size":[0.87,0.56,3.58],"color":"#fff1d6"}]}
+],
+"questions":[
+{"prompt":"从正面看，哪座房子被书屋整个挡住了？","answer":"post","hint":"换到俯视，看看书屋正后方的屋顶上有什么标记。","explanation":"蓝顶邮局就在书屋正后方，两座房子的中心在正面重合。"},
+{"prompt":"哪家店和钟楼在同一列，门前还有条纹雨篷？","answer":"bakery","hint":"从空中看，沿着钟楼向岛的正前方找。","explanation":"面包铺在钟楼前方。俯视时，它们上下排成一列。"},
+{"prompt":"哪座建筑的转轴朝向大海，侧看只露出很薄的风叶？","answer":"mill","hint":"从右侧看屋顶下方伸出的小圆轴，再转到正面。","explanation":"磨坊的风叶绕水平轴转动，侧看时四片叶子几乎排成一条线。"}
+],
+"observations":[
+{"kind":"alignment","view":"front","from":"library","to":"post","expected":true,"explanation":"正面保留左右和高低，前后方向的距离藏起来了。"},
+{"kind":"depth","view":"front","from":"library","to":"post","expected":"from","explanation":"靠近前排的是书屋。俯视时，前排在画面下方。"},
+{"kind":"distance","view":"right","from":"bakery","to":"post","expected":5,"explanation":"从右面看不出左右相差的 3 格。换到俯视再量一次。"},
+{"kind":"distance","view":"top","from":"bakery","to":"post","expected":5,"explanation":"两点一样高。俯视图保留了左右和前后两个方向。"}
+]
+}

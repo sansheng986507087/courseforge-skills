@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>两颗骰子，哪个和最常见？</title>
+<style>*{box-sizing:border-box}html{color-scheme:dark;--ink:#f5f4ea;--muted:#b1bdd6;--base:#101c38;--blue:#8bd0ff;--red:#ff907b;--yellow:#ffe17e;--line:#364669;--unit:clamp(35px,min(3.7vw,5.7vh),52px);--row:clamp(38px,min(3.9vw,5.99vh),55px)}body{margin:0;background:var(--base);color:var(--ink);font:16px/1.5 "Noto Sans SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}button,summary{cursor:pointer;color:inherit;font:inherit;touch-action:manipulation}button{background:none;border:none;padding:0}button:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:4px;z-index:5}h1,h2,p,figure{margin:0}main{width:min(1190px,91%);margin:0 auto;padding:clamp(18px,3.5vh,42px) 0 28px}header,.brand,.conditions,#filters,.legend,.ax,.numbers,.practice,#reset{display:flex;align-items:center}header,.conditions,.legend{justify-content:space-between}#dice{width:clamp(100px,10.1vw,141px);margin-right:clamp(17px,2vw,30px);overflow:visible}.eyebrow{color:var(--yellow);font-size:14px;letter-spacing:2px;font-weight:650;margin-bottom:4px}h1{font-size:clamp(28px,3.14vw,43px);font-weight:850;letter-spacing:.008em;line-height:1.3}#reset{gap:7px;justify-content:center;border-radius:9px;color:var(--muted);padding:9px 12px;border:1px solid var(--line);font-size:15px;min-height:41px}#reset svg{width:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.conditions{border-block:1px solid var(--line);margin-block:clamp(17px,3.1vh,32px) clamp(19px,3.2vh,38px);gap:16px;padding:11px 0}#filters{gap:6px}#filters button{font-size:15px;padding:9px 18px;min-height:42px;color:var(--muted);border-radius:8px;font-weight:580}#filters button[aria-pressed=true]{background:#324970;color:white;box-shadow:inset 0 -3px #88c9ff}#scope,.legend span,.ax,.x-axis,footer{font-size:15px;color:var(--muted)}#scope b{color:var(--ink);font-size:17px}.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(324px,35.3%);column-gap:clamp(22px,3.2vw,58px);grid-template-areas:"graph matrix" "reading matrix" "practice matrix";align-items:start}.graph{grid-area:graph}.legend{gap:8px;flex-wrap:wrap}.legend h2{font-size:clamp(18px,1.55vw,23px);font-weight:720;line-height:1.4}.plot{height:calc(6 * var(--unit));margin:52px 0 0 32px;position:relative}#gridlines,#columns{position:absolute;inset:0}#gridlines span{display:block;position:absolute;width:100%;border-top:1px dashed var(--line);height:0}#gridlines span:first-of-type{border-top:2px solid #72829d}#gridlines i{position:absolute;top:0;left:-32px;width:22px;text-align:center;transform:translateY(-50%);color:var(--muted);font:15px Arial,sans-serif}#gridlines b{position:absolute;left:-34px;bottom:calc(100% + 15px);color:var(--muted);font-size:13px;font-weight:500}#columns{display:flex;gap:0}#columns button{position:relative;width:calc(100%/11);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:6px 6px 0 0;min-height:inherit;isolation:isolate}#columns button:after{content:"";position:absolute;inset:-30px 0 -39px;z-index:-1;border-radius:8px}.count,.label{font:700 clamp(16px,1.4vw,21px)/1.2 Arial,sans-serif}.count{color:#dce7ff;margin-bottom:5px}.label{position:absolute;top:calc(100% + 7px);display:grid;place-content:center;min-width:min(33px,100%);height:30px;border-radius:7px;color:#c9d2e8}.bar{display:flex;flex-direction:column-reverse;flex:none;width:min(82%,52px)}.bar i{display:grid;place-content:center;flex:none;height:var(--unit);border:2px solid transparent;background:#35527e padding-box;border-radius:7px;color:#eff6ff;letter-spacing:.025em;font:600 clamp(12px,1.2vw,16px)/1 Arial,sans-serif}#columns button[aria-pressed=true] .bar i,#columns button[aria-pressed=true] .label{background-color:var(--yellow);color:#2c2940}#columns button[aria-pressed=true] .count{color:var(--yellow)}#columns button[aria-pressed=true] .label:before{content:"";position:absolute;bottom:98%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-bottom-color:var(--yellow)}.x-axis{margin:46px 0 0 28px;text-align:center}.reading{grid-area:reading;min-width:0;margin-top:16px}.numbers{gap:18px;line-height:1.2;flex-wrap:wrap}#selected,#ratio{font-size:clamp(17px,1.5vw,23px)}#selected{color:var(--yellow);font-weight:750}#ratio{font-family:Arial,"Noto Sans SC",sans-serif;font-weight:520;color:#ebeffe}#percent{font:700 clamp(28px,2.65vw,38px)/1.15 Arial,sans-serif;color:var(--yellow)}.practice{grid-area:practice;margin-top:15px;gap:14px;min-height:54px}#check{border-radius:9px;background:var(--yellow);color:#252638;font-size:15px;font-weight:720;padding:11px 15px;flex:none;min-height:44px}#feedback{font-size:15px;color:#d7e2f5;text-wrap:pretty}#feedback[data-result=right]{color:#91e5c2}.matrix{grid-area:matrix;border-left:1px solid var(--line);padding-left:clamp(20px,3.2vw,48px);align-self:stretch;min-width:0}.ax{gap:14px;margin:10px 0 13px}.red{color:var(--red)}.blue{color:var(--blue)}#matrix{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,.5vw,7px);max-width:calc(7 * var(--row) + 42px)}#matrix>*{aspect-ratio:1;display:grid;place-content:center;min-width:0;border-radius:8px;position:relative;font:650 clamp(16px,1.5vw,22px)/1 Arial,sans-serif}#matrix .die{display:block;align-self:center;justify-self:center;width:87%;height:auto}#matrix .corner{font-weight:400;color:var(--muted);font-size:27px}#matrix button{background:#243655;color:#cedbf2}#matrix button[aria-disabled=true]{background:transparent;color:#7887a3;border:1px dashed #354664}#matrix button[aria-pressed=true]{background:var(--yellow);color:#222b42;box-shadow:inset 0 0 0 2px #fff2b7}#matrix button[aria-pressed=true]:after{content:"";position:absolute;right:4px;top:4px;border-radius:50%;width:5px;height:5px;background:#463913}#matrix button.trace{box-shadow:0 0 0 3px white,inset 0 0 0 2px #765313}#matrix button.trace:after{display:none}#pairs{margin-top:12px;line-height:1.7;font-size:16px;min-height:54px;display:flex;gap:3px 14px;align-content:flex-start;flex-wrap:wrap;font-weight:560}#pairs span{white-space:nowrap}#pairs i{font-style:normal}#pairs .picked{text-decoration:underline;text-underline-offset:4px}#data{margin-top:clamp(15px,2.8vh,30px);border-block:1px solid var(--line)}summary{padding:15px 3px;font-size:16px;font-weight:600}summary::marker{color:var(--yellow)}footer{padding:17px 0 0;font-size:14px;line-height:1.8}table{border-collapse:collapse;width:100%;margin:0 0 20px}caption{text-align:left;padding:5px 0 15px;color:var(--muted)}td,th{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}tr.active{color:var(--yellow);background:#27395b}td span{display:inline-block;white-space:nowrap;margin-right:15px}th:nth-child(-n+3){width:14%;white-space:nowrap}#rows button{min-width:35px;font-weight:700;text-decoration:underline;text-underline-offset:4px}#rows button:focus-visible{outline-offset:0}@media(hover:hover){#reset:hover,#filters button:hover,#matrix button:not([aria-disabled=true]):hover{box-shadow:inset 0 0 0 2px #e9effc;color:white}#matrix button[aria-pressed=true]:hover{color:#243655}#columns button:hover:after{background:#b3c6f415}#check:hover{background:#fff0b7}summary:hover{color:var(--yellow)}}@media(max-width:1060px){.bar i{border-width:1px}.bar{width:91%}.main{column-gap:24px}.matrix{padding-left:24px}.conditions{gap:8px}#filters button{font-size:14px;padding-inline:12px}#scope{font-size:14px}.practice{align-items:flex-start}#feedback{font-size:14px}}@media(max-width:910px){main{width:min(92%,720px)}.main{display:flex;flex-direction:column}.main>*{width:100%}.matrix{border:0;padding:0;border-top:1px solid var(--line);margin:20px 0 0;padding-top:20px}.practice{order:0}.matrix{order:1}#matrix{max-width:420px;margin:auto;gap:6px}.matrix h2,.matrix .ax,#pairs{max-width:420px;margin-inline:auto;width:100%}#matrix>*{font-size:20px}#pairs{min-height:30px}.conditions{flex-wrap:wrap}#scope{margin:0 0 0 4px}.bar i{font-size:15px}.bar{width:83%}#filters button{padding-inline:15px}}@media(max-width:560px){html{--unit:clamp(25px,6.4vw,33px)}main{width:100%;padding:18px 15px}.eyebrow{font-size:11px;margin:0 0 4px;letter-spacing:1px}#dice{width:62px;margin-right:10px}h1{font-size:clamp(17px,4.98vw,23px);letter-spacing:-.025em}.brand{max-width:calc(100% - 39px)}#reset{font-size:11px;flex-direction:column;gap:1px;padding:4px 8px;min-height:44px}#reset svg{width:16px}.conditions{margin:17px 0 19px;padding-block:7px 9px;gap:7px}#filters{width:100%;gap:3px}#filters button{padding:8px 0;font-size:14px;flex:1}#filters button:nth-child(2){flex:1.18}#scope{font-size:13px}#scope b{font-size:14px}.legend h2{font-size:17px}.legend span{font-size:12px}.plot{margin:40px 0 0 20px}#gridlines i{font-size:12px;left:-22px}#gridlines b{font-size:11px;left:-22px;bottom:calc(100% + 11px)}.bar{width:96%}.bar i{font-size:clamp(10px,2.86vw,13px);letter-spacing:-.055em;border-radius:4px}.count,.label{font-size:15px}.label{min-width:85%;height:26px;top:calc(100% + 6px)}.x-axis{margin:37px 0 0 20px;font-size:13px}.numbers{gap:14px}.reading{margin:11px 0 0}#check{font-size:14px;padding:9px 11px}.practice{gap:11px;margin-top:11px;align-items:center;min-height:46px}#feedback{font-size:13px}.matrix{margin-top:14px;padding-top:14px}.ax{font-size:14px;margin:6px 0 10px}#matrix>*{font-size:18px}#matrix{gap:5px}#pairs{font-size:15px;gap:2px 11px}#data{margin-top:12px}table,caption,footer{font-size:13px}th,td{padding:8px 4px}td span{margin-right:9px}}@media(max-width:360px){#dice{width:39px}.bar i{font-size:clamp(10px,3.15vw,11.4px);letter-spacing:-.045em;border-width:1px}.practice{flex-wrap:wrap}#matrix button[aria-pressed=true]:after{width:4px;height:4px}}@media(min-width:911px) and (max-height:780px){main{padding-top:14px}.conditions{margin-block:14px 17px;padding:7px 0}.plot{margin-top:42px}#dice{width:99px}.practice{margin-top:8px}.reading{margin-top:10px}.eyebrow{margin-bottom:1px}h1{font-size:clamp(25px,2.7vw,35px)}}@media(prefers-reduced-motion:no-preference){button,.bar i{transition:background-color .17s,color .17s}}@media print{html{color-scheme:light}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}button{break-inside:avoid}details,footer{break-inside:avoid}#reset,#check{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg id="dice" viewBox="-4 -6 153 98" aria-hidden="true">
+<g transform="translate(8 28) rotate(-14 27 27)"><rect y="6" width="54" height="54" rx="13" fill="#bd473a"/><rect width="54" height="54" rx="13" fill="#ff785e"/><g fill="#fff9ef"><circle cx="15" cy="15" r="4.2"/><circle cx="39" cy="15" r="4.2"/><circle cx="27" cy="27" r="4.2"/><circle cx="15" cy="39" r="4.2"/><circle cx="39" cy="39" r="4.2"/></g></g>
+<g transform="translate(75 6) rotate(16 26 26)"><rect y="6" width="54" height="54" rx="13" fill="#26559b"/><rect width="54" height="54" rx="13" fill="#78c8ff"/><g fill="#123463"><circle cx="17" cy="17" r="4.5"/><circle cx="37" cy="37" r="4.5"/></g></g>
+<path d="M40 4l6 8m9-12 1 10m54 66 8 7m9-13 9 3" stroke="#f9db77" stroke-width="3.5" stroke-linecap="round"/></svg>
+<div><div class="eyebrow">小学数学　/　可能性</div><h1>两颗骰子，哪个和最常见？</h1></div></div>
+<button id="reset"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>复位</button>
+</header>
+<section class="conditions" aria-label="筛选条件">
+<div id="filters" role="group" aria-label="只统计符合条件的组合">
+<button data-filter="all" aria-pressed="true">全部结果</button><button data-filter="even" aria-pressed="false">蓝骰是偶数</button><button data-filter="same" aria-pressed="false">两骰同点</button>
+</div>
+<p id="scope" aria-live="polite"></p>
+</section>
+<div class="main">
+<section class="graph" aria-labelledby="chartheading">
+<div class="legend"><h2 id="chartheading">每个和有多少种组合？</h2><span>一格代表一种组合</span></div>
+<div class="plot"><div id="gridlines" aria-hidden="true"></div><div id="columns" role="group" aria-label="选择一个和，按方向键切换"></div></div>
+<div class="x-axis">两颗骰子的点数之和</div>
+</section>
+<div class="reading">
+<div class="numbers" aria-live="polite" aria-atomic="true"><b id="selected"></b><span id="ratio"></span><strong id="percent"></strong></div>
+</div>
+<section class="matrix" aria-labelledby="matrixheading">
+<div class="legend"><h2 id="matrixheading">哪些点数能凑成它？</h2></div>
+<div class="ax"><span class="red">红骰看行</span><span class="blue">蓝骰看列</span><span>格内是和</span></div>
+<div id="matrix" role="group" aria-label="点数组合表，方向键可在相邻格之间切换"></div>
+<div id="pairs" aria-live="polite"></div>
+</section>
+<div class="practice">
+<button id="check">这个和最常见吗？</button><p id="feedback" role="status"></p>
+</div>
+</div>
+<details id="data"><summary>查看每个和的组合与占比</summary><div class="tablebox"><table><caption id="caption"></caption><thead><tr><th scope="col">和</th><th scope="col">组合数</th><th scope="col">占比</th><th scope="col">红骰 + 蓝骰</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+<footer><p id="source"></p><p id="method"></p></footer>
+</main>
+<script id="model" type="application/json">{"id":"two-dice-sums","title":"两颗骰子，哪个和最常见？","audience":"小学高年级数学","measure":"组合数","unit":"种","source":"数学枚举。红、蓝两颗骰子都公平，点数都是 1 到 6，投掷时互不影响。","period":"两颗骰子各掷一次","method":"把红骰点数写在前，蓝骰点数写在后。每一对点数算一种结果，换了顺序就要分别计数，点数相同的只计一次。每种结果出现的机会相同。筛选后，用符合条件的结果总数作分母。百分数四舍五入到小数点后一位。","digits":0,"itemName":"个和","mode":"share","quiz":true,"denominator":"visible","rows":[{"label":"2","group":"全部结果","ticks":1},{"label":"3","group":"全部结果","ticks":2},{"label":"4","group":"全部结果","ticks":3},{"label":"5","group":"全部结果","ticks":4},{"label":"6","group":"全部结果","ticks":5},{"label":"7","group":"全部结果","ticks":6},{"label":"8","group":"全部结果","ticks":5},{"label":"9","group":"全部结果","ticks":4},{"label":"10","group":"全部结果","ticks":3},{"label":"11","group":"全部结果","ticks":2},{"label":"12","group":"全部结果","ticks":1}]}</script><script>// Pure calculations. Inputs are integer multiples of the selected display precision.
+const chartMath = (() => {
+  function comparison(rows, preferred) {
+    const measured = rows.filter(r => r.ticks !== null);
+    const baseline = measured.length > 1 ? measured.find(r => r.label === preferred) : undefined;
+    function extreme(largest) {
+      const best = measured.length
+        ? (largest ? Math.max : Math.min)(...measured.map(r => r.ticks)) : null;
+      return {best, ties: measured.filter(row => row.ticks === best).length};
+    }
+    return {measured, baseline, extreme};
+  }
+  function share(rows, visible, scope) {
+    const source = scope === 'all' ? rows : visible;
+    const denominator = source.some(row => row.ticks === null) ? null :
+      source.reduce((sum, row) => sum + row.ticks, 0);
+    function label(ticks) {
+      if (ticks === null) return '缺测';
+      if (denominator === null) return '分母缺测';
+      if (!denominator) return '无分母';
+      // Integer arithmetic keeps boundary cases deterministic even for a large sum.
+      const tenths = (2000n * BigInt(ticks) + BigInt(denominator)) / (2n * BigInt(denominator));
+      if (ticks && !tenths) return '<0.1%';
+      if (ticks < denominator && tenths === 1000n) return '>99.9%';
+      return (Number(tenths) / 10).toFixed(1) + '%';
+    }
+    // Distinguish equal numerators from different numerators sharing a rounded label.
+    const groups = new Map();
+    if (denominator) {
+      for (const row of visible) {
+        if (row.ticks === null) continue;
+        const key = label(row.ticks);
+        if (!groups.has(key)) groups.set(key, new Set());
+        groups.get(key).add(row.ticks);
+      }
+    }
+    const ambiguous = ticks => groups.get(label(ticks))?.size > 1;
+    const hasCollision = Array.from(groups.values()).some(group => group.size > 1);
+    function read(ticks, measure) {
+      if (ticks === null) return '缺测';
+      if (!denominator) return '本项 ' + measure(ticks) + '，合计' +
+        (denominator === null ? '缺测' : '为零') + '，无法计算占比';
+      return '分子 ' + measure(ticks) + '，分母 ' + measure(denominator) + '，占比显示 ' + label(ticks);
+    }
+    function explain(ticks, measure) {
+      if (!ambiguous(ticks)) return '';
+      const others = [...groups.get(label(ticks))].filter(n => n !== ticks);
+      const peer = others.reduce((a, b) => Math.abs(a - ticks) <= Math.abs(b - ticks) ? a : b);
+      const precision = label(ticks).startsWith('<') ? '落在同一显示范围内' : '舍入后显示相同';
+      return '另一项的分子是 ' + measure(peer) + '，两项相差 ' + measure(Math.abs(peer - ticks)) +
+        '。' + precision + '，分母相同时要比分子。';
+    }
+    return {denominator, label, ambiguous, hasCollision, read, explain};
+  }
+  function series(rows) {
+    const valid = rows.filter(r => r.ticks !== null);
+    const low = Math.min(0, ...valid.map(r => r.ticks));
+    const high = Math.max(0, ...valid.map(r => r.ticks)) || (low < 0 ? 0 : 1);
+    const start = rows[0].at, span = rows[rows.length - 1].at - start;
+    const y = ticks => (high - ticks) / (high - low);
+    const points = rows.map((row, i) => {
+      const previous = rows[i - 1];
+      const linked = !!previous && previous.ticks !== null && row.ticks !== null;
+      return {
+        row, x: (row.at - start) / span,
+        y: row.ticks === null ? null : y(row.ticks),
+        delta: linked ? row.ticks - previous.ticks : null,
+        elapsed: linked ? row.at - previous.at : null
+      };
+    });
+    const changes = points.map(p => p.delta).filter(d => d !== null);
+    const rise = Math.max(0, ...changes), fall = Math.min(0, ...changes);
+    return {low, high, zero: y(0), points, rise, fall, count: changes.length};
+  }
+  return {comparison, share, series};
+})();
+
+(() => {
+  'use strict';
+  const $ = id=>document.getElementById(id);
+  const model=JSON.parse($('model').textContent);
+  const faces=[1,2,3,4,5,6], all=faces.flatMap(r=>faces.map(b=>({r,b,sum:r+b,key:r+'-'+b})));
+  const sums=model.rows.map(r=>Number(r.label));
+  const rules={
+    all:{allow:()=>true,reason:'红、蓝各有 6 种点数'},
+    even:{allow:p=>p.b%2===0,reason:'只看蓝骰为 2、4、6 的三列'},
+    same:{allow:p=>p.r===p.b,reason:'只看从左上到右下的同点组合'}
+  };
+  const palette={red:['#ff8871','#4f201e'],blue:['#84ccff','#133457']};
+  function die(n,color){
+    const pts=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][n-1];
+    const [bg,fg]=palette[color];
+    return '<svg class="die" viewBox="0 0 40 40" role="img" aria-label="'+(color==='red'?'红':'蓝')+'骰 '+n+' 点"><rect width="40" height="40" rx="9" fill="'+bg+'"/>'+
+      pts.map(p=>'<circle cx="'+(10+p%3*10)+'" cy="'+(10+Math.floor(p/3)*10)+'" r="3.05" fill="'+fg+'"/>').join('')+'</svg>';
+  }
+  function button(text,attr,val,parent){
+    const el=document.createElement('button');el.type='button';el.dataset[attr]=val;
+    el.textContent=text;parent.append(el);return el;
+  }
+  let sum=6,filter='all',selectedPair='',rows,math,valid,max,winners;
+  const cols=new Map(),cells=new Map();
+  $('gridlines').innerHTML='<b>种</b>'+[0,...faces].map(n=>'<span style="bottom:'+n*100/6+'%"><i>'+n+'</i></span>').join('');
+  sums.forEach(k=>{
+    const col=button('', 'sum',k,$('columns'));cols.set(k,col);
+    col.addEventListener('click',()=>choose(k));
+    col.addEventListener('keydown',e=>{
+      const offset=['ArrowLeft','ArrowDown'].includes(e.key)?-1:['ArrowRight','ArrowUp'].includes(e.key)?1:0;
+      if(!offset)return;
+      e.preventDefault();const next=sums[(sums.indexOf(k)+offset+sums.length)%sums.length];cols.get(next).focus();choose(next);
+    });
+  });
+  $('matrix').innerHTML='<span class="corner" aria-hidden="true">+</span>'+faces.map(n=>die(n,'blue')).join('');
+  all.forEach(p=>{
+    if (p.b===1) $('matrix').insertAdjacentHTML('beforeend',die(p.r,'red'));
+    const el=button(String(p.sum),'pair',p.key,$('matrix'));cells.set(p.key,el);
+    el.addEventListener('click',()=>{
+      if(rules[filter].allow(p))choose(p.sum,p.key);
+      else {
+        $('feedback').dataset.result='';
+        $('feedback').textContent='这格不符合当前条件。'+rules[filter].reason+'。';
+      }
+    });
+    el.addEventListener('keydown',e=>{
+      const steps={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
+      if(!steps)return;
+      e.preventDefault();let r=p.r,b=p.b;
+      if(filter==='same'){
+        const n=(r-1+steps[0]+steps[1]+6)%6+1;
+        cells.get(n+'-'+n).focus();return;
+      }
+      for(let k=0;k<6;k++){
+        r=(r-1+steps[0]+6)%6+1;b=(b-1+steps[1]+6)%6+1;
+        if(rules[filter].allow({r,b})){cells.get(r+'-'+b).focus();break}
+      }
+    });
+  });
+  $('source').textContent=model.source+' 两颗骰子各掷一次，列出所有可能的结果。';
+  $('method').textContent=model.method+' 即使某个和的机会最大，实际投几次也不一定最常出现。';
+  const probs=r=>math.label(r.ticks);
+  const formula=p=>p.r+'+'+p.b;
+  function refresh(newFilter){
+    filter=newFilter;
+    document.querySelectorAll('[data-filter]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.filter===filter)));
+    valid=all.filter(rules[filter].allow);
+    rows=model.rows.map(src=>{
+      const pairs=valid.filter(p=>p.sum===Number(src.label));
+      if(filter==='all'&&pairs.length!==src.ticks)throw Error('组合与原稿不符。');
+      return {...src,pairs,ticks:pairs.length,k:Number(src.label)};
+    });
+    math=chartMath.share(model.rows,rows,model.denominator);
+    max=Math.max(...rows.map(row=>row.ticks));winners=rows.filter(row=>row.ticks===max).map(row=>row.k);
+    $('scope').innerHTML=rules[filter].reason+'，共 <b>'+math.denominator+'</b> 种等可能的结果';
+    $('caption').textContent=document.querySelector('[data-filter="'+filter+'"]').textContent+'，分母为 '+math.denominator+'。百分数取一位小数。';
+    $('rows').replaceChildren();
+    for(const row of rows){
+      const col=cols.get(row.k);
+      col.innerHTML='<span class="count">'+row.ticks+'</span><span class="bar">'+row.pairs.map(p=>'<i>'+formula(p)+'</i>').join('')+'</span><span class="label">'+row.k+'</span>';
+      col.setAttribute('aria-label','和为 '+row.k+'，'+row.ticks+' 种组合，共 '+math.denominator+' 种，占 '+probs(row));
+      const tr=document.createElement('tr');tr.dataset.k=row.k;
+      tr.innerHTML='<th scope="row"></th><td>'+row.ticks+' 种</td><td>'+probs(row)+'</td><td>'+(row.pairs.map(p=>'<span>'+formula(p)+'</span>').join('')||'无')+'</td>';
+      const pick=button(String(row.k),'detail',row.k,tr.firstChild);pick.setAttribute('aria-label','查看和为 '+row.k+' 的组合');
+      pick.addEventListener('click',()=>{choose(row.k);cols.get(row.k).focus()});
+      $('rows').append(tr);
+    }
+    all.forEach(p=>{
+      const cell=cells.get(p.key),ok=rules[filter].allow(p);
+      cell.tabIndex=ok?0:-1;
+      cell.setAttribute('aria-disabled',String(!ok));
+      cell.setAttribute('aria-label','红骰 '+p.r+' 点，蓝骰 '+p.b+' 点，和为 '+p.sum+(ok?'':'，不计入当前条件'));
+    });
+    choose(sum);
+  }
+  function choose(k,key=''){
+    sum=k;selectedPair=key;
+    const row=rows.find(r=>r.k===k),n=row.ticks;
+    for(const [candidate,btn] of cols){
+      btn.setAttribute('aria-pressed',String(candidate===k));
+      btn.tabIndex=candidate===k?0:-1;
+    }
+    const tabPair=selectedPair||row.pairs[0]?.key||valid[0].key;
+    for(const p of all){
+      const cell=cells.get(p.key);
+      cell.setAttribute('aria-pressed',String(p.sum===sum&&rules[filter].allow(p)));
+      cell.classList.toggle('trace',key===p.key);
+      cell.tabIndex=p.key===tabPair?0:-1;
+    }
+    document.querySelectorAll('tr[data-k]').forEach(el=>el.classList.toggle('active',Number(el.dataset.k)===sum));
+    $('selected').textContent='和为 '+sum;
+    $('ratio').textContent=n+' / '+math.denominator;
+    $('percent').textContent=probs(row);
+    $('pairs').innerHTML=row.pairs.map(p=>'<span class="'+(key===p.key?'picked':'')+'"><i class="red">'+p.r+'</i> + <i class="blue">'+p.b+'</i></span>').join('')||'当前条件下，没有组合能凑成 '+sum+'。';
+    $('feedback').dataset.result='';
+    $('feedback').textContent=key?'红骰 '+key[0]+' 点，蓝骰 '+key[2]+' 点。'+
+      (n===1?'当前条件下，只有这一种组合能凑成 '+sum+'。':'还有哪些组合也能凑成 '+sum+'？'):
+      !n?'分子是 0。换个和，看看哪些点数能凑成它。':'点一根柱子或一个格子，选出你认为最常见的和。';
+  }
+  $('check').addEventListener('click',()=>{
+    const count=rows.find(r=>r.k===sum).ticks,win=count===max;
+    $('feedback').dataset.result=win?'right':'retry';
+    $('feedback').textContent=win?(winners.length>1?(filter==='same'?'两个点数相同，和一定是偶数。'+winners.join('、')+' 各有一种组合，机会都相同。':'选对了！'+winners.join('、')+' 各有 '+max+' 种组合，并列最多。'):
+      '选对了！'+sum+' 有 '+max+' 种组合，最多。每个红骰点数都能找到一个蓝骰点数与它配对。'):
+      (count?'和为 '+sum+' 有 '+count+' 种组合。':'当前条件下凑不出 '+sum+'。')+'分母都是 '+math.denominator+'，找一找有 '+max+' 格的柱子再试。';
+  });
+  $('reset').addEventListener('click',()=>{sum=6;$('data').open=false;refresh('all')});
+  document.querySelectorAll('[data-filter]').forEach(el=>el.addEventListener('click',()=>refresh(el.dataset.filter)));
+  refresh('all');
+})();
+</script>
+</body></html>

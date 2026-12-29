@@ -1,0 +1,599 @@
+{
+  "id": "xinghuan",
+  "title": "观星仪 · 两根转轴",
+  "task": "沿着铜轴找到两层活动环。暂停后看一看，哪根轴会被另一根带走？",
+  "unit": "寸",
+  "note": "古代观星器的机械原理示意，形制与尺寸为教学简化。星点仅作装饰。",
+  "view": {
+    "yaw": -23,
+    "pitch": 14
+  },
+  "stage": {
+    "surface": "none",
+    "backdrop": "stars",
+    "light": [
+      4,
+      6,
+      5
+    ],
+    "play": true,
+    "palette": {
+      "sky": "#081128",
+      "horizon": "#1A2940",
+      "floor": "#0D1629",
+      "sun": "#FFDB9F",
+      "fill": "#AECBE5",
+      "accent": "#FFBE60",
+      "glow": 0.38
+    },
+    "tourStart": 0,
+    "tour": [
+      {
+        "label": "最外层的铜圈和下方的台座保持不动。",
+        "yaw": -15,
+        "pitch": 10,
+        "move": 1,
+        "hold": 1.8
+      },
+      {
+        "label": "看上方的金色轴帽。蓝绿色的中环绕竖轴转。",
+        "part": "meridian",
+        "yaw": -51,
+        "pitch": 8,
+        "span": 2.4,
+        "move": 1.6,
+        "hold": 2.2
+      },
+      {
+        "label": "中环把这根横轴一起带走。内环绕它俯仰。",
+        "part": "inner",
+        "yaw": -43,
+        "pitch": 18,
+        "span": 3.2,
+        "move": 1.8,
+        "hold": 2.6
+      },
+      {
+        "label": "跟着中环转到侧面，看窥管如何改变朝向。",
+        "yaw": -112,
+        "pitch": 15,
+        "span": 5.8,
+        "move": 1.3,
+        "hold": 2.8
+      },
+      {
+        "label": "回到全貌。暂停后转动视角，寻找两处轴承。",
+        "yaw": -18,
+        "pitch": 18,
+        "move": 1.8,
+        "hold": 1.5
+      }
+    ]
+  },
+  "parts": [
+    {
+      "id": "pedestal",
+      "name": "铜台座",
+      "description": "宽脚承重，收颈托住最外层的铜环。",
+      "center": [
+        0,
+        -4.3,
+        0
+      ],
+      "pieces": [
+        {
+          "shape": "lathe",
+          "profile": [
+            [
+              0,
+              0
+            ],
+            [
+              1.52,
+              0
+            ],
+            [
+              1.6,
+              0.08
+            ],
+            [
+              1.6,
+              0.18
+            ],
+            [
+              1.48,
+              0.27
+            ],
+            [
+              1.32,
+              0.29
+            ],
+            [
+              1.24,
+              0.4
+            ],
+            [
+              0.87,
+              0.44
+            ],
+            [
+              0.51,
+              0.59
+            ],
+            [
+              0.37,
+              0.8
+            ],
+            [
+              0.43,
+              0.95
+            ],
+            [
+              0.34,
+              1.1
+            ],
+            [
+              0,
+              1.15
+            ]
+          ],
+          "color": "#85603D",
+          "finish": "metal",
+          "segments": 64
+        },
+        {
+          "shape": "torus",
+          "size": [
+            1.45,
+            0.045
+          ],
+          "center": [
+            0,
+            0.28,
+            0
+          ],
+          "rotate": [
+            90,
+            0,
+            0
+          ],
+          "color": "#EFBF78",
+          "finish": "metal",
+          "segments": 56
+        },
+        {
+          "shape": "group",
+          "repeat": {
+            "count": 24,
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "angle": 15
+          },
+          "pieces": [
+            {
+              "shape": "box",
+              "size": [
+                0.045,
+                0.03,
+                0.27
+              ],
+              "center": [
+                0,
+                0.43,
+                1.1
+              ],
+              "color": "#DBAA55",
+              "finish": "metal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meridian",
+      "name": "固定外环",
+      "description": "外环的上下轴座托住中环。它们之间的连线就是第一根转轴。",
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "pieces": [
+        {
+          "shape": "sphere",
+          "center": [
+            0,
+            3.27,
+            0
+          ],
+          "size": [
+            0.18
+          ],
+          "color": "#E0AC5B",
+          "finish": "metal"
+        },
+        {
+          "shape": "torus",
+          "size": [
+            3.1,
+            0.13
+          ],
+          "color": "#BC8651",
+          "finish": "metal",
+          "segments": 88
+        },
+        {
+          "shape": "group",
+          "repeat": {
+            "count": 2,
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "angle": 180
+          },
+          "pieces": [
+            {
+              "shape": "cylinder",
+              "size": [
+                0.125,
+                0.73
+              ],
+              "center": [
+                0,
+                2.9,
+                0
+              ],
+              "color": "#DCA759",
+              "finish": "metal"
+            },
+            {
+              "shape": "frustum",
+              "size": [
+                0.2,
+                0.14,
+                0.16
+              ],
+              "center": [
+                0,
+                2.85,
+                0
+              ],
+              "color": "#79542F",
+              "finish": "metal"
+            }
+          ]
+        },
+        {
+          "shape": "group",
+          "repeat": {
+            "count": 72,
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "angle": 5
+          },
+          "pieces": [
+            {
+              "shape": "box",
+              "size": [
+                0.034,
+                0.17,
+                0.036
+              ],
+              "center": [
+                0,
+                3.1,
+                0.12
+              ],
+              "color": "#FFE1A4",
+              "finish": "metal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "azimuth",
+      "name": "中环与横轴",
+      "description": "上下轴座让中环绕竖轴转。中环左右的短轴随它一起移动。",
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "motion": {
+        "kind": "spin",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "period": 40
+      },
+      "pieces": [
+        {
+          "shape": "cylinder",
+          "size": [
+            0.15,
+            0.76
+          ],
+          "center": [
+            2.23,
+            0,
+            0
+          ],
+          "rotate": [
+            0,
+            0,
+            90
+          ],
+          "color": "#EAA64F",
+          "finish": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.15,
+            0.76
+          ],
+          "center": [
+            -2.23,
+            0,
+            0
+          ],
+          "rotate": [
+            0,
+            0,
+            90
+          ],
+          "color": "#EAA64F",
+          "finish": "metal"
+        },
+        {
+          "shape": "torus",
+          "size": [
+            2.56,
+            0.122
+          ],
+          "color": "#258D8F",
+          "finish": "enamel",
+          "segments": 80
+        },
+        {
+          "shape": "group",
+          "repeat": {
+            "count": 24,
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "angle": 15
+          },
+          "pieces": [
+            {
+              "shape": "sphere",
+              "size": [
+                0.058
+              ],
+              "center": [
+                0,
+                2.56,
+                0.11
+              ],
+              "color": "#FFE29D",
+              "finish": "metal",
+              "segments": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inner",
+      "name": "俯仰环和窥管",
+      "description": "内环跟随中环转向，又能独立绕左右两端的横轴摆动。沿着空心窥管看，才能读出瞄准的方向。",
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "motion": {
+        "kind": "spin",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "period": 40
+      },
+      "focus": {
+        "yaw": -28,
+        "pitch": 15,
+        "span": 3.6
+      },
+      "pieces": [
+        {
+          "shape": "sphere",
+          "center": [
+            1.92,
+            0,
+            0
+          ],
+          "size": [
+            0.205
+          ],
+          "color": "#F8CE8B",
+          "finish": "metal"
+        },
+        {
+          "shape": "sphere",
+          "center": [
+            -1.92,
+            0,
+            0
+          ],
+          "size": [
+            0.205
+          ],
+          "color": "#F8CE8B",
+          "finish": "metal"
+        },
+        {
+          "shape": "group",
+          "motion": {
+            "kind": "swing",
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "period": 9,
+            "angle": 58
+          },
+          "pieces": [
+            {
+              "shape": "torus",
+              "size": [
+                1.92,
+                0.092
+              ],
+              "color": "#DD9F39",
+              "finish": "metal",
+              "segments": 72
+            },
+            {
+              "shape": "lathe",
+              "profile": [
+                [
+                  0.14,
+                  -2.19
+                ],
+                [
+                  0.23,
+                  -2.19
+                ],
+                [
+                  0.23,
+                  -2.06
+                ],
+                [
+                  0.19,
+                  -2
+                ],
+                [
+                  0.16,
+                  -1.4
+                ],
+                [
+                  0.16,
+                  1.4
+                ],
+                [
+                  0.2,
+                  2
+                ],
+                [
+                  0.26,
+                  2.03
+                ],
+                [
+                  0.26,
+                  2.2
+                ],
+                [
+                  0.14,
+                  2.2
+                ],
+                [
+                  0.14,
+                  -2.18
+                ]
+              ],
+              "color": "#AA5A32",
+              "finish": "metal",
+              "segments": 40
+            },
+            {
+              "shape": "group",
+              "repeat": {
+                "count": 2,
+                "axis": [
+                  0,
+                  0,
+                  1
+                ],
+                "angle": 180
+              },
+              "pieces": [
+                {
+                  "shape": "torus",
+                  "size": [
+                    0.17,
+                    0.045
+                  ],
+                  "center": [
+                    0,
+                    1.42,
+                    0
+                  ],
+                  "rotate": [
+                    90,
+                    0,
+                    0
+                  ],
+                  "color": "#FAD076",
+                  "finish": "metal"
+                }
+              ]
+            },
+            {
+              "shape": "group",
+              "repeat": {
+                "count": 36,
+                "axis": [
+                  0,
+                  0,
+                  1
+                ],
+                "angle": 10
+              },
+              "pieces": [
+                {
+                  "shape": "box",
+                  "size": [
+                    0.036,
+                    0.21,
+                    0.036
+                  ],
+                  "center": [
+                    0,
+                    1.9,
+                    0.083
+                  ],
+                  "color": "#FFF0C4",
+                  "finish": "matte"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "哪一环既能俯仰，又会跟着横轴改变方位？",
+      "answer": "inner",
+      "hint": "看窥管固定在哪里。",
+      "explanation": "内环绕横轴俯仰，横轴本身又跟随中环转向。"
+    }
+  ]
+}

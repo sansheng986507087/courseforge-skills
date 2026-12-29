@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{TITLE}}</title><style>{{CSS}}</style></head>
+<body>
+<main>
+<header>
+<h1><svg viewBox="0 0 60 60" aria-hidden="true"><path fill="#ffc34b" d="M22 4Q38-4 48 6Q65 22 54 40Q38 66 15 54Q-5 44 4 21Q7 10 22 4"/><g stroke="currentColor" stroke-width="3.3" fill="none" stroke-linecap="round" transform="rotate(-14 30 30)"><path fill="#fff7da" d="M23 38Q23 35 19 31A13 13 0 1 1 41 31Q37 35 37 38Z"/><path d="M30 38V28m-4-3 4 4 4-4m-9 18h10m-7 5h4M30 7v2m18 5-3 3M13 14l3 3M8 28h3m38 0h3"/></g></svg>{{TITLE}}</h1>
+<p id="lead"></p>
+<nav><button id="question">换个问题<span aria-hidden="true"> ↗</span></button>
+<button id="reset" aria-label="复位" title="复位"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 .7 6M4 4v6h6"/></svg></button></nav>
+</header>
+<section id="stage" aria-label="点光源影子实验台">
+<svg id="diagram" viewBox="0 0 1280 520" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="拖动纸猫或光屏，读出影高"></svg>
+</section>
+<section id="numbers" aria-label="当前读数与对照">
+<div data-for="cat">
+<div class="caption"><i></i>灯到纸猫</div>
+<div class="stepper"><button id="catMinus" aria-label="纸猫向灯移 1 厘米">−</button><b><output id="catValue"></output> <small>cm</small></b><button id="catPlus" aria-label="纸猫离灯远 1 厘米">+</button></div>
+<div id="catDiff" class="diff"></div>
+</div>
+<div data-for="screen">
+<div class="caption"><i></i>灯到光屏</div>
+<div class="stepper"><button id="screenMinus" aria-label="光屏向灯移 1 厘米">−</button><b><output id="screenValue"></output> <small>cm</small></b><button id="screenPlus" aria-label="光屏离灯远 1 厘米">+</button></div>
+<div id="screenDiff" class="diff"></div>
+</div>
+<div data-for="height">
+<div class="caption"><i></i>影子高度</div>
+<div class="stepper"><b><output id="heightValue"></output> <small>cm</small></b></div>
+<div id="heightDiff" class="diff"></div>
+</div>
+</section>
+<footer>
+<div id="clue"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10q0-3 3-3"/></svg><p id="note" aria-live="polite"></p></div>
+<div class="actions"><button id="demo">看演示</button><button id="save">更新对照</button><button id="restore">回到对照</button><button id="clear">清除对照</button><button id="why">看原理</button></div>
+</footer>
+</main>
+<dialog id="info" aria-labelledby="what">
+<form method="dialog"><button aria-label="关闭" id="close">×</button></form>
+<h2 id="what">影子有多高？</h2>
+<p>从灯发出的光沿直线传播。想象沿着纸猫的耳尖和脚底各画一条光线，把它们延伸到光屏上。两个交点之间的竖直距离就是影高。</p>
+<div class="formula">影高 ＝ 纸猫高度 × 灯到光屏的距离 ÷ 灯到纸猫的距离<strong id="formula"></strong></div>
+<p>把灯到纸猫的距离固定住，试着把光屏向右移。再看看画面里的光线，是越靠越近，还是越分越开？</p>
+<h3>这是一组模拟读数</h3>
+<p class="fine">灯简化为一个发光点。纸猫高 10 cm，不透光，与光屏平行。尺上的距离从发光点算起，沿水平光轴测量。为了看清造型，画面把纸猫和影子展开给你看，虚线标出原来的位置和影高。只考虑纸猫，忽略支架、环境光和光源大小。</p>
+<p class="fine">影高和差量分别用未舍入的数据计算，最多显示两位小数，单位均为厘米（cm）。</p>
+</dialog>
+<script>{{JS}}</script></body></html>

@@ -1,0 +1,72 @@
+{
+  "id": "two-dice-sums",
+  "title": "两颗骰子，哪个和最常见？",
+  "audience": "小学高年级数学",
+  "measure": "组合数",
+  "unit": "种",
+  "itemName": "个和",
+  "mode": "share",
+  "denominator": "visible",
+  "digits": 0,
+  "quiz": true,
+  "source": "数学枚举。红、蓝两颗骰子都公平，点数都是 1 到 6，投掷时互不影响。",
+  "period": "两颗骰子各掷一次",
+  "method": "把红骰点数写在前，蓝骰点数写在后。每一对点数算一种结果，换了顺序就要分别计数，点数相同的只计一次。每种结果出现的机会相同。筛选后，用符合条件的结果总数作分母。百分数四舍五入到小数点后一位。",
+  "rows": [
+    {
+      "label": "2",
+      "value": 1,
+      "group": "全部结果"
+    },
+    {
+      "label": "3",
+      "value": 2,
+      "group": "全部结果"
+    },
+    {
+      "label": "4",
+      "value": 3,
+      "group": "全部结果"
+    },
+    {
+      "label": "5",
+      "value": 4,
+      "group": "全部结果"
+    },
+    {
+      "label": "6",
+      "value": 5,
+      "group": "全部结果"
+    },
+    {
+      "label": "7",
+      "value": 6,
+      "group": "全部结果"
+    },
+    {
+      "label": "8",
+      "value": 5,
+      "group": "全部结果"
+    },
+    {
+      "label": "9",
+      "value": 4,
+      "group": "全部结果"
+    },
+    {
+      "label": "10",
+      "value": 3,
+      "group": "全部结果"
+    },
+    {
+      "label": "11",
+      "value": 2,
+      "group": "全部结果"
+    },
+    {
+      "label": "12",
+      "value": 1,
+      "group": "全部结果"
+    }
+  ]
+}

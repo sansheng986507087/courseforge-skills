@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@hash@@'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>@@title@@</title><style>@@css@@</style></head>
+<body><main>
+<header>
+<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="33" cy="12" r="9" fill="#ffbd42"/><path d="M20 2Q3 20 3 28a17 17 0 0034 0Q37 19 20 2" fill="#18abd2"/><path d="M3 28Q10 23 19 28Q27 33 37 28A17 17 0 013 28" fill="#146ba9"/><path d="M10 24l5 -7" fill="none" stroke="#e2ffff" stroke-width="3.2" stroke-linecap="round"/></svg>
+<h1>@@title@@</h1><span class="about">山海间的水循环</span><span class="push"></span>
+<button id="quizToggle" aria-controls="quiz" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 16H3V5a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H11l-6 4zM9.6 8a2.4 2.4 0 114.6 1Q14 10 12 11M12 14h.01"/></svg><span>猜一猜</span></button>
+</header>
+<div class="board" id="board">
+<canvas id="scene" tabindex="0" width="1500" height="780" role="img" aria-label="海湾左边有一座灯塔，右边山上的小溪流进海里。按空格播放，左右键查看关键时刻。" aria-describedby="caption"></canvas>
+<div id="note" hidden></div><div class="disclaimer">时间已压缩 · 大小为示意</div>
+</div>
+<div class="story"><strong id="chapter"></strong><p id="caption" aria-live="polite"></p></div>
+<div class="transport">
+<button id="home" aria-label="回到开头" title="回到开头"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2.7 8.8"/></svg></button>
+<button id="prev" aria-label="上一步" title="上一步"><svg viewBox="0 0 24 24"><path d="M5 5v14M18 5l-9 7 9 7z"/></svg></button>
+<button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path id="path" stroke="none" fill="currentColor"/></svg></button>
+<button id="next" aria-label="下一步" title="下一步"><svg viewBox="0 0 24 24"><path d="M19 5v14M6 5l9 7-9 7z"/></svg></button>
+<input id="seek" type="range" min="0" step="any" value="0" aria-label="动画进度">
+<output id="clock"></output>
+<button id="speed" aria-label="切换正常速度或半速" aria-pressed="false">1×</button>
+</div>
+<nav id="chapters" aria-label="定格观察"></nav>
+<section id="quiz" hidden>
+<div class="ask"><h2 id="prompt"></h2><button id="review"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2.7 8M12 7v5l3 2"/></svg>半速回看</button></div>
+<div id="answers"></div><div id="feedback" role="status"></div>
+</section>
+<div id="replaying" role="status" hidden></div>
+</main>
+<script id="data" type="application/json">@@data@@</script><script>@@code@@</script></body></html>
