@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{digest}' 'sha256-{player_hash}'; style-src 'unsafe-inline'; img-src data:; frame-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>3D 制作台 · 课件工坊</title>
+<style>{css}</style>
+</head>
+<body>
+<header>
+  <svg width="38" height="40" viewBox="0 0 40 42" aria-hidden="true">
+    <path d="M20 2 38 12 20 22 2 12Z" fill="#ffbd57"/><path d="M2 15 19 24.4V41L2 31.5Z" fill="#4fbcaa"/>
+    <path d="M38 15 21 24.4V41L38 31.5Z" fill="#126761"/>
+  </svg>
+  <h1>3D 制作台</h1><span class="brand">课件工坊</span>
+  <span class="offline">本地离线</span>
+</header>
+<main>
+  <aside>
+    <section>
+      <label for="topic"><b>1</b> 想做什么？</label>
+      <input type="text" id="topic" placeholder="输入主题和你想让孩子看懂的地方" maxlength="1800">
+      <div class="row">
+        <button id="copy">复制给 AI</button>
+        <button class="minor" id="read">查看说明</button>
+      </div>
+      <p id="hint" role="status">把说明发给你的 AI，让它返回一份场景原稿。</p>
+    </section>
+    <section id="editor">
+      <div class="row">
+        <label for="draft"><b>2</b> 放入原稿</label>
+        <input type="file" id="file" accept=".json,.txt" hidden>
+        <button class="minor" id="import">打开文件</button>
+      </div>
+      <textarea id="draft" spellcheck="false" placeholder="在这里粘贴 AI 返回的 JSON"></textarea>
+      <div class="row">
+        <button id="preview">检查并预览</button>
+        <button id="save" class="minor" disabled>保存原稿</button>
+      </div>
+      <p id="status" role="status">原稿和预览只在当前页面中，请及时保存。</p>
+    </section>
+  </aside>
+  <section id="stage">
+    <div id="surface">
+      <div id="empty">
+        <svg width="202" height="175" viewBox="0 0 202 175" fill="none" stroke="#397c7b" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">
+          <path d="m10 114 91 51 91-51-91-51z" fill="#e5f2ec" stroke="#8dbbb2"/>
+          <path d="m10 114 91-51 91 51m-91 51V63" stroke="#83b5ac" stroke-dasharray="4 5"/>
+          <path d="M101 11 158 43 101 75 44 43Z" fill="#fbe7be" stroke="#d39839"/>
+          <path d="m44 43 57 32v63l-57-32z" fill="#c2e5dc" fill-opacity=".9"/>
+          <path d="m158 43-57 32v63l57-32z" fill="#79bfb2" fill-opacity=".77"/>
+          <path d="M101 11v64l57 31m-57-31-57 31" stroke-dasharray="4 5"/>
+          <path d="m44 63 57 32 57-32-57-32z" stroke="#458984" opacity=".55"/>
+          <ellipse cx="101" cy="89" rx="96" ry="31" transform="rotate(-21 101 89)" stroke="#136e68" stroke-width="1.8" stroke-dasharray="199 26 72 130"/>
+          <circle cx="15" cy="123" r="5" fill="#fbb54a" stroke="#fff"/>
+        </svg>
+        <h2>模型将在这里打开</h2>
+        <p>预览通过后，可以单独导出离线网页。</p>
+      </div>
+      <iframe title="模型试用" id="frame" sandbox="allow-scripts" hidden></iframe>
+    </div>
+    <div class="row export">
+      <div><h2 id="name">场景预览</h2><p id="info">支持旋转、缩放和部件点选</p></div>
+      <button id="wide" class="minor" hidden>放大预览</button>
+      <button id="export" disabled>导出 HTML</button>
+    </div>
+  </section>
+</main>
+<dialog id="brief">
+  <h2>把完整说明发给 AI</h2>
+  <p>在说明开头填上你的题目。AI 只需回复一份 JSON 原稿。</p>
+  <textarea id="spec" readonly></textarea>
+  <div class="row"><button id="select">全选说明</button><button id="close" class="minor">关闭</button></div>
+</dialog>
+<script type="application/json" id="package">{payload}</script>
+<script>{script}</script>
+</body>
+</html>

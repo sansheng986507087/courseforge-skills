@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{digest}'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>{title}</title>
+<style>{css}</style>
+</head>
+<body>
+<main id="screen">
+  <div id="viewport" tabindex="0" role="group" aria-label="三维模型。拖动或用方向键旋转，加减键缩放，点按选择部件。">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <canvas id="flat" hidden aria-hidden="true"></canvas>
+    <svg id="overlay" aria-hidden="true">
+      <path id="leader"></path><circle id="pin" r="4"></circle>
+      <path id="link"></path><circle id="pointA" r="7"></circle><circle id="pointB" r="4"></circle>
+    </svg>
+    <span id="tag" hidden></span>
+  </div>
+  <header>
+    <button id="about" aria-label="作品说明和操作帮助">
+      <span id="brand" data-icon="home"></span><span id="title">{title}</span><span data-icon="info"></span>
+    </button>
+    <nav id="modes" class="bar" aria-label="学习方式">
+      <button id="free" data-icon="wander">自由探索</button>
+      <button id="find" data-icon="search">找一找</button>
+      <button id="measure" data-icon="ruler">量一量</button>
+    </nav>
+    <div class="bar" id="settings">
+      <button id="alternate"></button>
+      <button id="motion" class="square"></button>
+      <button id="full" class="square" data-icon="full" title="全屏" aria-label="全屏"></button>
+    </div>
+  </header>
+  <aside id="card" hidden>
+    <div class="row">
+      <span id="count"></span>
+      <button id="dismiss" class="square" title="关闭" aria-label="关闭" data-icon="close"></button>
+    </div>
+    <div id="bodyText" role="status" aria-atomic="true">
+      <h2 id="headline"></h2>
+      <p id="body"></p>
+    </div>
+    <div id="choices"></div>
+    <p id="answer" role="status" hidden></p>
+    <div id="actions">
+      <button id="focus" data-icon="near">凑近看</button>
+      <button id="align"></button>
+      <button id="verify">核对</button>
+      <button id="advance" data-icon="next">下一题</button>
+    </div>
+    <p id="hiddenPoint" hidden>定位点在后面或画外，试试转动或缩小。</p>
+  </aside>
+  <div id="tools" class="bar">
+    <button id="plus" class="square" data-icon="plus" title="放大" aria-label="放大"></button>
+    <button id="minus" class="square" data-icon="minus" title="缩小" aria-label="缩小"></button>
+    <button id="reset" class="square" data-icon="reset" title="复位" aria-label="复位"></button>
+  </div>
+  <footer>
+    <button id="tour" class="bar key" data-icon="film">随镜头看</button>
+    <nav id="views" class="bar" aria-label="观察方向">
+      <button id="home" data-icon="home">原视角</button>
+      <button id="front" data-icon="front">正面</button>
+      <button id="right" data-icon="right">右面</button>
+      <button id="top" data-icon="top">俯视</button>
+      <button id="back" data-icon="back">背面</button>
+      <button id="explode"></button>
+    </nav>
+    <button id="catalog" class="bar" data-icon="list">部件图鉴</button>
+  </footer>
+  <section id="cinema" hidden aria-label="导览">
+    <div id="caption" role="status"></div>
+    <button id="inspect" class="bar" data-icon="wander" hidden>从此处探索</button>
+    <div class="bar" id="transport">
+      <button id="play" class="square"></button>
+      <input type="range" id="seek" min="0" step="0.01" value="0" aria-label="导览进度">
+      <output id="clock" for="seek"></output>
+      <button id="leave" data-icon="close">退出导览</button>
+    </div>
+  </section>
+  <p id="message" role="status" hidden></p>
+</main>
+<dialog id="gallery" aria-labelledby="galleryTitle">
+  <div class="row"><h2 id="galleryTitle">部件图鉴</h2><button aria-label="关闭图鉴" class="square" data-icon="close" id="closeGallery"></button></div>
+  <div id="parts"></div>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="row"><h2 id="helpTitle">{title}</h2><button aria-label="关闭说明" class="square" data-icon="close" id="closeHelp"></button></div>
+  <p id="task"></p>
+  <p id="note"></p>
+  <p>拖动或用方向键转动，滚轮、双指或加减键缩放。点模型或图鉴里的部件看细节。按 1 到 5 切换视角，R 复位，Esc 退出导览或关闭面板。</p>
+  <p id="datumHint">定位点取部件中第一项的局部原点。正交观察使用静止、合拢的模型。</p>
+  <button id="mode"></button>
+</dialog>
+<script type="application/json" id="data">{data}</script>
+<script>{script}</script>
+</body>
+</html>

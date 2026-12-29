@@ -118,7 +118,11 @@ class SpatialBuildTests(Builder):
         first, second = model["parts"][:2]
         for kind, data, reason in [
             ("animation", '{"id":"one","id":"two"}', "重复"),
-            ("animation", {**timeline, "duration": float("nan")}, "duration"),
+            # Non-finite JSON is rejected by the parser before field-level checks.
+            ("animation", {**timeline, "duration": float("nan")}, "NaN"),
+            ("animation", {**timeline, "duration": 0}, "duration"),
+            ("scene-3d", {**model, "view": {"yaw": float("nan")}}, "NaN"),
+            ("scene-3d", {**model, "view": {"yaw": 361}}, "yaw"),
             ("animation", {**timeline, "steps": timeline["steps"][::-1]}, "第一步"),
             ("animation", {**timeline, "question": bad_choices}, "correct"),
             ("animation", {**paper, "scene": bad_paper}, "轮廓终点"),

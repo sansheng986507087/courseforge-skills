@@ -1,0 +1,56 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:15px/1.5 "PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;color:#163b3d;background:#f5f6f1}
+body{margin:0;padding:0 clamp(14px,3vw,54px) 24px}
+header,main{max-width:1700px;margin:auto}
+header{display:flex;align-items:center;gap:13px;height:88px}
+h1,h2,p{margin:0}
+h1{font-size:24px;letter-spacing:.01em}
+h2{font-size:18px}
+p{font-size:13px;color:#4d6d6d;overflow-wrap:anywhere}
+.brand{color:#55706a;font-size:14px;padding-left:16px;border-left:1px solid #bfcbc9}
+.offline{margin-left:auto;color:#3a6461;font-size:13px}
+.offline:before{content:"";display:inline-block;background:#379783;border-radius:50%;width:8px;height:8px;margin-right:7px}
+main{display:grid;grid-template-columns:clamp(330px,28vw,435px) minmax(0,1fr);gap:22px;min-height:580px;height:calc(100dvh - 112px)}
+aside,#stage,dialog{background:white;border:1px solid #d7e1df;border-radius:18px;box-shadow:0 5px 13px #12464208;overflow:hidden}
+aside{display:flex;flex-direction:column;overflow:auto}
+aside section{display:flex;flex-direction:column;gap:13px;padding:22px}
+#editor{border-top:1px solid #e3e8e7;flex:1;min-height:310px}
+label{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:720}
+b{display:grid;place-items:center;border-radius:50%;background:#e2f3ec;color:#136961;width:26px;height:26px;font:700 15px system-ui}
+input,textarea,button{font:inherit;color:inherit;border:1px solid #cbdcd6;border-radius:10px}
+input,textarea{width:100%;padding:12px;min-width:0;background:#fafbf9;outline:none}
+input:focus,textarea:focus{border-color:#12877e;box-shadow:0 0 0 2px #2a97881f}
+textarea{flex:1;resize:none;font:13px/1.65 Consolas,monospace;white-space:pre-wrap}
+button{background:#11675f;border:1px solid transparent;color:white;min-height:42px;padding:7px 17px;cursor:pointer;flex:none;font-weight:650}
+button:not(:disabled):hover{background:#094c48}
+button.minor{background:white;color:#17665e;border-color:#c5dad4}
+button.minor:not(:disabled):hover{background:#e6f4ef}
+button:disabled{opacity:.48;cursor:default}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row label,.row div{flex:1}
+#copy,#preview{flex:1}
+#import{border:0;padding:2px 0;min-height:26px;font-size:14px}
+#status[data-error=true]{color:#a52f24;font-weight:bold;user-select:text}
+#stage{display:flex;flex-direction:column}
+#surface{flex:1;position:relative;background:radial-gradient(ellipse at center,#f8faf5d9,transparent),radial-gradient(#28756722 1px,transparent 1px) 0 0 / 20px 20px,#ebf2ed}
+#empty{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;position:absolute;inset:0;padding:20px;text-align:center}
+#empty svg{margin-bottom:10px}
+iframe{width:100%;height:100%;position:absolute;inset:0;border:0}
+.export{padding:15px 22px;gap:12px;border-top:1px solid #dae6e1}
+.export div{min-width:0}
+.export h2{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#stage.wide{position:fixed;inset:0;z-index:1;border:0;border-radius:0}
+dialog{padding:24px;width:min(700px,94vw);color:inherit}
+dialog::backdrop{background:#102f3494}
+dialog textarea{margin:15px 0;height:52dvh}
+@media(max-width:830px){
+  header{height:68px;gap:10px}
+  main{display:flex;flex-direction:column;height:auto}
+  #editor{min-height:300px}
+  #stage{height:max(630px,86dvh)}
+  .export div{flex:1 0 100%}
+  #stage.wide{height:100dvh}
+  aside section,.export{padding:16px}
+}
+@media(max-width:440px){.brand{display:none}h1{font-size:21px}button{padding-inline:10px}input{font-size:16px}}
