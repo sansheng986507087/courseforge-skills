@@ -20,22 +20,24 @@
       <label>排序<select id="sort" aria-label="排序方式">
         <option value="source">原始顺序</option><option value="desc">从大到小</option>
         <option value="asc">从小到大</option></select></label>
+      <label hidden>比较基准<select id="baseline" aria-label="选定比较基准"></select></label>
       <button id="reset" type="button">复位</button>
     </div>
     <div class="workspace">
-      <div class="task">
+      <div class="task" hidden>
         <span class="mark" aria-hidden="true">?</span>
         <button id="switch" type="button">改找最小值</button>
         <h2 id="question"></h2>
         <p role="status" id="feedback" aria-live="polite"></p>
       </div>
       <figure aria-labelledby="legend">
-        <figcaption><b id="legend"></b><span>点选横条作答</span></figcaption>
+        <figcaption><b id="legend"></b><span id="hint"></span></figcaption>
         <div class="axis" aria-hidden="true"><div id="ticks"></div></div>
+        <div id="timeline" hidden></div>
         <div id="bars" role="group" aria-label="数据条形图"></div>
       </figure>
       <aside id="summary">
-        <h2>当前选中的数据</h2><p id="readout"></p>
+        <h2>当前选中的数据</h2><p id="readout" role="status"></p>
         <div id="clips"></div>
         <p id="overview"></p>
       </aside>
@@ -44,7 +46,7 @@
       <summary>查看数据表<span id="table-count"></span></summary>
       <table>
         <caption id="caption"></caption>
-        <thead><tr><th scope="col">名称</th><th scope="col">分组</th><th scope="col" id="column"></th></tr></thead>
+        <thead><tr><th scope="col">名称</th><th scope="col" id="dimension">分组</th><th scope="col" id="column"></th><th scope="col" id="derived" hidden></th></tr></thead>
         <tbody id="values"></tbody>
       </table>
     </details>

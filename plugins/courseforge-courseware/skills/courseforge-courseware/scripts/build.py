@@ -10,6 +10,19 @@ from pathlib import Path
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 
 
+def unique_fields(pairs):
+    record = {}
+    for key, value in pairs:
+        if key in record:
+            raise ValueError(f"重复字段 {key}")
+        record[key] = value
+    return record
+
+
+def reject_constant(token):
+    raise ValueError(f"不支持非有限数值 {token}")
+
+
 def fields(record, required, optional=()):
     if not isinstance(record, dict):
         raise ValueError("需要 JSON 对象")
@@ -26,6 +39,8 @@ def validate_text(spec, limits):
         value = spec[key]
         if not isinstance(value, str) or not value.strip() or len(value) > limit:
             raise ValueError(f"{key} 请填写 1 至 {limit} 个字符")
+        if re.search(r"[\ud800-\udfff]", value):
+            raise ValueError(f"{key} 含不完整的 Unicode 字符")
         if any(ord(char) < 32 for char in value):
             raise ValueError(f"{key} 请使用单行文本")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", spec["id"]):
@@ -40,7 +55,7 @@ MODELS = {
 
 
 def validate(spec):
-    fields(spec, ("id", "title", "lead", "model", "ranges"), ("grade",))
+    fields(spec, ("id", "title", "lead", "model", "ranges"), ("grade", "investigation"))
     spec.setdefault("grade", "数学实验室")
     validate_text(spec, {"id": 80, "title": 26, "lead": 70, "grade": 20})
     model = spec["model"]
@@ -56,6 +71,51 @@ def validate(spec):
             raise ValueError(f"{key} 需要 [最小值, 初值, 最大值]，在 {low} 到 {high} 之间，且可调")
     if model == "shear" and ranges["shift"][2] > ranges["base"][0]:
         raise ValueError("单次剪拼要求最大偏移不超过最小底长")
+
+    if "investigation" in spec:
+        plan = spec["investigation"]
+        fields(plan, ("change", "to", "expect", "reflect"))
+        key, to = plan["change"], plan["to"]
+        if not isinstance(key, str) or key not in ranges:
+            raise ValueError("investigation.change 请指定本模型的一个参数")
+        low, start, high = ranges[key]
+        if type(to) is not int or not low <= to <= high or to == start:
+            raise ValueError(f"investigation.to 请用 {low} 至 {high} 内不同于初值的整数")
+        before, after = comparison(spec)
+        relation = "same" if before == after else "more" if after > before else "less"
+        if plan["expect"] != relation:
+            raise ValueError(f"预期与模型不符，结果从 {before} 到 {after}，expect 应为 {relation}")
+        validate_text({"id": spec["id"], "reflect": plan["reflect"]}, {"reflect": 70})
+
+
+def measure(model, state):
+    if model == "steps":
+        return state["count"] * state["stride"]
+    if model == "shear":
+        return state["base"] * state["height"]
+    raise ValueError("缺少该模型的读数算法")
+
+
+def comparison(spec):
+    opening = {k: v[1] for k, v in spec["ranges"].items()}
+    plan = spec.get("investigation")
+    changed = {**opening, plan["change"]: plan["to"]} if plan else opening
+    return measure(spec["model"], opening), measure(spec["model"], changed)
+
+
+def summary(spec):
+    before, after = comparison(spec)
+    model = spec["model"]
+    label, unit = ("等长路段", "米") if model == "steps" else ("平行四边形剪拼", "平方厘米")
+    result = f"{label}（{model}），{len(spec['ranges'])} 个参数，初始读数 {before} {unit}"
+    if "investigation" in spec:
+        plan = spec["investigation"]
+        names = {"count": ("段数", "段"), "stride": ("每段长度", "m"),
+                 "base": ("底长", "cm"), "height": ("高", "cm"), "shift": ("上边右移距离", "cm")}
+        key = plan["change"]
+        name, input_unit = names[key]
+        result += f"，只把{name}（{key}）调至 {plan['to']} {input_unit} 后为 {after} {unit}"
+    return result
 
 
 def asset(name):
@@ -81,12 +141,22 @@ def render(spec):
 def main():
     parser = argparse.ArgumentParser(description="将数学实验原稿构建为单文件动态课件")
     parser.add_argument("work", type=Path, help="UTF-8 JSON 原稿")
-    parser.add_argument("output", type=Path, help="新的 .html 文件")
+    parser.add_argument("output", type=Path, nargs="?", help="新的 .html 文件")
+    parser.add_argument("--check", action="store_true", help="只校验原稿，不读模板或写入文件")
     options = parser.parse_args()
+    if options.check and options.output is not None:
+        parser.error("--check 不接受输出路径")
+    if not options.check and options.output is None:
+        parser.error("请指定输出路径，或使用 --check 只校验原稿")
     try:
+        spec = json.loads(options.work.read_text(encoding="utf-8-sig"),
+                          object_pairs_hook=unique_fields, parse_constant=reject_constant)
+        if options.check:
+            validate(spec)
+            print("校验通过，" + summary(spec) + "。画面和操作未实测。")
+            return
         if options.output.suffix.lower() != ".html":
             raise ValueError("请使用 .html 扩展名")
-        spec = json.loads(options.work.read_text(encoding="utf-8-sig"))
         payload = render(spec).encode("utf-8")
         options.output.parent.mkdir(parents=True, exist_ok=True)
         with options.output.open("xb") as stream:

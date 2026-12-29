@@ -20,6 +20,7 @@ def check(ok, message):
 def string(value, key, maximum=120):
     check(isinstance(value, str) and 0 < len(value.strip()) and len(value) <= maximum,
           f"{key} 须为 1 到 {maximum} 个字符的非空文字")
+    check(not re.search(r"[\x00-\x08\x0b-\x1f\ud800-\udfff]", value), f"{key} 含无法显示的字符")
     return value
 
 
@@ -67,18 +68,12 @@ def heading(work):
 
 
 def validate(work):
-    fields(work, "id title grade duration steps scene question")
+    fields(work, "id title grade duration steps scene camera question")
     heading(work)
     duration = number(work.get("duration"), "duration", .5, 3600)
-    previous = -1
-    steps = items(work.get("steps"), "steps", 2, 30)
-    for i, step in enumerate(steps):
-        fields(step, "at label caption")
-        at = number(step.get("at"), "at", 0, duration)
-        check(at > previous and (i != 0 or at == 0), "第一步从 0 秒开始，后续时间必须严格递增")
-        string(step.get("label"), "label", 24)
-        string(step.get("caption"), "caption", 200)
-        previous = at
+    steps = validate_steps(work.get("steps"), duration)
+    if "camera" in work:
+        validate_camera(work["camera"], duration)
     scene = work.get("scene")
     check(isinstance(scene, dict), "请填写 scene")
     if scene.get("type") == "paper":
@@ -101,15 +96,59 @@ def validate(work):
         raise ValueError("scene.type 支持 paper 或 timeline")
     if "question" in work:
         q = work["question"]
-        fields(q, "prompt choices correct explanation")
+        fields(q, "prompt choices correct explanation replay")
         string(q.get("prompt"), "prompt", 160)
         answers = items(q.get("choices"), "choices", 2, 6)
         for answer in answers:
             string(answer, "选项", 80)
-        check(len(set(answers)) == len(answers), "选项不能重复")
+        check(len({" ".join(answer.split()) for answer in answers}) == len(answers), "选项不能重复")
         check(type(q.get("correct")) is int and 0 <= q["correct"] < len(answers),
               "correct 应为从 0 开始的正确选项序号")
         string(q.get("explanation"), "explanation", 240)
+        if "replay" in q:
+            validate_replay(q["replay"], duration)
+
+
+def validate_steps(steps, duration):
+    previous = -1
+    items(steps, "steps", 2, 30)
+    for i, step in enumerate(steps):
+        fields(step, "at label caption observeAt")
+        at = number(step.get("at"), "at", 0, duration)
+        check(at > previous and (i != 0 or at == 0), "第一步从 0 秒开始，后续时间必须严格递增")
+        string(step.get("label"), "label", 24)
+        string(step.get("caption"), "caption", 200)
+        previous = at
+    for i, step in enumerate(steps):
+        if "observeAt" in step:
+            time = number(step["observeAt"], f"steps[{i}].observeAt", step["at"], duration)
+            check(i == len(steps) - 1 or time < steps[i + 1]["at"],
+                  f"steps[{i}].observeAt 不能跳入下一步")
+    return steps
+
+
+def validate_replay(replay, duration):
+    fields(replay, "from to hint")
+    start = number(replay.get("from"), "replay.from", 0, duration)
+    end = number(replay.get("to"), "replay.to", 0, duration)
+    check(start < end, "replay.from 必须早于 replay.to")
+    string(replay.get("hint"), "replay.hint", 120)
+
+
+def validate_camera(keys, duration):
+    previous = -1
+    for i, key in enumerate(items(keys, "camera", 1, 120)):
+        fields(key, "at x y zoom ease")
+        at = number(key.get("at"), f"camera[{i}].at", 0, duration)
+        check(at > previous and (i != 0 or at == 0), "camera 从 0 秒开始，后续时间必须严格递增")
+        previous = at
+        zoom = number(key.get("zoom"), f"camera[{i}].zoom", 1, 6)
+        for axis, half in (("x", 400), ("y", 260)):
+            pos = number(key.get(axis), f"camera[{i}].{axis}", 0, 2 * half)
+            check(abs(pos - half) <= half - half / zoom + 1e-9,
+                  f"camera[{i}].{axis} 让取景框越出画布，请调整中心或放大倍率")
+        check(key.get("ease", "smooth") in ("linear", "smooth", "hold"),
+              f"camera[{i}].ease 支持 linear、smooth 或 hold")
 
 
 def validate_layer(layer, duration):
@@ -152,10 +191,32 @@ def validate_layer(layer, duration):
         check(key.get("ease", "smooth") in ("linear", "smooth", "hold"),
               "ease 支持 linear、smooth 或 hold")
 
+
+def finite(token):
+    value = float(token)
+    check(math.isfinite(value), "原稿不能包含 NaN、无穷大或溢出的数值")
+    return value
+
+
+def read_work(source):
+    work = json.loads(source.read_text(encoding="utf-8-sig"), object_pairs_hook=unique,
+                      parse_float=finite, parse_constant=finite)
+    validate(work)
+    return work
+
+
+def summary(work):
+    points = sum("observeAt" in step for step in work["steps"])
+    clip = work.get("question", {}).get("replay")
+    replay = f"{clip['from']} 到 {clip['to']} 秒" if clip else "无"
+    return (f"动画原稿校验通过，{work['duration']} 秒，{len(work['steps'])} 步，"
+            f"{points} 个指定观察时刻，{len(work.get('camera', []))} 个镜头关键帧，"
+            f"回看片段{replay}。浏览器未实测。")
+
+
 def build(source, target):
     check(target.suffix.lower() == ".html", "输出文件名应以 .html 结尾")
-    work = json.loads(source.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
-    validate(work)
+    work = read_work(source)
     data = json.dumps(work, ensure_ascii=False, allow_nan=False,
                       sort_keys=True, separators=(",", ":")).replace("<", "\\u003c")
     template = (ASSETS / "index.html").read_text(encoding="utf-8")
@@ -173,9 +234,17 @@ def build(source, target):
 def main():
     parser = argparse.ArgumentParser(description="从作品数据构建离线 HTML")
     parser.add_argument("source", type=Path, metavar="work.json")
-    parser.add_argument("target", type=Path, metavar="new.html")
+    parser.add_argument("target", type=Path, nargs="?", metavar="new.html")
+    parser.add_argument("--check", action="store_true", help="只校验原稿，不加载页面模板或写入文件")
     args = parser.parse_args()
+    if args.check and args.target is not None:
+        parser.error("--check 只接受原稿，请去掉输出路径")
+    if not args.check and args.target is None:
+        parser.error("请指定新的 HTML 输出路径，或使用 --check 只校验原稿")
     try:
+        if args.check:
+            print(summary(read_work(args.source)))
+            return 0
         build(args.source, args.target)
     except FileExistsError:
         parser.error(f"拒绝覆盖已有文件 {args.target}")

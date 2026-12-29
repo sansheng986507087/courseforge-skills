@@ -1,12 +1,47 @@
 (function(){
   'use strict';
-  const $ = id => document.getElementById(id);
-  const {duration, steps, scene, grade, question} = JSON.parse($('data').textContent);
-  const art = $('art'), seek = $('seek');
   const clamp = t => Math.max(0, Math.min(1, t));
   const smooth = t => t*t*(3-2*t);
   const between = (start, end, t) => clamp((t-start)/(end-start));
   const mix = (a,b,t) => a+(b-a)*t;
+  function sample(keys,time){
+    const next=keys.findIndex(k=>k.at>time);
+    const a=keys[next<0?keys.length-1:Math.max(0,next-1)], b=keys[next]||a;
+    let u=a===b?0:between(a.at,b.at,time);
+    if(a.ease==='hold') u=0;
+    else if(a.ease!=='linear') u=smooth(u);
+    return key=>mix(a[key],b[key],u);
+  }
+  function viewport(keys,time){
+    const value=sample(keys,time);
+    // Interpolate the viewport itself so both edges stay inside the stage.
+    const w=value('w'),h=value('h');
+    return [value('x')-w/2,value('y')-h/2,w,h];
+  }
+  function lens(keys){
+    return keys.map(k=>({...k,w:800/k.zoom,h:520/k.zoom}));
+  }
+  function observation(steps,duration,index){
+    const start=steps[index].at, end=steps[index+1]?.at??duration;
+    return steps[index].observeAt??(index===0?0:index===steps.length-1?duration:mix(start,end,.985));
+  }
+  function playback(origin,elapsed,duration,replay){
+    const end=replay?replay.to:duration;
+    const t=Math.min(end,origin+Math.max(0,elapsed)*(replay ? .5 : 1));
+    return {t,done:t>=end};
+  }
+
+  function shortTime(seconds){
+    const ticks=Math.round(seconds*100);
+    return Math.floor(ticks/6000)+':'+((ticks%6000)/100).toFixed(2).padStart(5,'0');
+  }
+  if(typeof document==='undefined'){
+    if(typeof module!=='undefined') module.exports={sample,lens,viewport,observation,playback,shortTime};
+    return;
+  }
+  const $ = id => document.getElementById(id);
+  const {duration, steps, scene, grade, question, camera} = JSON.parse($('data').textContent);
+  const art = $('art'), seek = $('seek'), views=camera?lens(camera):null;
   const attr = (node, props) => {
     for (const [key,value] of Object.entries(props)) node.setAttribute(key, value);
     return node;
@@ -38,12 +73,7 @@
     });
     return time => {
       for(const {node, keys} of layers){
-        const next=keys.findIndex(k=>k.at>time);
-        const a=keys[next<0?keys.length-1:Math.max(0,next-1)], b=keys[next]||a;
-        let u = a===b ? 0 : between(a.at,b.at,time);
-        if(a.ease==='smooth') u=smooth(u);
-        if(a.ease==='hold') u=0;
-        const value = key => mix(a[key],b[key],u);
+        const value=sample(keys,time);
         attr(node,{
           transform:`translate(${value('x')} ${value('y')}) rotate(${value('angle')}) scale(${value('sx')} ${value('sy')})`,
           opacity:value('opacity')
@@ -192,8 +222,7 @@
     return state;
   }
   const render = scene.type==='paper'?paper():timeline();
-  let t=0, frame=null, startedAt=0, active=-1;
-  const shortTime = seconds => Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+  let t=0, frame=null, startedAt=0, origin=0, active=-1, replay=null;
   $('meta').textContent = ['动画演示',grade].filter(Boolean).join(' · ');
   seek.max=duration;
   const buttons = steps.map(({label},index)=>{
@@ -207,10 +236,12 @@
   });
   function draw(at){
     t=Math.max(0, Math.min(duration,at));
+    if(views) art.setAttribute('viewBox',viewport(views,t).join(' '));
     render(t);
+    $('replayNote').hidden=!replay;
     seek.value=t;
     seek.style.setProperty('--t',(100*t/duration)+'%');
-    seek.setAttribute('aria-valuetext',`${t.toFixed(1)} 秒，共 ${duration} 秒`);
+    seek.setAttribute('aria-valuetext',`${t.toFixed(2)} 秒，共 ${duration} 秒`);
     $('clock').textContent=shortTime(t)+' / '+shortTime(duration);
     let index=0;
     while(index+1<steps.length && t>=steps[index+1].at) index++;
@@ -235,26 +266,28 @@
   }
   function tick(now){
     if(frame===null)return;
-    const next=Math.max(t,(now-startedAt)/1000);
-    frame=next>=duration ? null : requestAnimationFrame(tick);
-    draw(next);
+    const next=playback(origin,(now-startedAt)/1000,duration,replay);
+    frame=next.done?null:requestAnimationFrame(tick);
+    if(next.done) replay=null;
+    draw(next.t);
   }
   function toggle(){
     if(frame!==null) return pause();
     if(t===duration) t=0;
-    startedAt=performance.now()-1000*t;
+    startedAt=performance.now();
+    origin=t;
     frame=requestAnimationFrame(tick);
     draw(t);
   }
   function jump(at){
     pause();
+    replay=null;
     draw(at);
   }
   function go(index){
     if(index<0 || index>=steps.length) return;
     // Step through a settled pose without having to start continuous playback.
-    const start=steps[index].at, end=steps[index+1]?.at??duration;
-    jump(index===0?0:index===steps.length-1?duration:mix(start,end,.985));
+    jump(observation(steps,duration,index));
   }
   $('play').onclick=toggle;
   $('home').onclick=()=>jump(0);
@@ -281,6 +314,18 @@
   if(question){
     $('quiz').hidden=false;
     $('prompt').textContent=question.prompt;
+    if(question.replay){
+      const clip=question.replay;
+      $('review').hidden=false;
+      $('review').textContent='半速回看 '+clip.from+'–'+clip.to+' 秒';
+      $('replayNote').textContent='半速观察 · '+clip.hint;
+      $('review').onclick=()=>{
+        jump(clip.from);
+        replay=clip;
+        toggle();
+        art.scrollIntoView({block:'nearest'});
+      };
+    }
     const options=question.choices.map((choice,index)=>{
       const button=document.createElement('button'),mark=document.createElement('span');
       button.append(mark,choice);
@@ -292,7 +337,8 @@
         const ok=index===question.correct;
         button.classList.toggle('wrong',!ok);
         $('feedback').hidden=false;
-        $('feedback').textContent=ok?'答对了！'+question.explanation:'再想一想。可以回到前面的步骤仔细看，再选一次。';
+        const hint=question.replay?.hint||'可以回到前面的步骤仔细看，再选一次。';
+        $('feedback').textContent=ok?'答对了！'+question.explanation:'再想一想。'+hint;
       };
       $('answers').appendChild(button);
       return button;

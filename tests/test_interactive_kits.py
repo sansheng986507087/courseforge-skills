@@ -79,6 +79,15 @@ class BuildCase(KitCase):
             payload = re.search(r'application/json">(.*?)</script>', source)[1]
             self.assertEqual(json.loads(payload)["lead"], data["lead"])
 
+    def test_calculation_guardrails(self):
+        hand = examples("game")[1]
+        for patch, why in ((dict(levels=[[1, 1, 1, 1]]), "无解"),
+                           (dict(levels=[[True, 2, 3, 3]]), "四个"),
+                           (dict(levels=[[1, 2, 3]]), "四个"), (dict(target=0), "target"),
+                           (dict(target=2.5), "target"), (dict(practice="false"), "practice")):
+            with self.subTest(patch=patch):
+                self.assertFalse(self.compile("game", {**hand, **patch}, error=why).exists())
+
     def test_invalid_manuscripts_leave_no_output(self):
         walk, shape = examples("courseware")[:2]
         game = examples("game")[0]
@@ -136,6 +145,30 @@ class InteractionTest(KitCase):
                         self.assertFalse(errors, errors)
                     finally:
                         page.close()
+
+    def test_calculation_uses_the_configured_target(self):
+        def play(page, tap):
+            self.assertEqual(page.inner_text("h1 b"), "18")
+            tap("#hint")
+            self.assertIn("试", page.inner_text("#msg"))
+            def take(op):
+                tap("#cards button:nth-child(1)")
+                tap(f'#ops [data-op="{op}"]')
+                tap("#cards button:nth-child(2)")
+            take("+")
+            tap("#undo")
+            self.assertEqual(page.locator("#cards button").count(), 4)
+            take("+")
+            take("+")
+            take("×")
+            self.assertEqual(page.inner_text("#count"), "已拼成 1 题")
+            self.assertEqual(page.inner_text("#cards button"), "18")
+            tap("#undo")
+            take("×")
+            self.assertEqual(page.inner_text("#count"), "已拼成 1 题")
+            tap("#next")
+            self.assertEqual(page.inner_text("#round"), "第 2 题")
+        self.check_work("game", examples("game")[1], play)
 
     def test_models_and_game(self):
         walk, shape = examples("courseware")[:2]

@@ -1,4 +1,24 @@
 "use strict";
+// Track physical pieces by index during play, but record each combination by its
+// lengths. At most six pieces means every reachable choice can be checked here.
+function combinationKey(pieces, indices) {
+  return indices.map(i => pieces[i]).sort((a,b) => a - b).join("+");
+}
+
+function completions({pieces, target}, taken, found) {
+  const selected = taken.reduce((bits, i) => bits | (1 << i), 0);
+  const seen = new Set(found.map(item => item.key));
+  const choices = new Set();
+  for (let bits = 1; bits < (1 << pieces.length); bits++) {
+    if ((bits & selected) !== selected) continue;
+    const indices = pieces.map((_, i) => i).filter(i => bits & (1 << i));
+    if (indices.reduce((sum, i) => sum + pieces[i], 0) === target) {
+      choices.add(combinationKey(pieces, indices));
+    }
+  }
+  return {possible: choices.size, fresh: Array.from(choices).filter(key => !seen.has(key)).length};
+}
+
 const $ = id => document.getElementById(id);
 const spec = JSON.parse($("work").textContent);
 const river = spec.theme === "river";
@@ -8,6 +28,7 @@ const rack = $("rack");
 const answers = [];
 let level = 0;
 let used = [];
+let found = [];
 let drag = null;
 let ignorePointerClick = false;
 // A completed touch can relayout the controls before WebKit emits its
@@ -23,7 +44,8 @@ document.addEventListener("click", event => {
 const round = () => spec.levels[level];
 const total = () => used.reduce((sum, i) => sum + round().pieces[i], 0);
 const remaining = () => round().target - total();
-const won = () => remaining() === 0;
+const required = () => round().solutions || 1;
+const won = () => remaining() === 0 && canFinish();
 const last = () => level === spec.levels.length - 1;
 const available = i => !used.includes(i);
 document.body.dataset.theme = spec.theme;
@@ -40,13 +62,8 @@ function equation() {
   return parts.length === 1 ? "已放 " + parts[0] + " 格" : parts.join(" + ") + " = " + total();
 }
 
-// Inventory is indexed, so two equal lengths are independent objects.
 function canFinish() {
-  const options = new Set([0]);
-  round().pieces.forEach((length, i) => {
-    if (available(i)) for (const n of Array.from(options)) options.add(n + length);
-  });
-  return options.has(remaining());
+  return completions(round(), used, found).fresh > 0;
 }
 
 function tile(n) {
@@ -79,13 +96,14 @@ function resize() {
 
 function paint() {
   const success = won();
-  const finished = success && last();
+  const complete = success && found.length + 1 >= required();
+  const finished = complete && last();
   const {pieces, target} = round();
   document.body.classList.toggle("won", success);
   goal.classList.toggle("win", success);
   $("progress").replaceChildren(...spec.levels.map((_, i) => {
     const dot = document.createElement("i");
-    if (i < level || (i === level && success)) dot.className = "done";
+    if (i < level || (i === level && complete)) dot.className = "done";
     else if (i === level) dot.className = "active";
     return dot;
   }));
@@ -95,27 +113,39 @@ function paint() {
     return bar;
   }));
   for (const [i, button] of Array.from(rack.children).entries()) {
-    button.disabled = success || !available(i);
+    button.disabled = remaining() === 0 || !available(i);
     button.classList.toggle("used", !available(i));
   }
   $("undo").disabled = used.length === 0;
-  $("reset").disabled = used.length === 0;
+  $("reset").disabled = used.length === 0 && found.length === 0;
   $("sum").textContent = equation();
-  $("remaining").textContent = success ? "正好 " + target + " 格！" : "还差 " + remaining() + " 格";
+  $("remaining").textContent = remaining() === 0 ? "正好 " + target + " 格！" : "还差 " + remaining() + " 格";
   $("next").hidden = !success;
-  $("next").textContent = last() ? "再玩一次" : "下一关";
-  $("record").hidden = !finished;
+  $("next").textContent = !complete ? "再拼一种" : last() ? "再玩一次" : "下一关";
+  $("record").hidden = !finished && !found.length;
   $("record").replaceChildren();
-  if (success) {
-    answers[level] = equation();
+  if (!finished) found.forEach(({text}) => {
+    const entry = document.createElement("span");
+    entry.textContent = "已找到 · " + text;
+    $("record").append(entry);
+  });
+  if (complete) {
+    answers[level] = [...found.map(item => item.text), equation()].join("，");
     if (finished) answers.forEach((answer, i) => {
       const entry = document.createElement("span");
       entry.textContent = "第 " + (i + 1) + " 关 · " + answer;
       $("record").append(entry);
     });
     message(finished ? spec.win : river ? "桥面刚刚好，小水獭可以过河啦！" : "每一格都填满啦！");
+  } else if (success) {
+    message("已经找到 " + (found.length + 1) + " 种。再换一组长度，换顺序算同一种哦。");
   } else if (!used.length) {
-    message(spec.lead);
+    const invite = found.length ? "保留刚才的拼法，再试一组不同的长度。" : spec.lead;
+    message(invite + (required() > 1 ? " 本关要找 " + required() + " 种拼法。" : ""));
+  } else if (remaining() === 0) {
+    message("长度正好！这组长度已经拼过，调换顺序也一样。撤回再换一组吧。");
+  } else if (!canFinish() && completions(round(), used, found).possible) {
+    message("从这里能拼满，但只能拼出找过的组合。撤回换块试试。");
   } else if (!canFinish()) {
     message("还差 " + remaining() + " 格，余下的" + noun + "凑不齐。撤回再试试。", true);
   } else {
@@ -129,7 +159,7 @@ function focusAvailable() {
 }
 
 function place(i, keyboard = false) {
-  if (won() || !available(i)) return;
+  if (remaining() === 0 || !available(i)) return;
   const excess = round().pieces[i] - remaining();
   if (excess > 0) {
     message("这块长了 " + excess + " 格，空位只有 " + remaining() + " 格。换一块或撤回。", true);
@@ -238,10 +268,17 @@ $("undo").onclick = () => {
 };
 $("reset").onclick = () => {
   answers.length = level;
+  found = [];
   openLevel(true);
 };
 $("next").onclick = () => {
   if (!won()) return;
+  if (found.length + 1 < required()) {
+    found.push({key: combinationKey(round().pieces, used), text: equation()});
+    openLevel(true);
+    return;
+  }
+  found = [];
   if (last()) {
     answers.length = 0;
     level = 0;

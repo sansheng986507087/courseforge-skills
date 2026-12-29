@@ -1,8 +1,49 @@
 (function(){
   'use strict';
+  const directions={
+    front:{label:'正面',yaw:0,pitch:0,axis:2},
+    right:{label:'右面',yaw:-90,pitch:0,axis:0},
+    top:{label:'俯视',yaw:0,pitch:90,axis:1}
+  };
+  const initial=view=>({yaw:view.yaw??-22,pitch:view.pitch??14,zoom:1});
+  const aligned=(camera,key)=>camera.pitch===directions[key].pitch&&
+    (camera.yaw-directions[key].yaw)%360===0;
+  const separation=part=>part.explode??[0,0,0];
+  function datum(part){
+    const offset=part.pieces[0].center||[0,0,0];
+    return part.center.map((v,i)=>v+offset[i]);
+  }
+  const tolerance=1e-9;
+  function measure(a,b,view){
+    const axis=directions[view].axis;
+    const delta=b.map((v,i)=>v-a[i]);
+    const gap=Math.hypot(...delta.filter((v,i)=>i!==axis));
+    const d=delta[axis];
+    return {distance:Math.hypot(...delta),gap,alignment:gap<=tolerance,
+      depth:Math.abs(d)<=tolerance?'same':(d>0?'to':'from')};
+  }
+  // Keep exact model values for comparisons. Readouts must agree with the
+  // alignment tolerance and should not suggest equality after rounding.
+  function distanceReading(value){
+    const rounded=n=>n<=tolerance ? 0 : Number(n.toPrecision(5));
+    const gap=rounded(value.gap),distance=rounded(value.distance);
+    return {gap,distance,roundedTie:value.depth!=='same'&&gap===distance};
+  }
+  function ready(camera,view,amount,target){
+    return amount===0&&target===0&&aligned(camera,view);
+  }
+  if(typeof document==='undefined'){
+    if(typeof module!=='undefined') module.exports={directions,initial,aligned,separation,datum,measure,distanceReading,ready};
+    return;
+  }
   const $=id=>document.getElementById(id);
   const model=JSON.parse($('data').textContent);
   const {parts,view={}}=model;
+  const canSplit=parts.some(part=>part.explode!==undefined);
+  if(!canSplit){
+    $('explode').hidden=true;
+    $('obscured').textContent='定位点被遮挡或移出画面。转动或缩小看看。';
+  }
   const stage=$('stage'), canvas=$('gl'), fallback=$('flat');
   const radians=degrees=>degrees*Math.PI/180;
   const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -72,19 +113,18 @@
   }
   const world=[bounds(),bounds()];
   const mesh=parts.map(part=>{
-    const raw=[];
+    const raw=[],delta=separation(part);
     for(const piece of part.pieces){
       const transform=rotation(piece.rotate);
       const color=piece.color.slice(1).match(/../g).map(x=>parseInt(x,16)/255);
       const origin=add(part.center,piece.center||[0,0,0]);
       geometry(piece,(pos,normal)=>{
         const p=add(origin,transform(pos));
-        include(world[0],p);include(world[1],add(p,part.explode));
+        include(world[0],p);include(world[1],add(p,delta));
         raw.push(...p,...transform(normal),...color);
       });
     }
-    return {vertices:new Float32Array(raw),anchor:add(part.center,part.pieces[0].center||[0,0,0]),
-      delta:part.explode};
+    return {vertices:new Float32Array(raw),anchor:datum(part),delta};
   });
   const centers=world.map(center);
   // Bound both poses with a sphere so orbiting never cuts off an assembled model.
@@ -99,7 +139,7 @@
   const count=mesh.reduce((n,part)=>n+part.vertices.length/9,0);
   const screen=new Float32Array(count*6);
   const group=new Uint8Array(count/3);
-  const resetView=()=>({yaw:view.yaw??-22,pitch:view.pitch??14,zoom:1});
+  const resetView=()=>initial(view);
   let camera=resetView(),selected=0,amount=0,target=0,animation=null;
   let width=1,height=1,marker=[0,0];
 
@@ -205,6 +245,8 @@
       const ax=(s[i]+1)*w*.5,ay=(1-s[i+1])*h*.5;
       const bx=(s[i+6]+1)*w*.5,by=(1-s[i+7])*h*.5;
       const cx=(s[i+12]+1)*w*.5,cy=(1-s[i+13])*h*.5;
+      if(picking&&(px+.5<Math.min(ax,bx,cx)||px+.5>Math.max(ax,bx,cx)||
+         py+.5<Math.min(ay,by,cy)||py+.5>Math.max(ay,by,cy)))continue;
       const det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
       if(Math.abs(det)<1e-6)continue;
       const x1=picking?px:Math.max(0,Math.floor(Math.min(ax,bx,cx)));
@@ -247,11 +289,59 @@
   $('meta').textContent=['3D 演示',model.grade].filter(Boolean).join(' · ');
   $('task').textContent=model.task;
   $('note').textContent=model.note;
+
+  // A deliberate pick can answer a question. Initial selection, camera changes
+  // and reset only change the view, so exploring never loses a solved question.
+  function startQuiz(questions){
+    document.body.classList.add('quizzing');
+    $('hint').before($('task'));
+    $('hint').textContent='拖动旋转，点选部件。双指或加减键缩放。';
+    $('quiz').hidden=false;
+    const advance=$('advance'),feedback=$('feedback');
+    const marks=questions.map(()=>$('track').appendChild(document.createElement('i')));
+    let index=0,solved=false;
+    function update(mark,text){
+      feedback.dataset.mark=mark;
+      feedback.textContent=text;
+      marks.forEach((flag,i)=>{
+        flag.className=i<index||(i===index&&solved)?'solved':i===index?'active':'';
+      });
+      advance.disabled=!solved;
+    }
+    function ask(){
+      solved=false;
+      $('quizcount').textContent=`找一找 · ${index+1} / ${questions.length}`;
+      $('question').textContent=questions[index].prompt;
+      advance.textContent=index===questions.length-1?'再来一次':'下一题';
+      update('idle','点模型或部件名称来回答。');
+    }
+    advance.onclick=()=>{
+      if(!solved)return;
+      index++;
+      if(index===questions.length){index=0;reset();}
+      ask();
+      $('question').focus({preventScroll:true});
+      $('question').scrollIntoView({block:'nearest'});
+    };
+    ask();
+    return id=>{
+      if(solved)return;
+      const q=questions[index];
+      solved=id===q.answer;
+      if(!solved)update('again','再找找。'+q.hint);
+      else update('yes',(index===questions.length-1?'全部答对了！':'答对了！')+q.explanation);
+    };
+  }
+  const answer=model.questions?startQuiz(model.questions):null;
+  function pick(i){
+    select(i);
+    if(answer)answer(parts[i].id);
+  }
   const buttons=parts.map((part,i)=>{
     const button=document.createElement('button'),swatch=document.createElement('span');
     swatch.style.background=part.pieces[0].color;
     button.append(swatch,part.name);
-    button.addEventListener('click',()=>select(i));
+    button.addEventListener('click',()=>pick(i));
     $('parts').appendChild(button);
     return button;
   });
@@ -259,22 +349,99 @@
     selected=index;
     buttons.forEach((item,i)=>item.setAttribute('aria-pressed',i===selected?'true':'false'));
     const part=parts[selected];
-    $('num').textContent=`${index+1} / ${parts.length}`;
+    $('num').textContent=`${answer?'部件 ':''}${index+1} / ${parts.length}`;
     $('current').textContent=part.name;
     tag.textContent=part.name;
     $('description').textContent=part.description;
     $('dimensions').textContent=dims(part.pieces[0])+`（${model.unit}）`;
     draw();
   }
+  // These controls affect the camera only. They cannot submit quiz answers.
+  function aim(key){
+    camera=initial(key?directions[key]:view);
+    draw();
+  }
+  for(const key of Object.keys(directions)){
+    $('view-'+key).onclick=()=>aim(key);
+  }
+  $('view-home').onclick=()=>aim(null);
+
+  function observe(rows){
+    const panel=$('observations'),reveal=$('measure'),result=$('result');
+    panel.hidden=false;
+    let index=0,row,from,to,face,previousHint=null;
+    const questions={
+      alignment:'两个定位点在这个方向看会重合吗？',
+      depth:'哪个定位点离你更近？也可能一样近。',
+      distance:'两个定位点在图上相隔多远？空间直线距离也一样吗？'
+    };
+    function ask(){
+      row=rows[index];
+      from=parts.find(p=>p.id===row.from);
+      to=parts.find(p=>p.id===row.to);
+      face=directions[row.view].label;
+      $('pair').textContent='观察 '+(index+1)+' / '+rows.length+' · '+face+' · '+from.name+' 和 '+to.name;
+      $('compare').textContent=questions[row.kind];
+      $('aim').textContent='对准'+face;
+      $('nextObservation').textContent=index+1===rows.length?'回到第一组':'下一组';
+      previousHint=null;
+      update();
+    }
+    function update(){
+      const ok=ready(camera,row.view,amount,target);
+      const message=ok?'先想一想，再核对。':amount||target?'请先合起来，再对准'+face+'。':'请对准'+face+'再核对。';
+      if(previousHint===message)return;
+      previousHint=message;
+      reveal.disabled=!ok;
+      $('observeHint').textContent=message;
+      result.hidden=true;
+      result.textContent='';
+    }
+    $('aim').onclick=()=>{
+      aim(row.view);
+      stage.scrollIntoView({block:'nearest'});
+    };
+    reveal.onclick=()=>{
+      if(!ready(camera,row.view,amount,target))return;
+      const value=measure(datum(from),datum(to),row.view);
+      let conclusion;
+      if(row.kind==='alignment'){
+        conclusion=value.alignment?'定位点的投影重合。':'定位点的投影分开。';
+      }else if(row.kind==='depth'){
+        conclusion=value.depth==='same'?'两个定位点一样近。':
+          (value.depth==='from'?from:to).name+'的定位点更近。';
+      }else{
+        const {gap,distance,roundedTie}=distanceReading(value);
+        const length=v=>v+' '+model.unit;
+        conclusion='按模型比例，投影距离约为 '+length(gap)+'，空间直线距离约为 '+length(distance)+'。';
+        if(roundedTie)conclusion+='两点还有前后距离，空间直线更长。读数因舍入显示相同。';
+      }
+      result.textContent=conclusion+row.explanation;
+      result.hidden=false;
+    };
+    $('nextObservation').hidden=rows.length<2;
+    $('nextObservation').onclick=()=>{index=(index+1)%rows.length;ask();};
+    ask();
+    return update;
+  }
+  const updateObservation=model.observations?observe(model.observations):null;
+
   function positionTag(){
-    const [x,y]=marker,w=tag.offsetWidth,h=tag.offsetHeight;
+    const [x,y]=marker;
+    $('anchor').setAttribute('cx',x);$('anchor').setAttribute('cy',y);
+    // Never point through a front part to a hidden one.
+    const visible=x>=0&&y>=0&&x<width&&y<height&&raster(x,y)===selected;
+    tag.hidden=!visible;
+    $('line').toggleAttribute('hidden',!visible);
+    $('obscured').hidden=visible;
+    if(!visible)return;
+    const w=tag.offsetWidth,h=tag.offsetHeight;
     const right=y<height*.34 || (x<width*.43 && y<height*.62);
     const left=right?width-w-width*.055:width*.055;
     const top=clamp(y-h/2-height*.08,right?10:60,height-h-9);
     tag.style.left=left+'px';tag.style.top=top+'px';
     const path=`M${x} ${y} L${left+(right?-13:w+13)} ${top+h/2} H${left+w/2}`;
     $('under').setAttribute('d',path);$('lead').setAttribute('d',path);
-    $('anchor').setAttribute('cx',x);$('anchor').setAttribute('cy',y);
   }
 
   let renderGL=null;
@@ -292,6 +459,10 @@
     $('plus').disabled=camera.zoom>=1.8;
     $('explode').setAttribute('aria-pressed',String(!!target));
     $('verb').textContent=target?'合起来':'拆开看';
+    for(const key of Object.keys(directions)){
+      $('view-'+key).setAttribute('aria-pressed',String(aligned(camera,key)));
+    }
+    if(updateObservation)updateObservation();
     project();
     if(flat)raster();
     else renderGL();
@@ -319,6 +490,7 @@
     animation=null;
   }
   function split(){
+    if(!canSplit)return;
     stop();
     target=1-target;
     const from=amount,start=performance.now();
@@ -338,7 +510,7 @@
   }
   function orbit(dx,dy){
     camera.yaw=(camera.yaw+dx)%360;
-    camera.pitch=clamp(camera.pitch+dy,-80,80);
+    camera.pitch=clamp(camera.pitch+dy,-90,90);
     draw();
   }
   function zoom(level){
@@ -398,7 +570,7 @@
     if(e.type==='pointerup'&&press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])<5){
       const rect=stage.getBoundingClientRect();
       const hit=raster(e.clientX-rect.left,e.clientY-rect.top);
-      if(hit>=0)select(hit);
+      if(hit>=0)pick(hit);
     }
     press=null;
     if(pointers.size>=2)span=distance();

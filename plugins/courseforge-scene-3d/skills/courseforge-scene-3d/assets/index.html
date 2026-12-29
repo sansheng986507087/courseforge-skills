@@ -81,17 +81,47 @@
           <button id="reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>复位</button>
         </div>
       </div>
+      <nav id="views" aria-label="观察视角">
+        <button id="view-front">正面</button>
+        <button id="view-right">右面</button>
+        <button id="view-top">俯视</button>
+        <button id="view-home" title="只恢复起始角度与缩放">原视角</button>
+      </nav>
+      <section id="observations" hidden>
+        <h2 id="pair"></h2>
+        <p id="compare"></p>
+        <p class="small">看组装时每个部件第一块形体的中心。定位点被遮住时，先转一转找它，再回到指定视角。</p>
+        <div class="observe-actions">
+          <button id="aim"></button>
+          <button id="measure" class="primary" aria-describedby="observeHint">核对结果</button>
+          <button id="nextObservation">下一组</button>
+        </div>
+        <p class="small" id="observeHint"></p>
+        <p id="result" role="status" hidden></p>
+      </section>
       <p id="hint" class="small">拖动旋转，点选部件。双指捏合或用加减键调整大小。</p>
     </div>
     <aside>
       <section>
         <h2 id="task"></h2>
+        <div id="quiz" hidden>
+          <div class="quiztop">
+            <span id="quizcount"></span>
+            <div id="track" aria-hidden="true"></div>
+          </div>
+          <h2 id="question" tabindex="-1" aria-describedby="quizcount"></h2>
+          <div class="answerbox">
+            <p id="feedback" role="status" aria-atomic="true"></p>
+            <button id="advance" class="primary" disabled>下一题</button>
+          </div>
+        </div>
         <nav id="parts" aria-label="选择模型部件"></nav>
       </section>
       <section aria-live="polite">
         <div class="row"><span id="num"></span><h2 id="current"></h2></div>
         <p id="description"></p>
         <p id="dimensions" class="small"></p>
+        <p id="obscured" class="small" hidden>定位点被遮挡或移出画面。转动、缩小或拆开看看。</p>
       </section>
       <p id="note" class="small"></p>
     </aside>

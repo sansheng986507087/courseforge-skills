@@ -73,6 +73,13 @@ button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid 
 #explode{min-width:126px}
 #task{font-size:clamp(17px,1.7vw,22px);line-height:1.55}
 #parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:17px}
+#views,.observe-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:10px 0}
+#views button{min-width:0;flex:1;padding:0 6px}
+#views [aria-pressed="true"]{background:#d9ecf4;border-color:var(--action)}
+#observations{margin:14px 0;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--button)}
+#observations p,#obscured{margin-top:6px}
+#obscured,#observeHint{color:var(--quiet)}
+#result{font-weight:600;color:var(--shade)}
 #parts button{transition:none;gap:9px;justify-content:flex-start;text-align:left;font-size:15px;font-weight:600;padding:8px 12px;min-height:49px}
 #parts button[aria-pressed="true"]{background:#d9ecf4;border-color:var(--action);box-shadow:inset 0 0 0 1px var(--action)}
 #parts button span{width:20px;height:20px;flex:none;border:1px solid #15384a38;box-shadow:inset -3px -3px 0 #15384a1f;border-radius:50%}
@@ -80,6 +87,23 @@ button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid 
 .row{gap:10px;margin-bottom:8px}
 #num{font-size:14px;letter-spacing:.02em;font-weight:700;background:#ffdf99;color:#68430f;padding:5px 9px;border-radius:8px;flex:none}
 #dimensions{font-weight:600;color:#1c546c;margin-top:9px}
+.quizzing #task{font-size:16px;margin:0 0 3px}
+.quizzing #parts{margin-top:12px}
+.quiztop,.answerbox{display:flex;gap:12px;align-items:center}
+.quiztop{font-weight:700;font-size:14px;margin-bottom:6px;color:#096863}
+#track{display:flex;flex:1;gap:3px}
+#track i{flex:1;height:6px;border-radius:5px;background:#d7e4ea}
+#track .active{background:#ffc456}
+#track .solved{background:#139789}
+#question{font-size:clamp(17px,1.7vw,22px);line-height:1.55}
+#question:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.answerbox{margin-top:10px;min-height:48px}
+#feedback{font-size:14px;line-height:1.55;color:#315369;flex:1}
+#feedback[data-mark="yes"]{color:#086b55;font-weight:650}
+#feedback[data-mark="again"]{color:#954615}
+#advance{flex:none;font-size:14px;transition:none}
+#advance:disabled{opacity:1;box-shadow:none;color:#42596a;background:#e3edf1;border-color:#e3edf1}
+#advance:enabled{background:#08725f;border-color:#08725f;box-shadow:0 3px 0 #054e40}
 @media(max-width:940px){
   #parts{gap:6px}
   #parts button{padding:7px 8px;font-size:14px;gap:6px}

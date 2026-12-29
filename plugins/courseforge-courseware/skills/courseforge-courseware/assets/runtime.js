@@ -1,3 +1,22 @@
+// This explanation depends on the input differences, not on the output alone.
+function compareConditions(inputs, initial, saved, current, plan) {
+  const keys = Object.keys(inputs);
+  const changed = keys.filter(k => saved[k] !== current[k]);
+  const guided = plan && keys.every(k => saved[k] === initial[k]);
+  const labels = changed.map(k => inputs[k].label).join("、");
+  if (changed.length > 1) {
+    return labels + "都变了。可以比较两次结果，但要判断其中一个条件的影响，请回到对照后只改它。";
+  }
+  const key = changed[0];
+  const note = key ? "只改了" + labels + "，从 " + saved[key] + " 到 " + current[key] +
+    " " + inputs[key].unit + "。" : "两次条件相同。";
+  if (!guided) return note + (key ? "其余条件保持不变。" : "先猜一下，只改一个条件会怎样？");
+  if (key === plan.change && current[key] === plan.to) return note + plan.reflect;
+  const input = inputs[plan.change];
+  const reset = key && key !== plan.change ? "先回到对照，" : "";
+  return note + reset + "试着只把" + input.label + "调到 " + plan.to + " " + input.unit + "。";
+}
+
 const spec = JSON.parse(document.getElementById("work").textContent);
 const $ = id => document.getElementById(id);
 const stage = $("diagram");
@@ -5,7 +24,7 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const entries = Object.entries(model.inputs);
 const initial = Object.fromEntries(entries.map(([key]) => [key, spec.ranges[key][1]]));
 const current = { ...initial };
-let saved = null;
+let saved = spec.investigation ? { ...initial } : null;
 let progress = 0;
 let target = 0;
 let frame = 0;
@@ -60,12 +79,13 @@ function draw(announce = false) {
     const previous = model.evaluate(saved);
     const delta = result.value - previous.value;
     $("previous").textContent = previous.summary;
+    $("evidence").textContent = compareConditions(model.inputs, initial, saved, current, spec.investigation);
     $("diff").textContent = model.label + (delta === 0 ? "不变" :
       (delta > 0 ? "增加 " : "减少 ") + Math.abs(delta) + " " + model.unit);
   }
   if (announce) {
     $("spoken").textContent = [result.description, saved && $("diff").textContent,
-      $("explanation").textContent].filter(Boolean).join("。");
+      saved && $("evidence").textContent, $("explanation").textContent].filter(Boolean).join("。");
   }
 }
 
@@ -97,6 +117,7 @@ function change(key, value) {
 }
 
 $("run").onclick = () => {
+  stopDrag();
   cancelAnimationFrame(frame);
   target = 1 - target;
   const from = progress;
@@ -111,17 +132,27 @@ $("run").onclick = () => {
   animate(start);
 };
 $("save").onclick = () => {
+  stopDrag();
   saved = { ...current };
   draw(true);
 };
 $("clear").onclick = () => {
+  stopDrag();
   saved = null;
   draw(true);
   $("save").focus();
 };
-$("reset").onclick = () => {
+$("restore").onclick = () => {
+  stopDrag();
+  if (!saved) return;
   rewind();
-  saved = null;
+  Object.assign(current, saved);
+  sync();
+};
+$("reset").onclick = () => {
+  stopDrag();
+  rewind();
+  saved = spec.investigation ? { ...initial } : null;
   Object.assign(current, initial);
   sync();
 };
@@ -147,8 +178,17 @@ stage.onpointermove = event => {
   const movement = point(event)[drag.axis] - drag.start[drag.axis];
   change(drag.key, drag.origin + movement / drag.step);
 };
-stage.onlostpointercapture = () => {
+function stopDrag(event) {
+  if (!drag || (event?.pointerId !== undefined && drag.id !== event.pointerId)) return;
+  const {id} = drag;
   drag = null;
   stage.classList.remove("dragging");
-};
+  if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id);
+}
+stage.onpointerup = stage.onpointercancel = stage.onlostpointercapture = stopDrag;
+window.addEventListener("blur", stopDrag);
+window.addEventListener("resize", stopDrag);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") stopDrag();
+});
 sync();

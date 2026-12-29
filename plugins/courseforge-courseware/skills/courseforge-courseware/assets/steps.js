@@ -20,13 +20,13 @@ const model = {
   },
   explain({count, stride}, progress, saved) {
     if (progress === 1) return `走完 ${count} 段，每段 ${stride} 米，一共走了 ${count * stride} 米。`;
-    if (saved) return "虚线表示保存的全程。试着改变段数和段长，让两条路的终点对齐。";
+    if (saved) return "虚线保留了原来的全程。比一比，这一次的终点更近、更远，还是正好重合？";
     return "每个色块代表一段路。数一数有几段，每段一样长吗？";
   },
   draw({count, stride}, p, saved, ranges) {
     const unit = 604 / (ranges.count[2] * ranges.stride[2]);
     const step = stride * unit, width = count * step, x = 78;
-    const extent = Math.min(1, p * 1.02) * count;
+    const extent = p * count;
     const fraction = extent % 1;
     const blocks = Array.from({length: count}, (_, i) => `
       <rect x="${x + i * step}" y="220" width="${step}" height="58"

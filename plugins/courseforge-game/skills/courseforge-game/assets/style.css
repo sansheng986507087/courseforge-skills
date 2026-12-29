@@ -4,7 +4,7 @@
 body{margin:0;min-height:100vh;padding:clamp(12px,2vw,24px);display:grid;align-content:safe center}
 body[data-theme="mosaic"]{background:#f6f1fb;--accent:#5a53a0;--line:#d7cde1;--paper:#fffdff;color:#423852}
 main{width:100%;max-width:min(980px,128vh);margin:auto}
-h1,p{margin:0}
+h1,p{margin:0;overflow-wrap:anywhere}
 header,.level,#progress,.score,.actions,#rack,button,#goal,#slots,#joined,#mission,.tile,#record{display:flex;align-items:center}
 header,.score{justify-content:space-between}
 header{gap:14px;padding:0 8px clamp(10px,1.6vw,19px)}
@@ -54,6 +54,7 @@ body[data-theme="mosaic"] .tile::after{display:none}
 .tile.float{position:fixed;z-index:100;pointer-events:none;opacity:.94;box-shadow:inset 0 0 0 2px #854121,0 6px 0 #8d471d,0 12px 8px #54320838;user-select:none}
 .actions{gap:clamp(10px,1.5vw,20px);justify-content:center;flex-wrap:wrap;padding:0 8px}
 .primary{background:var(--accent);border-color:var(--accent);box-shadow:0 3px 0 #0a4537;color:#fff}
+#record span{max-width:100%;overflow-wrap:anywhere}
 #record{margin:18px 15px 0;gap:6px 17px;justify-content:center;flex-wrap:wrap;font-size:15px;color:var(--accent)}
 @media(hover:hover){button:enabled:hover{border-color:var(--accent)}.piece:enabled:hover .tile{transform:translateY(-3px)}}
 @media(max-width:620px){

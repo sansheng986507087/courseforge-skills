@@ -21,7 +21,7 @@ const model = {
     };
   },
   explain({base: b, height: h, shift: s}, progress, saved) {
-    if (!s) return "上边没有偏移，图形是长方形。试着只移动上边，看看高有没有变。";
+    if (!s) return "上边没有偏移，图形是长方形。哪条线段表示它的高？";
     if (progress === 1) return `左边的三角形向右平移 ${b} cm，恰好补上了缺口。没有重叠，也没有空隙，面积仍是 ${b * h} cm²。`;
     if (progress > 0) return "沿虚线剪下三角形，平移时它的形状和大小都不变。";
     if (saved && saved.base === b && saved.height === h && saved.shift !== s) {

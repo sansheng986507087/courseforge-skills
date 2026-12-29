@@ -75,6 +75,8 @@ nav button[aria-current="step"]{background:var(--action);color:white;border-colo
 #answers span{font-size:13px;color:var(--action);font-weight:750;display:grid;place-items:center;width:25px;height:25px;background:#e3f4ee;border-radius:50%;flex:none}
 #answers [aria-pressed="true"]{background:#def4ed;border-color:var(--action)}
 #answers .wrong[aria-pressed="true"]{background:#fcefe4;border-color:#d18253}
+#review{margin-top:12px;color:var(--action);border-color:var(--action)}
+#replayNote{margin:0 0 9px;color:var(--action);font-weight:650}
 #feedback{font-size:15px;margin-top:10px;color:#245a4b}
 @media(max-width:940px){
   #play{min-width:94px}

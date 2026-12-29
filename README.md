@@ -2,7 +2,7 @@
 
 **[打开通用制作说明](AI.md)**，复制全文到你平时用的 AI 对话框，末尾加上想做的内容，再发送。有教材、表格或草稿时可以一起附上。也可以下载 [Markdown 原文](https://raw.githubusercontent.com/sansheng986507087/courseforge-skills/main/AI.md) 后直接上传。全程无需安装插件。
 
-例如，复制通用说明后，加上这样一句。
+只想选型或审稿时，加一句「先说清学生要做什么、怎么判断他学会了，停在这一步，不生成课件」。需要成品时，可以这样提需求。
 
 ```text
 给二年级做一节能亲手试的数学课。学生要能看出同样 12 个小方块，可以拼出哪些不同的长方形。其余你安排。
@@ -13,12 +13,29 @@
 暂时不方便打开文档时，可以直接复制下一段。把最后一行换成你的需求即可。
 
 ```text
-请直接在这里帮我完成一份能给学生使用的中文课件。先读我发来的要求和资料，缺少主题时只问“让谁学会什么”。在绘本、记忆卡、动态课件、知识游戏、动画演示、3D 演示、数据图表和知识文档中选择合适的一种，简述理由并制作成品。
+先读我的要求和资料。如果我只要选型、审稿或改规则，就在这一步停下。需要成品时，缺少主题才问“让谁学会什么”。我没有指定形式时，看学生最后要完成哪件事。
+读故事选绘本，记牢后隔天再练选记忆卡。亲手改一个条件再对照选动态课件，按规则找出可行解选玩一玩，回看关键瞬间选动画演示，换个角度查结构选 3D 演示，从已有记录判断差异选数据图表，需要填写、授课或批改选知识文档。
+让操作和反馈体现这个知识点。模型给出改变前后的量，游戏让学生看出差在哪儿，动画停得准，3D 换视角后结构仍一致，图表说清单位和筛选口径，文档让目标对应到能检查的作答。
 交互作品请做成离线单文件 HTML，内嵌样式、脚本和素材。电脑和手机都能用，操作有反馈，有复位或重播。数据、公式和图形保持一致。讲义请给可编辑 Word 或可直接复制的完整正文，答案分开。
 能生成附件就直接给文件。只能发文字时，请将全部 HTML 放进一个完整的代码块，说明用纯文本以 UTF-8 另存为 index.html。不要只列方案。不能运行或无法配音时说明限制，给出两步检查方法。不要虚构数据或测试结果。
 儿童动态绘本由你根据角色体态和性格编排动作，不要求我安装建模软件或准备现成模型。先试最难的跨页，把眼神、接触、反应和线索交接画清楚。先静音看懂，再核对手机和电脑，发现惊悚或僵硬的画面先修改。缺少合适角色原画时交代缺图，别用拼装人偶充数。
 我的需求是给 5 岁孩子讲风把帽子吹走的故事。做一本可翻页的动态绘本，让人看出兔子先发现帽子飞走，再追上去，最后用双手接住。其余你安排。
 ```
+
+## 同一主题该选哪一种
+
+拿「影子」来说，先确定学生最后要做的事。题材相同，适合的课件也会不同。
+
+| 学生要解决的问题 | 选择 | 怎么检查学会了 |
+| --- | --- | --- |
+| 保持物体和屏幕不动，移动灯会怎样？ | [动态课件](prompts/courseware.md) | 保留两次投影，指出改变了哪个条件，比较影长 |
+| 灯只能移两次，怎样让影子盖住指定区域？ | [玩一玩](prompts/game.md) | 根据还差多少调整下一次移动，换个目标仍能过关 |
+| 物体经过灯前，影子从哪一刻开始出现？ | [动画演示](prompts/animation.md) | 回到刚开始遮光的瞬间，用前后两帧说明原因 |
+| 从光源看去，两个物体重叠了，哪一个更靠近光源？ | [3D 演示](prompts/scene-3d.md) | 换到侧面核对深度，再从原视角指认同一物体 |
+| 现有记录中，哪个时段影长变化最大？ | [数据图表](prompts/data-chart.md) | 从表中找出可比较的时间段和读数，指出缺测影响 |
+| 怎样让另一组同学能复查自己的观察？ | [知识文档](prompts/document.md) | 留下时间、条件、带单位的记录和有依据的解释 |
+
+如果要跟着主角经历一次发现，选[绘本](prompts/picture-book.md)。学过后要间隔复习概念，选[记忆卡](prompts/study-cards.md)。
 
 ## 已经知道要做哪一种
 
@@ -34,6 +51,8 @@
 | [3D 演示](prompts/scene-3d.md) | 创建可旋转、拆解与点选的三维模型，配套共用同一数据的二维观察 | 给三年级做可旋转、拆开的几何灯塔，找一找圆柱和圆锥，另提供二维正视图。 |
 | [数据图表](prompts/data-chart.md) | 将真实数据转换成可读数、可筛选、可追溯到同源表格的交互图表 | 把我上传的每周借阅表做成可筛选图表，保留缺失值和原始单位，比较各年级。 |
 | [知识文档](prompts/document.md) | 按学习目标编写讲义、教案、观察记录或笔记，生成可阅读的文档和 Word | 给四年级写一份校园里的对称图形观察单，含示例、记录表和单独的参考答案。 |
+
+审稿时，把原稿和已有截图或录屏一起发给 AI。只看到最后一帧时，可以核对这一帧的标注，动作是否连贯还需要过程证据。
 
 各家 AI 可以使用的能力不同。能写代码的助手可以给完整 HTML，能生成文件的助手还可以给下载附件。插画、录音、真实浏览器验收和 Word 导出需要相应工具。先用已获准分享的材料，学生姓名等隐私信息请在粘贴前移除。
 
@@ -61,32 +80,48 @@ codex plugin add courseforge-document@courseforge
 </details>
 
 <details>
-<summary>使用 Python 从原稿生成作品</summary>
+<summary>用 Python 检查原稿或生成作品</summary>
 
 用 Python 3.10 或更高版本。本地绘本装订脚本需要 Pillow，单独使用人物动作台只需浏览器。其他七类生成器只使用标准库。选择下表对应的目录，按各自文档准备 UTF-8 原稿，在对应 Skill 目录中执行命令。输出文件使用新文件名。
+
+**只检查原稿**时，动态课件、玩一玩、动画演示、3D 演示、数据图表和知识文档共用下面的命令。请在对应的 Skill 目录执行，不要加输出路径。
+
+```sh
+python -B -X utf8 scripts/build.py --check work.json
+```
+
+检查会按各自支持的模型核对原稿和约束，输出摘要或指出错误，不读取页面模板，也不生成课件。检查通过后仍需审阅知识内容，并在需要交付成品时实测画面、交互或打印效果。
+
+**需要生成时**，请先确认原稿属于下表链接中的模型。表格上方的选型问题用来区分教学目标，超出内置模型的题材可直接用专用说明交给 AI 设计。
 
 | 制作工具与原稿示例 | 生成命令 |
 | --- | --- |
 | [绘本](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/book-format.md) | `python scripts/build_book.py book.json lesson.html` |
 | [记忆卡](plugins/courseforge-study-cards/skills/courseforge-study-cards/references/deck.md) | `python scripts/build_deck.py deck.json lesson.html` |
-| [动态课件](plugins/courseforge-courseware/skills/courseforge-courseware/references/authoring.md) | `python scripts/build.py work.json lesson.html` |
-| [玩一玩](plugins/courseforge-game/skills/courseforge-game/references/authoring.md) | `python scripts/build.py work.json lesson.html` |
-| [动画演示](plugins/courseforge-animation/skills/courseforge-animation/references/authoring.md) | `python scripts/build.py work.json lesson.html` |
-| [3D 演示](plugins/courseforge-scene-3d/skills/courseforge-scene-3d/references/authoring.md) | `python scripts/build.py work.json lesson.html` |
-| [数据图表](plugins/courseforge-data-chart/skills/courseforge-data-chart/references/authoring.md) | `python scripts/build.py work.json lesson.html` |
-| [知识文档](plugins/courseforge-document/skills/courseforge-document/references/authoring.md) | `python scripts/build.py work.json lesson.html` |
+| [动态课件](plugins/courseforge-courseware/skills/courseforge-courseware/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
+| [玩一玩](plugins/courseforge-game/skills/courseforge-game/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
+| [动画演示](plugins/courseforge-animation/skills/courseforge-animation/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
+| [3D 演示](plugins/courseforge-scene-3d/skills/courseforge-scene-3d/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
+| [数据图表](plugins/courseforge-data-chart/skills/courseforge-data-chart/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
+| [知识文档](plugins/courseforge-document/skills/courseforge-document/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
 
 - 儿童动态绘本可以先看[分镜和表演复查](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/child-acting.md)，再用[完整原画与逐姿势挂点](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/pose-track.md)编排换姿。验收会对照全景和手机单页。
 - 绘本支持插画、分镜与录音。可查看[画风](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/styles.md)、[角色动画](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/animation.md)和[连播验收](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/reader-checks.md)。浏览器无法启动内嵌朗读时，动画会静音继续，建议用 Chrome 或 Edge 打开离线有声书。
 - [记忆卡](plugins/courseforge-study-cards/skills/courseforge-study-cards/references/authoring-review.md)会保留答案与复习记录。为不同作品设置不同的 ID，检查保存在本机的答题和阅读记录。
-- 其余工具附可修改示例，各自支持特定教学模型。新的主题超出示例范围时，按对应的说明生成适合的交互或新模型。所有生成器都可以在本机执行，阅读成品无需访问模型服务。
+- 知识文档需要学生版时，在生成命令末尾加 `--student`，阅读页和 Word 均移除独立答案区。单独复核正文、表格和提示，避免答案写在题干里。
 - 导出前核对插画元数据、原稿引用、答案及个人信息。
 
 </details>
 
 ## 开发与验证
 
-常规检查使用 Python、Pillow 和 Node.js。完整浏览器验收还需要本机 Chrome 以及 Playwright 的 Chromium 和 WebKit。在 PowerShell 中按需运行以下命令。
+只改 Skill、暂不生成课件时，在仓库根目录用 Python 和 Node.js 运行以下检查。它们核对说明、插件清单、原稿校验和计算规则，不构建作品。
+
+```sh
+python -B -X utf8 -m unittest tests.test_ai_guides tests.test_distribution tests.test_skill_preflight tests.test_inquiry_game_rules tests.test_spatial_contracts tests.test_chart_document_rules
+```
+
+完整测试会构建临时作品，使用 Python、Pillow 和 Node.js。浏览器验收还需要本机 Chrome 以及 Playwright 的 Chromium 和 WebKit。在 PowerShell 中按需运行以下命令。
 
 ```powershell
 python -m pip install Pillow

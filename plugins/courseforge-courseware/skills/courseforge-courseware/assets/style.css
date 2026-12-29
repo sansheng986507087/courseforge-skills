@@ -16,7 +16,7 @@ button:active{transform:scale(.97)}
 button:focus-visible,input:focus-visible{outline:3px solid #e59549;outline-offset:3px}
 #reset{margin-left:auto;background:transparent}
 .lab{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(245px,1fr);gap:18px clamp(16px,2.5vw,32px);padding:clamp(16px,2.3vw,28px);border:1px solid #dae3d8;background:#fffffc;box-shadow:0 10px 34px #344b3410;border-radius:24px}
-.experiment{display:flex;flex-direction:column;gap:15px}
+.experiment{min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:15px}
 #lead{font-size:clamp(16px,1.7vw,20px);font-weight:650;line-height:1.55}
 .paper{position:relative;background:#faf8ed;border-radius:17px;overflow:hidden;border:1px solid #ece8d8;display:flex;flex-direction:column;flex:1;justify-content:center}
 #diagram{display:block;width:100%;max-height:clamp(265px,47vh,406px);user-select:none;-webkit-user-select:none;flex:auto}
@@ -25,7 +25,6 @@ button:focus-visible,input:focus-visible{outline:3px solid #e59549;outline-offse
 #diagram .warm{fill:var(--clay)}
 #diagram [data-handle]{cursor:grab;touch-action:none;pointer-events:all}
 #diagram.dragging{cursor:grabbing;touch-action:none}
-#diagram:has([data-handle]){touch-action:none}
 .actions{justify-content:center;gap:10px;padding:0 10px clamp(12px,1.5vw,20px)}
 .solid{color:#fff;background:var(--mint);border-color:var(--mint);box-shadow:0 3px 0 #0e594d}
 #run[aria-pressed=true] svg{transform:scaleX(-1)}
@@ -48,6 +47,8 @@ input{display:block;width:100%;margin:0;accent-color:var(--accent);height:38px;c
 .compare[hidden]{display:none}
 .compare{position:relative;gap:10px 20px;flex-wrap:wrap;background:#f1f2f6;color:#414976;padding:10px 54px 10px 16px;font-size:15px;border-radius:12px}
 .compare>div{column-gap:12px;flex-wrap:wrap;line-height:1.6}
+#evidence{flex-basis:100%;line-height:1.55;overflow-wrap:anywhere}
+#restore{font-size:14px;padding-inline:12px}
 .compare b:before{content:"";display:inline-block;width:20px;border-top:2px dashed #6673ac;margin-right:6px;vertical-align:middle}
 #clear{border:0;background:none;position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px}
 .note{font-size:15px;color:#49645c;gap:12px;line-height:1.65;align-items:flex-start}

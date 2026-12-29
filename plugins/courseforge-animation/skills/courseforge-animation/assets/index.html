@@ -26,6 +26,7 @@
         <input type="range" id="seek" min="0" step="any" value="0" aria-label="动画进度">
         <span id="clock"></span>
       </div>
+      <p class="small" id="replayNote" hidden></p>
       <div class="controls">
         <button id="play" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="stateIcon" fill="currentColor"/></svg><span id="state"></span></button>
         <button id="home" class="icon" title="回到开头" aria-label="回到开头"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button>
@@ -45,6 +46,7 @@
         <h2 id="prompt"></h2>
         <div id="answers"></div>
         <p id="feedback" role="status" hidden></p>
+        <button id="review" hidden>半速回看</button>
       </section>
     </aside>
   </div>

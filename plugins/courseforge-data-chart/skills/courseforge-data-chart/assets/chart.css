@@ -18,6 +18,7 @@ label{font-size:14px;color:var(--low);font-weight:bold;gap:11px;min-width:0}
 select{font-size:15px;max-width:240px}
 #reset{margin-left:auto;background:var(--sky);color:var(--blue);border:none}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,28%);grid-template-areas:"plot task" "plot readout";gap:20px 30px;grid-template-rows:auto 1fr;padding:30px}
+.workspace.read-only{grid-template-areas:"plot readout";grid-template-rows:auto}
 .task{grid-area:task;background:#fff2bc;padding:21px;border-radius:16px;color:#493317;align-self:start}
 .mark{display:inline-grid;width:36px;height:36px;place-items:center;border-radius:50%;background:var(--sun);font:900 24px/1 Georgia,serif}
 #switch{float:right;background:transparent;border:none;text-decoration:underline;text-underline-offset:3px;color:#614319;font-size:14px;padding:0 4px}
@@ -43,6 +44,8 @@ figure{grid-area:plot;min-width:0;--labels:minmax(112px,24%);--values:clamp(72px
 .track{align-self:stretch;min-height:48px;background-image:linear-gradient(to right,#dce2f6 1px,transparent 1px);background-size:20% 100%;box-shadow:inset -1px 0 #dce2f6,inset 1.5px 0 #8795c2;display:flex;align-items:center}
 .fill{display:block;background:var(--bar);height:23px;border-radius:0 6px 6px 0}
 .number{font:700 17px/1.3 Consolas,monospace}
+.bar.show-fraction{row-gap:0;padding-bottom:7px}
+.fraction{grid-column:2 / -1;min-width:0;font-weight:700;font-size:.92em;line-height:1.45;overflow-wrap:anywhere}
 #summary{grid-area:readout;padding:2px 8px;align-self:start}
 #summary h2{font-size:14px;color:var(--low)}
 #readout{font-size:18px;font-weight:700;margin-top:4px}
@@ -68,8 +71,18 @@ td:last-child,th:last-child{text-align:right}
 tr[aria-current=true]{background:#e8f8f3}
 footer{font-size:14px;color:var(--low);padding:22px 8px}
 footer b{display:block;margin-bottom:5px;color:var(--ink)}
+[hidden]{display:none!important}
+#timeline{font-size:14px;color:var(--low);font-variant-numeric:tabular-nums}
+#timeline svg{display:block;width:100%;height:auto}
+.bounds{display:flex;justify-content:space-between;gap:12px;margin:10px 0 14px;font-weight:700}
+.bounds span:last-child{text-align:right}
+.timepoints .bar{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);padding:6px;border-top:1px solid var(--line);border-radius:0}
+.timepoints .bar span:last-child{font-weight:700;text-align:right}
+select{min-width:0}
+.controls label{max-width:100%}
 @media(hover:hover){.bar:not(:disabled):hover{background:#f4f7ff}#reset:hover{background:#dee6ff}.bar[aria-pressed=true]:hover{background:#dbf4ec}}
 @media(max-width:910px){
+ .workspace.read-only{grid-template-areas:"plot" "readout";grid-template-rows:auto auto}
  .workspace{grid-template-areas:"task" "plot" "readout";grid-template-columns:1fr;grid-template-rows:auto;gap:20px;min-width:0;padding:22px}
  .task{padding:14px 18px}.mark{display:none}#switch{margin-left:5px}.task h2{margin:0 0 4px;clear:none;font-size:17px}
  #feedback{min-height:auto}.controls{padding:14px 22px}
@@ -79,7 +92,9 @@ footer b{display:block;margin-bottom:5px;color:var(--ink)}
  main{padding-top:20px}.paper{border-radius:18px}
  header{display:block;padding-bottom:15px}.source{max-width:none;text-align:left;margin-top:10px;font-size:13px}
  h1{margin-top:4px}.subject{font-size:13px}
- .controls{gap:8px;padding:11px 12px;align-items:end;display:grid;grid-template-columns:1.08fr 1fr auto}
+ .controls{gap:8px;padding:11px 12px;align-items:end;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #reset{grid-column:2}
+ #timeline{font-size:13px}
  label{display:grid;grid-template-columns:100%;gap:2px;font-size:13px}
  select{font-size:14px;width:100%;padding-inline:5px;max-width:none}
  #reset{padding:6px 9px;font-size:14px}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f9f4e5">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{{DIGEST}}'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>{{TITLE}}</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<main>
+  <div class="top"><span>{{GRADE}} · 口算挑战　<span id="round"></span></span>
+    <span class="score" aria-live="polite">
+      <svg aria-hidden="true" viewBox="0 0 28 28"><path fill="#ffbf27" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" d="M14 2 18 10 27 11 20.5 17 22 26 14 22 6 26 7.5 17 1 11 10 10Z"/></svg>
+      <span id="count">已拼成 0 题</span>
+    </span>
+  </div>
+  <div class="head">
+    <div><h1>{{HEAD}} <b>{{GOAL}}</b></h1><p>每张牌都用一次，最后让一张牌变成 {{GOAL}}。</p></div>
+    <svg class="pencil" viewBox="0 0 164 125" aria-hidden="true">
+      <g stroke="#172f47" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" fill="none">
+        <path d="M55 113q26-9 68-1" opacity=".3"/>
+        <path d="M74 78q-4 18-21 15l-6-7M82 81q2 15 13 20l5-5"/>
+        <path d="M65 52Q33 64 32 34m-6 4 6 5 6-9M100 65q27 17 39-4m-5 1 6 3 6-3"/>
+        <g transform="rotate(24 80 62)">
+          <rect x="60" y="8" width="44" height="77" rx="9" fill="#ff906c"/>
+          <path d="M60 29h44v53l-22 32-22-32Z" fill="#ffdc64"/>
+          <path d="M60 23h44v11H60Z" fill="#f8f9eb"/>
+          <path d="M60 82l12-6 10 6 10-6 12 6-22 32Z" fill="#ffe4bc"/>
+          <path d="M74 103h16l-8 11Z" fill="#172f47"/>
+          <path d="M71 47v4m21-4v4m-15 8q5 7 10 0"/>
+          <path d="M66 57h4m24 0h4" stroke="#ef6c46"/>
+        </g>
+        <path d="m125 17 5-10 3 11 11 5-11 3-6 10-2-11-11-5Z" fill="#8ae2c0" stroke-width="3"/>
+        <path d="M12 76h17m-9-9v18m121 3 9 9m-9 0 9-9" stroke="#d95339"/>
+      </g>
+    </svg>
+  </div>
+  <section class="board" aria-label="拼数区">
+    <p class="guide"><span>点一张牌</span><span class="arrow">→</span><span>点运算符</span><span class="arrow">→</span><span>点另一张牌</span></p>
+    <div id="cards" role="group" aria-label="可用的数字"></div>
+    <div id="ops" role="group" aria-label="运算符">
+      <button aria-label="加" data-op="+">+</button><button aria-label="减" data-op="−">−</button>
+      <button aria-label="乘" data-op="×">×</button><button aria-label="除" data-op="÷">÷</button>
+    </div>
+    <div class="message" id="feedback">
+      <div id="msg" role="status" aria-live="polite" aria-atomic="true"></div>
+      <button id="cancel" hidden>取消</button>
+    </div>
+    <div class="tools">
+      <button id="undo">撤销</button><button id="reset">重来</button><button id="hint">提示</button>
+      <button id="next" class="next">换一题</button>
+    </div>
+    <div class="record-title"><strong>我的算式</strong><span id="progress"></span></div>
+    <ol id="steps" aria-label="我的三步算式"></ol>
+  </section>
+  <details><summary>玩法和键盘操作</summary>
+    <p>两张牌算出一个新数，新数还可以接着用。减法最小得 0，除法要能整除，0 不能作除数。只剩一张牌且正好是 {{GOAL}}，就能得一颗星。</p>
+    <p>再点一次已选的牌就能取消。撤销、重来和换题都不扣星。每题只得一颗星，刷新页面后从第 1 题开始。</p>
+    <p>按 Tab 切换按钮，按回车或空格确认。选牌后可按 +、-、*、/ 运算，按 Esc 取消。提示只给下一步。</p>
+  </details>
+</main>
+<script type="application/json" id="lesson">{{DATA}}</script>
+<script>{{CODE}}</script>
+</body>
+</html>

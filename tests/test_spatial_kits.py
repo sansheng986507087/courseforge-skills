@@ -51,7 +51,7 @@ class Builder(unittest.TestCase):
 
 class SpatialBuildTests(Builder):
     def test_guides_are_executable_offline_and_deterministic(self):
-        for kind, minimum in (("animation", 2), ("scene-3d", 1)):
+        for kind, minimum in (("animation", 2), ("scene-3d", 2)):
             works = samples(kind)
             self.assertGreaterEqual(len(works), minimum)
             for index, work in enumerate(works):
@@ -80,11 +80,34 @@ class SpatialBuildTests(Builder):
             else:
                 work["parts"][0]["name"] = "<img onerror=alert(1)>"
                 work["parts"][0]["description"] = attack
+                work["questions"] = [dict(prompt=attack, answer=work["parts"][0]["id"],
+                                          hint=attack, explanation=attack)]
             markup = self.build(kind, work, kind + ".html").read_text(encoding="utf-8")
             self.assertNotIn(attack, markup)
             self.assertIn('&lt;/title&gt;&lt;script&gt;', markup)
             data = re.search(r'<script type="application/json"[^>]*>(.*?)</script>', markup, re.S)
             self.assertEqual(json.loads(data[1]), work)
+
+    def test_questions_validate_part_ids_and_feedback_before_writing(self):
+        model = samples("scene-3d")[1]
+        item = model["questions"][0]
+        for questions, error in [
+            (None, "questions"), ([], "questions"), ([item] * 25, "questions"),
+            ([False], "questions[0]"), ([{**item, "other": "?"}], "无法识别字段"),
+            ([{**item, "answer": item["answer"].upper()}], "已有部件"),
+            ([{**item, "answer": model["parts"][0]["name"]}], "已有部件"),
+            ([{**item, "answer": [item["answer"]]}], "answer"),
+            ([{**item, "prompt": " "}], "prompt"), ([{**item, "hint": None}], "hint"),
+            ([item, {**item, "explanation": "太" * 241}], "questions[1].explanation"),
+        ]:
+            with self.subTest(error=error):
+                source = {**model, "questions": questions}
+                self.assertFalse(self.build("scene-3d", source, error=error).exists())
+        for key in item:
+            with self.subTest(missing=key):
+                incomplete = {k: v for k, v in item.items() if k != key}
+                source = {**model, "questions": [incomplete]}
+                self.assertFalse(self.build("scene-3d", source, error=key).exists())
 
     def test_invalid_work_cannot_create_a_partial_file(self):
         timeline, paper = samples("animation")[:2]
@@ -209,6 +232,9 @@ class SpatialBrowserTests(Builder):
 
     def test_model_keeps_dimensions_and_selection_across_views(self):
         def exercise(page, choose):
+            self.assertFalse(page.is_visible("#quiz"))
+            self.assertEqual(page.inner_text("#task"), model["task"])
+            self.assertEqual(page.inner_text("#num"), "1 / 3")
             def marker():
                 return page.locator("#anchor").evaluate(
                     "n=>[Number(n.getAttribute('cx')),Number(n.getAttribute('cy'))]")
@@ -244,6 +270,61 @@ class SpatialBrowserTests(Builder):
             self.assertEqual(page.inner_text("#current"), "小球")
 
         model = samples("scene-3d")[0]
+        self.visit("scene-3d", model, exercise)
+        self.visit("scene-3d", model, exercise, force_2d=True)
+
+    def test_questions_accept_only_deliberate_model_or_list_picks(self):
+        model = samples("scene-3d")[1]
+        first, second = model["questions"]
+
+        def exercise(page, choose):
+            advance = page.locator("#advance")
+            stage = page.locator("#stage")
+            self.assertTrue(page.is_visible("#quiz"))
+            self.assertEqual(page.inner_text("#task"), model["task"])
+            self.assertEqual(page.inner_text("#question"), first["prompt"])
+            self.assertTrue(advance.is_disabled())
+            choose("#explode")
+            self.assertEqual(page.get_attribute("#feedback", "data-mark"), "idle")
+            choose("#parts button:first-child")
+            self.assertIn(first["hint"], page.inner_text("#feedback"))
+            self.assertTrue(advance.is_disabled())
+            # Pick the lower cylinder on the drawing, using the same projection
+            # a learner sees. Switch renderers before answering if available.
+            box = stage.bounding_box()
+            pos = {"x": box["width"] / 2, "y": box["height"] * .70}
+            if page.viewport_size["width"] == 320:
+                stage.tap(position=pos)
+            else:
+                stage.click(position=pos)
+            self.assertTrue(advance.is_enabled())
+            self.assertIn(first["explanation"], page.inner_text("#feedback"))
+            if page.is_visible("#gl"):
+                choose("#mode")
+            self.assertTrue(page.is_visible("#flat"))
+            choose("#reset")
+            self.assertTrue(advance.is_enabled())
+            self.assertEqual(page.inner_text("#current"), model["parts"][0]["name"])
+            choose("#advance")
+            self.assertEqual(page.inner_text("#question"), second["prompt"])
+            self.assertTrue(advance.is_disabled())
+            stage.press("Home")
+            self.assertEqual(page.get_attribute("#feedback", "data-mark"), "idle")
+            choose("#parts button:last-child")
+            self.assertIn(second["hint"], page.inner_text("#feedback"))
+            page.locator("#parts button:first-child").press("Enter")
+            self.assertIn(second["explanation"], page.inner_text("#feedback"))
+            self.assertEqual(page.locator("#track .solved").count(), 2)
+            self.assertEqual(advance.inner_text(), "再来一次")
+            choose("#parts button:last-child")
+            self.assertIn(second["explanation"], page.inner_text("#feedback"))
+            choose("#explode")
+            choose("#advance")
+            self.assertEqual(page.inner_text("#verb"), "拆开看")
+            self.assertEqual(page.inner_text("#question"), first["prompt"])
+            self.assertEqual(page.locator("#track .solved").count(), 0)
+            self.assertTrue(advance.is_disabled())
+
         self.visit("scene-3d", model, exercise)
         self.visit("scene-3d", model, exercise, force_2d=True)
 
