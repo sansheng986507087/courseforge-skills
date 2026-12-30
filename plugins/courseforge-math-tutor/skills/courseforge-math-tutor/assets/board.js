@@ -3,6 +3,7 @@ const audio=$('narration'), svg=$('canvas'), slider=$('seek');
 const arrow='<svg><use href="#nextIcon"/></svg>';
 const format=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+let reviewClip=null;
 let current=0,lesson,step=0,rate=1,probe=null,drag=null,frame=0,at=0,ready=false;
 let selected=lessons.map(()=>-1), resumeOnSeek=false;
 let playing=false, wall=false, lastTime=0, lastSound=0, epoch=0;
@@ -14,6 +15,8 @@ function buttonState(){
   const ended=at>=lesson.total-.015, paused=!playing;
   icon($('play'),paused?'playIcon':'pauseIcon');
   $('play').lastElementChild.textContent=paused?(ended?'重播':at<.04?(wall?'看讲解':'听讲解'):'继续'):'暂停';
+  const back=$('returnPractice');
+  if(back&&!back.hidden)back.textContent=reviewClip?'← 返回分步练习　·　本步讲完会暂停':'← 返回分步练习';
 }
 function words(action,elapsed) {
   // 以逐字标记找当前句。把结尾标点留给本句，换句时画面不重排。
@@ -47,7 +50,8 @@ function paint(t){
   if($('chapters').children[step].getAttribute('aria-current')!=='step')
     [...$('chapters').children].forEach((b,i)=>b.setAttribute('aria-current',i===step?'step':'false'));
 }
-function halt(){
+function halt(keepReview=false){
+  if(!keepReview)reviewClip=null;
   playing=false;epoch++;cancelAnimationFrame(frame);
   if(!audio.paused)audio.pause();
   buttonState();
@@ -65,11 +69,16 @@ function tick(){
     paint(audio.currentTime);lastSound=now;
   }else if(now-lastSound>2200)fallback();
   lastTime=now;
+  if(reviewClip&&at>=reviewClip.end){
+    paint(reviewClip.end);halt();return;
+  }
   if(at>=lesson.total-.001){paint(lesson.total);halt();return}
   frame=requestAnimationFrame(tick);
 }
 function go(t,running){
-  halt();probe=null;ready=t!==0||running;
+  // 回看时可在本步内回拖，主动跳到别处才退出单步播放。
+  halt(reviewClip&&t>=reviewClip.start&&t<reviewClip.end);
+  probe=null;ready=t!==0||running;
   paint(t);
   if(!wall){try{audio.currentTime=at}catch(_){fallback()}}
   if(running)start();
@@ -146,9 +155,12 @@ function loadLesson(n){
     const b=document.createElement('button');
     b.append(document.createElement('span'),c[0]);b.onclick=()=>question(i);return b;
   }));
+  // 上一题可能停在练习页。先显示板书，否则 SVG 首行会缓存零字宽。
+  document.querySelector('.workspace').hidden=false;
   question(selected[n]);paint(0);buttonState();
+  if(typeof drill==="object")drill.load(n);
 }
-$('play').onclick=()=>{if(playing)halt();else start()};
+$('play').onclick=()=>{if(playing)halt(true);else start()};
 $('reset').onclick=()=>go(0,true);
 $('sound').onclick=()=>{
   audio.muted=!audio.muted;const name=audio.muted?'打开讲解声音':'关闭讲解声音';
@@ -169,7 +181,7 @@ function trace(e){
 slider.onpointerdown=e=>{
   if(scrub!==null||e.button!==0)return;
   e.preventDefault();slider.focus({preventScroll:true});
-  resumeOnSeek=playing;halt();scrub=e.pointerId;
+  resumeOnSeek=playing;halt(true);scrub=e.pointerId;
   slider.setPointerCapture(scrub);trace(e);
 };
 slider.onpointermove=e=>{if(scrub===e.pointerId)trace(e)};
@@ -183,6 +195,6 @@ if(lessons.some(l=>l.kind==='bisector')){
   bindGeometry(svg,pt=>{halt();probe=pt;paint(at);buttonState()});
 }
 document.addEventListener('keydown',e=>{
-  if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('play').click()}
+  if(e.code==='Space'&&e.target===document.body&&!document.querySelector('.workspace').hidden){e.preventDefault();$('play').click()}
 });
 loadLesson(Math.max(0,lessons.findIndex(item=>item.id===location.hash.slice(1))));

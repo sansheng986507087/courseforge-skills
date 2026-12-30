@@ -2,11 +2,11 @@
 
 **把一道题、一篇故事或一组实验记录，做成学生能动手探索的课件。**
 
-课件工坊为教师、家长和课件制作者提供 **9 个 AI 教学技能**。把制作说明和教学材料一起发给 AI，就能按教学目标设计讲解、画面和互动。也可以把常用技能安装到 Codex。学生可以移动挂点让杠杆平衡，回看一道题的关键步骤，或一边翻绘本一边听故事。
+课件工坊为教师、家长和课件制作者提供 **9 个 AI 教学技能**。把制作说明和教学材料一起发给 AI，就能按教学目标设计讲解、画面和互动。也可以把常用技能安装到 Codex。学生可以移动挂点让杠杆平衡，拖动切面看截面怎样变化，或一边翻绘本一边听故事。
 
 交互课件可以导出为**单个离线 HTML 文件**，用电脑或手机浏览器打开。讲义、教案和练习单还可以下载为**可编辑的 Word 文档**。
 
-[复制通用制作说明](AI.md) · [选择教学任务](#九个技能怎么选) · [下载离线工具](#离线制作工具) · [安装与开发](#安装与开发)
+[复制通用制作说明](AI.md) · [选择教学任务](#九个技能怎么选) · [数学讲解](#数学题怎样讲) · [下载离线工具](#离线制作工具) · [安装与开发](#安装与开发)
 
 ## 第一次使用
 
@@ -32,7 +32,7 @@
 | 复制给 AI | 课堂上可以这样用 | 本地使用指南 |
 | --- | --- | --- |
 | [动态绘本](prompts/picture-book.md) | 手动翻页或整本连播。孩子跟着原句听读，点开生字看笔顺、练书写。 | [绘本与朗读](plugins/courseforge-picture-book/README.md) |
-| [数学讲解](prompts/math-tutor.md) | 把一道题拆成几步板书，圈出变化的项。学生能回到没听懂的那一步，再看怎样验算。 | [动态板书](plugins/courseforge-math-tutor/README.md) |
+| [数学讲解](prompts/math-tutor.md) | 逐步回看推导，自己写下一行等式，或转动立体图形、平移截面来验证猜想。 | [板书、练习与三维讲题](plugins/courseforge-math-tutor/README.md) |
 | [动态课件](prompts/courseware.md) | 拖动几何图形，或给两条轨道设置相同初速、不同摩擦，比较滑行距离。 | [数学画板与科学实验](plugins/courseforge-courseware/README.md) |
 | [记忆卡](prompts/study-cards.md) | 用翻面、填空和选择题练习，按掌握情况安排复习，答错的卡片可以重练。 | [卡组与复习](plugins/courseforge-study-cards/README.md) |
 | [玩一玩](prompts/game.md) | 用不同长度的木板搭桥凑十，找出第二种拼法，再换一组材料挑战。 | [规则与关卡](plugins/courseforge-game/README.md) |
@@ -41,14 +41,20 @@
 | [数据图表](prompts/data-chart.md) | 把观察记录画成趋势图，区分读数为零和当天没有测量。 | [数据与图表](plugins/courseforge-data-chart/README.md) |
 | [知识文档](prompts/document.md) | 把观察任务做成可填写的记录单，分开导出学生版和带参考答案的教师版。 | [讲义与 Word](plugins/courseforge-document/README.md) |
 
+### 数学题怎样讲
+
+发来题目、题图，或让 AI 按年级和教学目标出题。AI 负责解题、编排[板书和讲解词](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/authoring.md)。备课时先复核解法和答案，再选择学生要做的事。
+
+- **看懂推导**　逐步圈出变化的项，暂停或拖回关键一步，看看这一步用了什么条件。
+- **自己写下一步**　[方程练习](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/authoring.md#分步练习)可自动推导并检查整数系数的 `ax + b = c`。学生能回看错因，改正后代回验算，再做配套变式或复练错题。
+- **看清空间关系**　[三维讲题](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/solid.md)让凸多面体从试卷上立起来。学生可以点小问跳到相应讲解，跟着板书看辅助线和外接球，再拖动平行切面，观察交点、边数和面积怎样变化。
+
 ### 把两次学习连起来
 
 - **从故事到复习**　给[识字绘本](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/literacy.md)配一套记忆卡。孩子读完故事后，导出错字记录，再导入配套卡组，下一次优先练这些字。
 - **从实验到读图**　在[双轨摩擦实验](plugins/courseforge-courseware/skills/courseforge-courseware/references/sciencelab.md)中保留几次试验，导出图表原稿。用数据图表生成比较图，让学生根据读数解释最初的猜想。
 
-### 题目和素材从哪里来
-
-你可以提供原题，也可以请 AI 按教学目标出题。以数学讲解为例，AI 可以为不同题目编排[推导步骤和讲解词](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/authoring.md)。本地工具还可以自动推导形如 `ax + b = c` 的整数系数方程，或演示可拖动的垂直平分线。授课前请复核解法和答案。
+### 动画和配音怎么选
 
 绘本可以按角色选用二维分关节动画或 Blender 三维表演，也可以直接指定。绘本、数学讲解和杠杆实验支持[分段配音](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/narration.md)。可以使用已有录音，或在配好语音模型和音色的电脑上合成，已登记的本机音色可按中文名选择。学生播放时无需安装语音模型。
 
@@ -73,7 +79,7 @@ codex plugin marketplace add sansheng986507087/courseforge-skills
 codex plugin add courseforge-math-tutor@courseforge
 ```
 
-新建对话，输入「用 $courseforge-math-tutor 把这道题讲给六年级学生听，重点说明为什么等式两边要做同样的运算」，再附上题目。
+新建对话，附上题目或题图，输入「用 $courseforge-math-tutor 做一节立体几何课。先让学生猜截面形状，再按小问演示推导，最后让学生自己移动切面，比较面积。」
 
 其他技能各自独立，按需选择安装命令。
 
@@ -126,7 +132,7 @@ python -B -X utf8 plugins/courseforge-study-cards/skills/courseforge-study-cards
 在仓库根目录使用 Python 和 Node.js 运行以下检查，核对说明链接、插件清单、发布内容、原稿校验和计算规则。
 
 ```sh
-python -B -X utf8 -m unittest tests.test_ai_guides tests.test_distribution tests.test_public_skill_packages tests.test_skill_preflight tests.test_inquiry_game_rules tests.test_spatial_contracts tests.test_chart_document_rules
+python -B -X utf8 -m unittest tests.test_ai_guides tests.test_distribution tests.test_public_skill_packages tests.test_skill_preflight tests.test_inquiry_game_rules tests.test_spatial_contracts tests.test_chart_document_rules tests.test_math_tutor tests.test_math_practice tests.test_math_section tests.test_math_solid
 ```
 
 完整测试会在临时目录构建课件。浏览器测试还需要本机 Chrome，以及 Playwright 的 Chromium 和 WebKit。

@@ -57,7 +57,7 @@ def read(path):
 
 def linear(entry):
     """Generate equivalent equations using exact fractions, including signed coefficients."""
-    fields(entry, "id kind a b c tab title narration visual")
+    fields(entry, "id kind a b c tab title narration visual practice")
     a, b, c = [integer(entry.get(k), -999, 999, k) for k in "abc"]
     require(a != 0, "一元一次方程中 a 不能为 0")
     x = Fraction(c - b, a)
@@ -198,15 +198,153 @@ def soundtrack(root, steps, check):
     return offset / hz, audio
 
 
+def point3(v):
+    require(isinstance(v, list) and len(v) == 3 and
+            all(type(x) in (int, float) and -1e4 <= x <= 1e4 for x in v), "需要三维有限坐标，各分量不超过一万")
+    return v
+
+
+def validate_shape(model):
+    # Derive the hull from supporting planes. A true edge belongs to two faces.
+    from itertools import combinations
+    fields(model, "vertices labels edges plane marks sphere")
+    vertices, edges = model.get("vertices"), model.get("edges")
+    require(isinstance(vertices, list) and 4 <= len(vertices) <= 32, "需要 4 至 32 个顶点")
+    n = len(vertices)
+    for v in vertices:
+        point3(v)
+    labels = model.get("labels")
+    require(isinstance(labels, list) and len(labels) == n, "逐个列出顶点名称")
+    marks = model.get("marks", {})
+    require(isinstance(marks, dict) and len(marks) <= 32, "标记点须为对象，最多 32 个")
+    names = labels + list(marks)
+    require(all(isinstance(k, str) and re.fullmatch(r"[A-Za-z][0-9₀-₉′']{0,3}", k) for k in names)
+            and len(set(names)) == len(names), "点名须互异，用字母和可选数字、撇号")
+    for v in marks.values():
+        point3(v)
+    span = max(max(t)-min(t) for t in zip(*vertices))
+    require(span >= .0001 and all(math.dist(a, b) > span * 1e-6 for a, b in combinations(vertices, 2)),
+            "顶点太近或重复")
+
+    def plane_data(a, b, c):
+        u, v = [[x-y for x, y in zip(p, a)] for p in (b, c)]
+        cross = [u[i-2]*v[i-1] - u[i-1]*v[i-2] for i in range(3)]
+        norm = math.hypot(*cross)
+        # Reject nearly parallel direction vectors even for a large plane basis.
+        if norm <= max(span**2 * 1e-10, math.hypot(*u) * math.hypot(*v) * 1e-11):
+            return [], []
+        normal = [x / norm for x in cross]
+        return normal, [sum((x-y)*z for x, y, z in zip(p, a, normal)) for p in vertices]
+
+    tol = span * 1e-7
+    faces = {}
+    for tri in combinations(vertices, 3):
+        normal, ds = plane_data(*tri)
+        if ds and (min(ds) >= -tol or max(ds) <= tol):
+            face = frozenset(i for i, d in enumerate(ds) if abs(d) <= tol)
+            faces.setdefault(face, normal if max(ds) <= tol else [-x for x in normal])
+    require(len(faces) >= 4 and all(sum(i in f for f in faces) >= 3 for i in range(n)),
+            "只列凸多面体的真实顶点，内部点或棱上的点请放 marks")
+    expected = {(i, j) for i, j in combinations(range(n), 2)
+                if sum(i in f and j in f for f in faces) == 2}
+    require(isinstance(edges, list) and len(edges) == len(expected)
+            and all(isinstance(pair, list) and len(pair) == 2 and all(type(x) is int for x in pair)
+                    for pair in edges) and {tuple(sorted(e)) for e in edges} == expected,
+            "棱须与凸包一致，请检查下标、漏棱、重复棱或多余对角线")
+    plane = model.get("plane")
+    require(isinstance(plane, list) and len(plane) == 3, "请用三个点确定截面")
+    _, ds = plane_data(*(point3(v) for v in plane))
+    require(ds and min(ds) < -tol and max(ds) > tol, "平面须由不共线三点确定并穿过多面体内部")
+    if "sphere" in model:
+        center = point3(model["sphere"])
+        radii = [math.dist(center, p) for p in vertices]
+        require(max(radii) - min(radii) < tol, "外接球球心到各顶点必须等距")
+    # The printed diagram uses both outward face normals to decide if an edge is hidden.
+    edge_normals = [[normal for face, normal in faces.items() if i in face and j in face]
+                    for i, j in edges]
+    return names, edge_normals
+
+
+def solid_lesson(entry, root, check):
+    fields(entry, "id kind title tab badge score lead questions solid play")
+    item = dict(entry)
+    for k, limit in (("title", 32), ("tab", 8), ("badge", 22), ("lead", 160)):
+        item[k] = string(item.get(k), limit, k)
+    if "score" in item:
+        item["score"] = string(item["score"], 18, "题型")
+    model = item.get("solid")
+    names, normals = validate_shape(model)
+    item["solid"] = dict(model, edgeNormals=normals)
+    qs = item.get("questions")
+    require(isinstance(qs, list) and 1 <= len(qs) <= 5, "请写 1 至 5 个小问")
+    item["questions"] = [string(q, 80, "小问") for q in qs]
+    steps = item.get("play")
+    require(isinstance(steps, list) and 1 <= len(steps) <= 12, "三维讲解需要 1 至 12 步")
+    clips = []
+    for step in steps:
+        fields(step, "title note lines part camera show segments dashed layers cues audio track duration_ms")
+        s = dict(step)
+        s["title"] = string(s.get("title"), 8, "步骤名")
+        s["note"] = s["caption"] = string(s.get("note"), 160, "讲解")
+        s["marks"] = []
+        lines = s.get("lines")
+        require(isinstance(lines, list) and 1 <= len(lines) <= 6, "每步板书需要 1 至 6 行")
+        s["lines"] = [string(x, 48, "板书") for x in lines]
+        s["part"] = integer(s.get("part", 0), 0, len(qs), "小问编号")
+        camera = s.get("camera", [30, 25, 1])
+        require(isinstance(camera, list) and len(camera) == 3 and all(
+            type(v) in (float, int) and lo <= v <= hi for v, lo, hi in
+            zip(camera, [-360, 8, .5], [360, 85, 1.35])), "请核对方位角、俯角和缩放")
+        s["camera"] = camera
+        for k, options in (("layers", ["section", "fan", "sphere", "explore"]), ("show", names)):
+            selection = s.get(k, [])
+            require(isinstance(selection, list) and all(x in options for x in selection)
+                    and len(set(selection)) == len(selection), f"{k} 引用了不存在或重复的对象")
+            s[k] = selection
+        if "sphere" in s["layers"]:
+            require("sphere" in model, "请指定外接球球心")
+        if "fan" in s["layers"] or "explore" in s["layers"]:
+            require("section" in s["layers"], "分割或探究时需要截面")
+        segments = s.get("segments", [])
+        require(isinstance(segments, list) and len(segments) <= 32 and
+                all(isinstance(p, list) and len(p) == 2 and p[0] != p[1]
+                    and all(k in names for k in p) for p in segments), "请用两个不同的已知点名指定辅助线")
+        s["dashed"] = integer(s.get("dashed", len(segments)), 0, len(segments), "实线数量")
+        s["segments"] = segments
+        cues = s.get("cues", {})
+        fields(cues, "lines show segments parts")
+        for k, values in cues.items():
+            times = values
+            if k == "parts":
+                require(isinstance(values, dict) and all(i in [str(j+1) for j in range(len(qs))] for i in values),
+                        "小问定位按 1 起编号")
+                times = list(values.values())
+            else:
+                require(isinstance(values, list) and len(values) == len(s[k]), "时间点需与对象逐个对应")
+            require(all(type(x) in (int, float) and 0 <= x <= 1 for x in times), "步骤内时间点取 0 到 1")
+            if k == "lines":
+                require(times == sorted(times), "板书时间须按先后排列")
+        clips.append(s)
+    item["play"] = clips
+    item["total"], item["audio"] = soundtrack(root, clips, check)
+    return item
+
+
 def lesson(entry, root, check):
     require(isinstance(entry, dict), "例题需为对象")
     key(entry.get("id"))
     kind = entry.get("kind")
+    if kind == "solid":
+        return solid_lesson(entry, root, check)
     require(kind in ("linear", "steps", "bisector"), "未知板书类型")
     item = dict(id=entry["id"], kind=kind)
     if kind == "linear":
         params = entry
         entry = linear(entry)
+        require(type(params.get("practice", False)) is bool, "practice 必须为布尔值")
+        if params.get("practice"):
+            require((params["a"], params["b"]) != (1, 0), "没有需要变形的步骤，请换一道题或关闭分步练习")
+            item["practice"] = [params[k] for k in "abc"]
         if params.get("visual") == "bars":
             item["bars"] = [params[k] for k in "abc"]
     fields(entry, "id kind title tab lead doc play question choices correct review" +
@@ -269,6 +407,7 @@ def compile_work(path, check=False):
     entries = raw.get("lessons")
     require(isinstance(entries, list) and 1 <= len(entries) <= 8, "每份课可含 1 至 8 道题")
     models = [lesson(e, path.parent, check) for e in entries]
+    require(len({m["kind"] == "solid" for m in models}) == 1, "三维讲解使用独立舞台，请与二维题分开装订")
     for k in ["id", "tab"]:
         require(len({item[k] for item in models}) == len(models), f"题目 {k} 重复")
     return dict(id=key(raw.get("id")), title=string(raw.get("title"), 14, "课程名"), lessons=models)
@@ -277,7 +416,17 @@ def compile_work(path, check=False):
 def render(work):
     def asset(name):
         return (ROOT / "assets" / name).read_text(encoding="utf-8")
+    if work["lessons"][0]["kind"] == "solid":
+        page = asset("solid/index.html").replace("/*styles*/", asset("solid/style.css"))
+        for name in ("desk", "section", "scene", "player"):
+            page = page.replace("/*" + name + "*/", asset("solid/" + name + ".js"))
+        payload = json.dumps(work, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+        return page.replace("/*data*/", payload)
     page = asset("index.html").replace("/*styles*/", asset("board.css"))
+    practice = any("practice" in item for item in work["lessons"])
+    for slot, source in (("drill", "practice.html"), ("drill-style", "practice.css"),
+                         ("drill-code", "practice.js")):
+        page = page.replace("/*" + slot + "*/", asset(source) if practice else "")
     kinds = {item["kind"] for item in work["lessons"]}
     for component, needed in (("steps", bool(kinds & {"steps", "linear"})),
                               ("bars", any("bars" in item for item in work["lessons"])),

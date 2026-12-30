@@ -1,0 +1,117 @@
+body.practising{background:#f2f4eb;color:#173c40}
+.practising main{max-width:1190px;padding-top:clamp(8px,2.7vh,36px)}
+.practising header{padding-bottom:17px}
+.practising .headline{margin:clamp(21px,3.5vh,45px) 1px clamp(18px,2.8vh,32px)}
+.practising h1{font-size:clamp(27px,3.35vw,42px)}
+.practising #lead{font-size:16px;margin-top:10px}
+.practising #switch{background:#e1e7d9}
+.practising #switch [aria-pressed=true]{background:#126c62;color:#fff}
+.practising #switch button{padding:9px 22px}
+#drill{display:grid;grid-template-columns:minmax(0,1.77fr) minmax(350px,1fr);gap:20px}
+#visual,#solve{border-radius:26px;min-width:0;box-shadow:0 10px 24px #0b453708;display:flex;flex-direction:column}
+#visual{background:radial-gradient(ellipse at 55% 45%,#28606190,transparent 68%),linear-gradient(126deg,#114f4e,#163944 86%);color:#ecfff5;position:relative;overflow:hidden;justify-content:space-between}
+#visual:before{content:"";position:absolute;pointer-events:none;inset:0;background:linear-gradient(90deg,#d9fffe0d 1px,transparent 1px),linear-gradient(#d9fffe0d 1px,transparent 1px);background-size:27px 27px}
+#visual>*{z-index:1}
+.labTop,.stageFoot,.practiceHead,#history,#actions,#progress,#keys,#reviewList>div:first-child{display:flex;align-items:center;gap:10px}
+.labTop,.stageFoot,.practiceHead,#reviewList>div:first-child{justify-content:space-between}
+.labTop{padding:19px 28px 0;font-size:15px;letter-spacing:.03em}
+#balanceState{font-weight:600;color:#b3f5ce;display:flex;align-items:center;gap:11px}
+#balanceState:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 5px #dbffff14}
+#visual.tilt #balanceState{color:#ffc985}
+#watchLesson,#resetAttempt{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;min-height:40px}
+#resetAttempt{color:#d0e7df}
+#watchLesson{font-weight:650;background:#fffcef;color:#143e40;padding:0 17px;border-radius:30px;white-space:nowrap}
+#watchLesson svg,#resetAttempt svg{width:16px;height:16px}
+#scale{width:100%;display:block;overflow:visible;margin:auto;max-height:clamp(290px,48vh,440px);user-select:none}
+#beam,#panLeft,#panRight{transition:transform .55s cubic-bezier(.22,1.5,.47,1);transform-origin:345px 251px}
+#panLeft{transform-origin:146px 251px}#panRight{transform-origin:544px 251px}
+#diagramNote{font-size:16px;font-weight:500;text-align:center;color:#cae6de;line-height:1.6;padding:0 14px 20px}
+.stageFoot{padding:16px 27px;background:#0b303a8c;border-top:1px solid #f1ffec20}
+#history{font-size:14px;color:#aeccc9;font-weight:500}
+#history span{white-space:nowrap}
+#history span.active{color:#ffe598;font-weight:700}
+#history span.pass{color:#a7f2d1}
+#history i{height:1px;width:20px;background:#b1dbce4f}
+#solve{background:#fffef9;border:1px solid #dde2d5;padding:clamp(22px,2.5vw,34px)}
+.practiceHead,#progress{color:#136a60;font-size:14px;font-weight:700}
+#progress{display:flex;gap:7px}
+#progress i{display:inline-block;width:23px;height:6px;border-radius:12px;background:#dfe9df}
+#progress i.now{background:#068676}
+#progress i:last-child{margin-right:4px}
+#mistakes,#closeReview{min-height:34px;font-weight:600;border-radius:21px;color:#4d706d;background:#f0f3eb;padding:0 12px}
+#guideTitle{font-size:clamp(23px,2.1vw,29px);line-height:1.36;margin:23px 0 7px}
+#instruction{font-size:16px;line-height:1.65;color:#516e6d;text-wrap:pretty}
+#stepForm{display:grid;gap:13px;margin-top:21px}
+#entry{min-width:0;width:100%;font:600 27px/1.4 "Times New Roman",serif;letter-spacing:.03em;color:#093e3f;padding:12px 15px;background:#fff;border-radius:13px;border:1.5px solid #8eb4a8;box-shadow:inset 0 2px 5px #153e4106;cursor:text;height:64px}
+#entry::placeholder{font:400 16px system-ui,sans-serif;color:#879e96}
+#entry:focus{outline:none;border-color:#037c70;box-shadow:0 0 0 3px #269d8324}
+#keys{gap:8px}
+#keys button{height:38px;background:#eff3ec;flex:1;border-radius:9px;font:600 20px "Times New Roman",serif;min-width:0}
+#checkStep{height:52px;border-radius:13px;font-size:17px;gap:10px;background:#087568}
+#reply{font-size:15px;line-height:1.6;margin:17px 0 0;border-radius:13px;overflow-wrap:anywhere}
+#reply:empty{display:none}
+#reply.warning,#reply.ok,#reply.hint{padding:13px 15px;color:#884320;background:#fff1e1}
+#reply.ok{background:#e3f4e9;color:#146754}
+#reply.hint{background:#eef2e9;color:#345c59}
+#reply b{display:block;font-size:16px;margin-bottom:3px}
+#actions{margin-top:auto;padding-top:15px;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#actions button,#returnPractice{color:#08685e;font-size:15px;font-weight:700;min-height:40px}
+#actions .major{background:#087568;color:white;display:block;border-radius:12px;width:100%;font-size:16px;padding:13px 10px}
+#actions .demo{font-size:14px;color:#995726}
+#returnPractice{background:#e1eee3;padding:0 19px;border-radius:25px;margin:0 0 14px}
+#reviewList{width:min(94vw,470px);max-height:80vh;border:none;border-radius:20px;padding:26px;color:var(--ink);background:#fffef9}
+#reviewList::backdrop{background:#173c40a8}
+#reviewList h2{margin:0 0 8px}
+#retries{display:grid;gap:10px;margin:18px 0}
+#retries button{display:grid;text-align:left;gap:6px;border-radius:14px;background:#ebf4eb;padding:15px;overflow-wrap:anywhere}
+#storageNotice{font-size:14px;color:#577272;line-height:1.6}
+@media(hover:hover){#keys button:hover,#mistakes:hover{background:#d6ebdf}#watchLesson:hover{background:#f7dfa1}#checkStep:hover,#actions .major:hover{background:#09584d}#actions button:hover,#resetAttempt:hover{text-decoration:underline}}
+@media(max-width:970px){#drill{gap:13px;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr)}
+.stageFoot{padding:12px 17px}#history{gap:7px;font-size:13px}#history i{width:9px}.labTop{padding:14px 20px 0}
+.practising #switch button{padding:7px 13px}#actions button,#actions .demo{font-size:13px}
+#diagramNote{font-size:14px}}
+@media(max-width:800px){#drill{display:flex;flex-direction:column}.practising main{padding-top:5px}.practising header{padding-bottom:8px}
+.practising .headline{margin:14px 0}.practising h1{font-size:24px}.practising #lead{font-size:14px;margin-top:5px}
+#solve,#visual{border-radius:18px}#scale{max-height:300px}#entry{height:53px;font-size:25px}
+#solve{padding:17px 20px}#guideTitle{margin:9px 0 4px;font-size:22px}#instruction{font-size:15px}
+#stepForm{gap:9px;margin-top:13px}#actions{padding-top:7px}#reply{margin:11px 0 0}
+#checkStep{height:46px;font-size:16px}.practiceHead{min-height:34px}
+#diagramNote{padding-bottom:11px;font-size:13px}.labTop{padding:4px 17px 0;font-size:13px}
+#watchLesson,#resetAttempt{font-size:13px;min-height:36px}
+#watchLesson{padding:0 12px}.stageFoot{padding:8px 15px}}
+@media(max-width:530px){.practising header{gap:6px}.practising #switch{order:3;width:100%}
+.practising #switch button{flex:1;font-size:14px;padding:6px 10px;white-space:nowrap}
+.practising .headline{margin:11px 0 12px}.practising h1{font-size:21px}.practising #lead{font-size:13px}
+#history{font-size:12px;gap:4px}#history i{width:7px}#scale{margin:-6px 0}
+#diagramNote{font-size:12px}#stepForm{gap:8px}#solve{padding:12px 15px}#actions button,#actions .demo{font-size:14px}
+#guideTitle{margin:6px 0 3px;font-size:20px}#keys button{height:34px}}
+@media(max-width:360px){#history i{width:3px}#history{font-size:11px}#watchLesson{font-size:12px;padding:0 8px;gap:5px}
+#actions button,#actions .demo{font-size:13px}#progress{font-size:13px}#mistakes{font-size:13px}#history{gap:3px}}
+@media(prefers-reduced-motion:reduce){#beam,#panLeft,#panRight{transition:none}}
+#actions .demo{order:-1;width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:16px 14px;font-size:15px;color:#87401e;border:1px solid #f3d1a6;background:#fff4df;border-radius:13px}
+#actions .demo strong{font-size:14px}
+#actions .demo:hover{background:#ffebca;text-decoration:none}
+@media(min-width:801px) and (max-height:800px){
+  .practising main{padding-top:8px}
+  .practising header{padding-bottom:9px}
+  .practising .headline{margin:15px 0}
+  .practising h1{font-size:34px}
+  .practising #lead{margin-top:5px}
+  #solve{padding:20px 25px}
+  #guideTitle{margin-top:13px}
+  #stepForm{margin-top:15px}
+  .labTop{padding-top:10px}
+  #diagramNote{padding-bottom:12px}
+  .stageFoot{padding-top:12px;padding-bottom:12px}
+  #reply{margin-top:12px}
+}
+@media(max-width:970px){
+  #actions .demo,#actions .demo strong{font-size:13px}
+  #actions .demo{padding:10px 12px}
+}
+@media(max-width:530px){
+  .practising h1{font-size:20px}
+  #actions{gap:1px}
+  #actions .demo{padding:9px 10px}
+  #actions button{min-height:35px}
+}

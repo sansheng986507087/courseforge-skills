@@ -1,0 +1,45 @@
+<section id="drill" hidden>
+  <div id="visual">
+    <div class="labTop"><span id="balanceState"></span><button id="resetAttempt"><svg><use href="#resetIcon"/></svg>重做本题</button></div>
+    <svg id="scale" viewBox="0 0 690 368" role="img" aria-label="等式两侧的量">
+      <defs>
+        <linearGradient id="metal" x2=".4" y2="1">
+          <stop stop-color="#ffe69a"/><stop offset=".55" stop-color="#f5aa4a"/><stop offset="1" stop-color="#cf722e"/>
+        </linearGradient>
+        <linearGradient id="stand" x2="1" y2=".4"><stop stop-color="#8fbfc5"/><stop offset=".4" stop-color="#effdfb"/><stop offset="1" stop-color="#8bbab9"/></linearGradient>
+        <pattern id="ruler" width="12" height="10" patternUnits="userSpaceOnUse"><path d="M1 0v5" stroke="#16464a" stroke-width="1.8" opacity=".38"/></pattern>
+      </defs>
+      <text id="expression" x="345" y="75" text-anchor="middle" fill="#fffef2" font-family="Times New Roman,serif" font-weight="bold"></text>
+      <ellipse cx="345" cy="334" rx="230" ry="14" fill="#062732" opacity=".42"/>
+      <ellipse cx="345" cy="333" rx="70" ry="8" fill="#081e24" opacity=".54"/>
+      <path d="M303 326L336 239Q345 229 354 239L387 326Z" fill="#517a81"/>
+      <path d="M305 321L336 237Q345 227 354 237L385 321Z" fill="url(#stand)"/>
+      <rect x="292" y="322" width="106" height="11" rx="5" fill="#54888a"/>
+      <rect x="292" y="318" width="106" height="10" rx="5" fill="url(#stand)"/>
+      <g id="beam">
+        <rect x="140" y="245" rx="6" width="410" height="20" fill="#aa6126"/>
+        <rect x="140" y="241" rx="6" width="410" height="20" fill="url(#metal)"/>
+        <rect x="146" y="242" width="397" height="9" fill="url(#ruler)"/>
+        <g id="panLeft"></g><g id="panRight"></g>
+      </g>
+      <circle cx="345" cy="252" r="23" fill="#9b622b"/><circle cx="345" cy="249" r="22" fill="url(#metal)" stroke="#fde097" stroke-width="2"/>
+      <circle cx="345" cy="249" r="12" fill="#183e47"/><circle cx="345" cy="249" r="5" fill="#fff6cc"/>
+    </svg>
+    <div id="diagramNote"></div>
+    <div class="stageFoot"><div id="history"></div><button id="watchLesson"><svg><use href="#playIcon"/></svg>完整讲解</button></div>
+  </div>
+  <div id="solve">
+    <div class="practiceHead"><div id="progress"></div><button id="mistakes"></button></div>
+    <h2 id="guideTitle"></h2>
+    <p id="instruction"></p>
+    <form id="stepForm">
+      <input aria-label="填写下一步等式" id="entry" type="text" maxlength="42" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="写出下一步等式">
+      <div id="keys" aria-label="常用符号"></div>
+      <button class="primary" type="submit" id="checkStep">检查这一步<svg><use href="#nextIcon"/></svg></button>
+    </form>
+    <div id="reply" role="status" aria-live="polite"></div>
+    <div id="actions"></div>
+  </div>
+</section>
+<button hidden id="returnPractice">← 返回分步练习</button>
+<dialog id="reviewList" aria-label="错题本"><div><h2>错题本</h2><button id="closeReview">关闭</button></div><div id="retries"></div><p id="storageNotice"></p></dialog>

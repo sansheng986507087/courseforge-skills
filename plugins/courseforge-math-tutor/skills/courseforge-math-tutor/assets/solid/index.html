@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>立体几何</title>
+<style>/*styles*/</style>
+<main>
+ <section id="stage" aria-label="立体演示">
+  <canvas id="scene" tabindex="0" aria-label="三维模型，拖动或按方向键旋转，双击回正"></canvas>
+  <div id="tools">
+   <button id="home" title="回正视角" aria-label="回正视角"><svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.8 8M4 4v6h6"/></svg></button>
+   <span id="hint">拖动旋转 · 双击回正</span>
+   <select id="select" aria-label="切换题目" hidden></select>
+   <button id="full" aria-label="全屏演示" title="全屏演示"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+  </div>
+  <div id="dock">
+   <div id="sub"><b id="number"></b><div id="cap"></div></div>
+   <div id="panel">
+    <div id="transport">
+     <button id="play"><svg viewBox="0 0 24 24"><path id="playIcon"/></svg><span></span></button>
+     <div class="timeline"><div id="steps"></div><input id="seek" type="range" min="0" step=".01" value="0" aria-label="讲解进度"></div>
+     <time id="clock"></time>
+     <button id="sound" title="切换声音" aria-label="静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves"/></svg></button>
+     <button id="speed" title="切换播放速度">1×</button>
+    </div>
+    <div id="experiment">
+     <button id="names" aria-pressed="true"><i></i>标注</button>
+     <button id="aids" aria-pressed="true"><i></i>辅助线</button>
+     <label for="slice">平行切片</label>
+     <input id="slice" type="range" min="-1000" max="1000" value="0" step="1" aria-label="平行切片位置">
+     <output id="reading"></output>
+     <button id="zero" title="切片回到原位">归零</button>
+    </div>
+   </div>
+  </div>
+ </section>
+ <aside>
+  <div id="top"><b id="badge"></b><small id="score"></small></div>
+  <h1></h1>
+  <section id="sheet">
+   <div class="row"><strong>题目内容</strong><span>点击小问，定位讲解</span></div>
+   <div id="statement"><p id="lead"></p><canvas id="diagram" width="320" height="292" aria-hidden="true"></canvas></div>
+   <div id="questions"></div>
+  </section>
+  <section id="board" aria-label="同步板书">
+   <div class="boardHeader"><i></i><b>解题板书</b><i></i></div>
+   <div id="chalk"></div>
+  </section>
+  <nav>
+   <button id="return">回到讲解</button>
+   <button id="prev"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>上一步</button>
+   <button id="next">下一步<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+   <button id="again"><svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.8 8M4 4v6h6"/></svg>重播</button>
+  </nav>
+ </aside>
+</main>
+<script>
+'use strict';
+const work = /*data*/;
+/*desk*/
+/*section*/
+/*scene*/
+/*player*/
+</script>
+</html>

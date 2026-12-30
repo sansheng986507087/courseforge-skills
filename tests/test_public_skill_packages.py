@@ -24,7 +24,7 @@ HTML = {
     "scene-3d": {"index.html", "stage/index.html", "studio/index.html"},
     "courseware": {"index.html", "mathlab/index.html", "sciencelab/index.html", "leverlab/index.html"},
     "picture-book": {"actor/index.html"},
-    "math-tutor": {"index.html"},
+    "math-tutor": {"index.html", "practice.html", "solid/index.html"},
 }
 MEDIA = re.compile(r"data:([\w.+'/-]+);base64,([A-Za-z0-9+/=]{24,})", re.I)
 
@@ -85,6 +85,9 @@ class PublicPackages(unittest.TestCase):
                         elif kind == "document":
                             for marker in ("@@CONTENT@@", "@@ANSWERS@@", "@@WORD@@"):
                                 self.assertIn(marker, body)
+                        elif kind == "math-tutor" and key == "practice.html":
+                            self.assertIn('<section id="drill" hidden>', body)
+                            self.assertIn('<div id="reply" role="status" aria-live="polite"></div>', body)
                         elif kind == "math-tutor":
                             self.assertRegex(body, r"const work\s*=\s*/\*data\*/")
                         else:
@@ -109,7 +112,7 @@ class PublicPackages(unittest.TestCase):
                         if isinstance(value, dict) and "title" in value:
                             self.assertFalse({
                                 "pages", "lessons", "cards", "model", "steps", "scene", "parts",
-                                "levels", "rows", "blocks", "sections",
+                                "levels", "rows", "blocks", "sections", "records",
                             } & value.keys(), "Keep only schema details and partial fields in skills")
 
     def test_only_public_stroke_data_in_archive(self):
