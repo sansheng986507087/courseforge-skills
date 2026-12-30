@@ -55,7 +55,7 @@ def check_scene(browser, motion, args, book=None, moments=None):
     script = "\n".join(Path(__file__).with_name(name).read_text(encoding="utf-8")
                        for name in ("inspect_grips.js", "inspect_frames.js"))
     dynamic = motion.get("pages", [])
-    source = stage_source(motion) if dynamic else ""
+    source = stage_source(motion, getattr(args, "canvas_art", None)) if dynamic else ""
     if acting:
         import acting_review
         source += "\n" + Path(__file__).with_name("acting.js").read_text(encoding="utf-8")
@@ -239,7 +239,7 @@ def audit(args):
     book = read_book(args.source)
     if args.playthrough and not book.get("motion", {}).get("playback", {}).get("continuous"):
         raise ValueError("--playthrough 需要在书稿中启用 playback.continuous")
-    doc = render(book)
+    doc = render(book, getattr(args, "canvas_art", None))
     if args.html and args.html.read_text(encoding="utf-8") != doc:
         raise ValueError("成书和当前书稿导出不一致，请复核版本或在新目录重建")
     acting = getattr(args, "acting", None)
@@ -289,6 +289,7 @@ def audit(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
+    parser.add_argument("--canvas-art", type=Path, help="可选，仅使用作者已审阅的本地二维绘图 JS")
     parser.add_argument("--html", type=Path, help="已导出的 HTML，先核对是否与当前编译结果一致")
     parser.add_argument("--report", type=Path, help="新的 JSON 验收报告，默认打印到终端")
     parser.add_argument("--frames", type=Path, help="新目录，保存每个动作页的五个时间点")

@@ -72,7 +72,8 @@ def run(args):
         from playwright.sync_api import sync_playwright
     except ImportError:
         raise ValueError("生成首帧需要 Python Playwright 和本地 Chromium、Edge 或 Chrome") from None
-    source = stage_source({"pool": compiler.pool, "pages": compiler.pages})
+    source = stage_source({"pool": compiler.pool, "pages": compiler.pages},
+                          getattr(args, "canvas_art", None))
     code = '(function(){\n"use strict";\n' + source + '\nwindow.makeFrame=posterFor;\n})();'
     outputs = {}
     with sync_playwright() as pw:
@@ -112,6 +113,7 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
+    parser.add_argument("--canvas-art", type=Path, help="可选，仅使用作者已审阅的本地二维绘图 JS")
     parser.add_argument("--page", action="append", help="只生成指定页，可重复")
     parser.add_argument("--channel", choices=["msedge", "chrome", "chromium"])
     parser.add_argument("--replace", action="store_true", help="重新生成指定的首帧文件")

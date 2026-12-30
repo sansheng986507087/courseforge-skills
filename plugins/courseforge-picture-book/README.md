@@ -8,6 +8,8 @@
 
 ## 让角色有自己的动作
 
+默认按角色最难的动作选制作方式。简单角色用[二维分关节动画](skills/courseforge-picture-book/references/canvas-art.md)，复杂人物用 [Blender 骨骼动画](skills/courseforge-picture-book/references/blender-export.md)。也可以直接说“全部用二维”“人物用 Blender”或“先让我选”。两种方式都保留原来的翻页播放、配音字幕和互动。
+
 先看[角色表演设计与制作](skills/courseforge-picture-book/references/character-motion.md)。人物要连续走跑、转身、搬物或登阶时，优先按[人物建模与动作复查](skills/courseforge-picture-book/references/character-motion.md#人物建模与动作复查)试演。制作者可用 Blender、独立 bpy、离线人物动作台或已有的授权模型，读者只需浏览器。二维方式支持步态差异、重心配合和连续衣袖。
 
 用浏览器打开[离线人物动作台](skills/courseforge-picture-book/assets/actor/index.html)或[下载单文件版](https://github.com/sansheng986507087/courseforge-skills/raw/refs/heads/main/tools/actor-studio.html)。工具可复制角色制作说明、预览 AI 返回的数据、原速与半速检查、显示手脚挂点，导出可编辑的动作稿、模型和书稿配置。做整本书时，助手可以自动完成这些步骤。动作台本身不含角色和样书。

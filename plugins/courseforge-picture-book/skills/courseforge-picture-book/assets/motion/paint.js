@@ -20,6 +20,10 @@ const StageArt=(()=>{
   // direct seeks yield the same crop without a previous camera position.
   function viewLeft(scene,world){
     const [left,width]=scene.view;
+    if(scene.canvasArt&&CanvasArt.focus){
+      const x=CanvasArt.focus(world,scene);
+      if(Number.isFinite(x))return Math.min(scene.size[0]-width,Math.max(0,x-width/2));
+    }
     if(!scene.narrowFocus)return left;
     let near=Infinity,far=-Infinity;
     for(const id of scene.narrowFocus){
@@ -136,6 +140,16 @@ const StageArt=(()=>{
         add(-90,()=>{
           c.save();c.globalAlpha*=.16*Math.max(.15,1-a.jump/235);
           ellipse(a.at[0],a.at[1]+a.jump,(four?142:75)*k,13*k,colors.shadow);c.restore();
+          // Contact shadows follow the shoes, not the moving centre.
+          if(a.striding)for(const name of ['farFoot','foot']){
+            if(standard?hidden.has(name==='foot'?'leg':'farLeg'):
+              !spec.parts?.some(p=>p.on===name||p.end===name))continue;
+            const shoe=N[name],ground=a.at[1]+a.jump,size=m.leg*k;
+            const height=Math.max(0,ground-shoe.y);
+            c.save();c.globalAlpha*=.18*shoe.opacity*a.striding*Math.exp(-height/(.22*size));
+            ellipse(shoe.x+.1*size*a.dir,ground,.48*size,.075*size,colors.shadow);
+            c.restore();
+          }
         });
       }
       if(four)layer('tail',-45,()=>scope(N.tail,()=>{
@@ -293,6 +307,10 @@ const StageArt=(()=>{
       for(const a of Object.values(world.actors))draw(a,figure);
       list.sort((a,b)=>a.z-b.z);
       for(const item of list)item.paint();
+      if(source.canvasArt){
+        c.save();
+        try{CanvasArt.draw(c,world,source)}finally{c.restore()}
+      }
       return world;
     };
   }

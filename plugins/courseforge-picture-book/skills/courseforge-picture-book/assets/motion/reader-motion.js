@@ -94,6 +94,7 @@ function attach(bundle){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const cache=new Map();
   const available=i=>!!rows[i]&&!rows[i].failed&&!rows[i].variant&&(!rows[i].idle||autoTurn);
+  const presented=row=>!!row.paint&&(!row.canvas||row.canvas.isConnected);
   const readAll=btn('start-series','整本连播','play',()=>{
     if(!busy()&&ready&&visible().includes(0)){
       reader.restorePictures();
@@ -130,7 +131,10 @@ function attach(bundle){
     const row=rows[i];
     setAutoTurn(false);
     errors.push({page:i,message:String(err?.message||err).slice(0,180)});
-    if(row){row.failed=true;detach(row)}
+    if(row){
+      row.failed=true;detach(row);
+      row.sheet.querySelector('.picture')?.removeAttribute('data-fold-art');
+    }
     if(active===i){active=0;player.select(null,false)}
     warning.hidden=false;warning.textContent='第 '+i+' 页使用静态插画';
     update(player.state());
@@ -249,11 +253,36 @@ function attach(bundle){
     if(!p||p===row||!p.raw||p.failed||!visible().includes(p.index))return;
     try{p.raw(ms,all,row.scene)}catch(e){report(p.index,e)}
   }
+  // A poster may contain a later pose of the same actor. Keep it for the
+  // thumbnail and fallback, but print only the panorama on the reverse.
+  function preparePaper(row,pic){
+    if(!row?.spread||row.version!==2||row.failed||row.variant)return;
+    const s=row.scene,src=bundle.pool[s.background];
+    if(!s.view||s.stillOnly||!src?.startsWith('data:image/'))return;
+    const [left,width]=s.view,world=s.size[0];
+    if(!(world>width&&width>0))return;
+    pic.style.setProperty('--fold-image','url("'+src+'")');
+    pic.style.setProperty('--fold-size',100*world/width+'%');
+    pic.style.setProperty('--fold-x',100*left/(world-width)+'%');
+    pic.style.backgroundColor=s.paper;
+    pic.setAttribute('data-fold-art','');
+    // Mesh sockets require a prepared model. Leave GLB loading to ensure().
+    if((s.narrowFocus||s.canvasArt)&&!s.actors.some(a=>a.model3d)){
+      try{
+        const score=compile(row),due=score.clips.filter(a=>a.scheduled<=0);
+        alignPaper(pic,s,Rig.sample(s,[...score.history,...due],0,false));
+      }catch{ /* The normal playback path reports an invalid scene. */ }
+    }
+  }
+  function alignPaper(pic,scene,world){
+    const left=StageArt.viewLeft(scene,world);
+    pic.style.setProperty('--fold-mobile-x',100*left/(scene.size[0]-scene.view[1])+'%');
+  }
   function detach(row){
     ++row.ticket;row.loading=null;
     if(row.canvas){row.canvas.remove();row.canvas.width=row.canvas.height=1}
     if(typeof MeshStage!=='undefined'&&row.raw)MeshStage.release(row.scene);
-    row.canvas=null;row.paint=null;row.raw=null;row.score=null;row.pos=0;
+    row.canvas=null;row.paint=null;row.raw=null;row.score=null;row.pos=0;row.narrowWorld=null;
     row.sheet.classList.remove('can-move','timed-leaf','focus-leaf');
     row.at(strict?-1:0);
   }
@@ -276,11 +305,17 @@ function attach(bundle){
         if(disposed||row.ticket!==ticket||!available(i))return;
         const paint=(ms,clips)=>{
           const all=score.history.length?[...score.history,...clips]:clips;
-          raw(ms,all,row.scene,row.single);return all;
+          const world=raw(ms,all,row.scene,row.single);
+          if(row.single&&row.spread&&(row.scene.narrowFocus||row.scene.canvasArt))row.narrowWorld=world;
+          return all;
         };
         paint(0,score.clips.filter(a=>a.scheduled===0));
         row.score=score;row.paint=paint;row.raw=raw;
-        if(!row.scene.stillOnly){row.canvas=cv;row.sheet.querySelector('.picture').append(cv)}
+        if(!row.scene.stillOnly){
+          row.canvas=cv;
+          const pic=row.sheet.querySelector('.picture');
+          if(!pic.hasAttribute('data-fold-art'))pic.append(cv);
+        }
         row.sheet.classList.add('can-move');
         row.sheet.classList.toggle('timed-leaf',row.track.words.length>0||strict&&!!row.audio);
       }catch(e){if(!disposed&&ticket===row.ticket)report(i,e)}
@@ -299,7 +334,7 @@ function attach(bundle){
   }
   function openPage(i){
     if(!ready||disposed||busy()||!visible().includes(i)||!available(i))return;
-    if(!rows[i].paint){wanted=i;settle();return}
+    if(!presented(rows[i])){wanted=i;settle();return}
     if(i===active)player.toggle();
     else run(i,true);
   }
@@ -342,9 +377,18 @@ function attach(bundle){
       // never briefly flashes the end-of-left-page pose before left playback starts.
       const row=rows[i];
       if(!row?.spread||!available(i)||!row.paint||row.partner===active)continue;
-      if(row.spread.side!=='left'&&!(row.scene.narrowFocus&&i===active))continue;
+      if(row.spread.side!=='left'&&i!==active)continue;
       const due=row.score.clips.filter(a=>a.scheduled<=row.pos);
       try{mirror(row,row.pos,row.paint(row.pos,due))}catch(e){report(i,e)}
+    }
+    // The two audio/image decodes can finish on different frames. Attach
+    // both painted canvases together, after mirror() has fixed their time.
+    for(const i of v){
+      const row=rows[i];
+      if(!row?.canvas||row.canvas.isConnected)continue;
+      const pic=row.sheet.querySelector('.picture');
+      if(row.single&&row.narrowWorld)alignPaper(pic,row.scene,row.narrowWorld);
+      pic.append(row.canvas);
     }
     if(v.includes(0)&&full){full=false;root.classList.remove('show-whole-text')}
     if(v.includes(wanted)&&available(wanted)){
@@ -375,7 +419,11 @@ function attach(bundle){
         // StPageFlip clones a leaf in portrait mode. cloneNode cannot copy pixels.
         const row=rows[Number(copy.dataset.slot)];
         const cv=copy.querySelector('.leaf-canvas');
-        if(row?.canvas&&cv&&!row.failed)cv.getContext('2d').drawImage(row.canvas,0,0);
+        const paper=copy.querySelector('[data-fold-art]');
+        if(paper&&cv){
+          cv.remove();
+          if(row?.single&&row.narrowWorld)alignPaper(paper,row.scene,row.narrowWorld);
+        }else if(row?.canvas&&cv&&!row.failed)cv.getContext('2d').drawImage(row.canvas,0,0);
         copy.inert=true;copy.setAttribute('aria-hidden','true');
       }
     }
@@ -386,7 +434,7 @@ function attach(bundle){
   thumbs.forEach((thumb,i)=>thumb.addEventListener('click',()=>{
     wanted=null;
     if(!ready||!available(i))return;
-    if(!busy()&&visible().includes(i)&&rows[i].paint){
+    if(!busy()&&visible().includes(i)&&presented(rows[i])){
       if(active!==i)run(i,true);
     }else wanted=i;
   },{capture:true,signal}));
@@ -412,6 +460,7 @@ function attach(bundle){
     e.preventDefault();if(visible().includes(0))reader.goTo(ids[1]);else if(active)player.toggle();
   },{signal});
   function bindTap(target,i){
+    preparePaper(rows[i],target);
     let start=null;
     target.addEventListener('pointerdown',e=>{
       if(e.button===0)start={x:e.clientX,y:e.clientY,id:e.pointerId};
@@ -461,7 +510,7 @@ function attach(bundle){
   };
   window.CourseForgeBookMotion=Object.freeze({
     read:()=>({active,visible:visible(),folding,full,ready,autoTurn,errors:[...errors],
-      decoded:cache.size,pages:rows.slice(1).map(r=>r?{ms:r.pos,loaded:!!r.paint,failed:!!r.failed}:null),
+      decoded:cache.size,pages:rows.slice(1).map(r=>r?{ms:r.pos,loaded:presented(r),failed:!!r.failed}:null),
       ...player.inspect()}),
     seek:(ms,play=false)=>active&&!busy()?player.jump(ms,play):false,
     poster:async id=>{

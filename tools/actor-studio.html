@@ -142,6 +142,61 @@ const Rig=(()=>{
   const biped=a=>!a.model.model3d&&(a.model.rig??'biped')==='biped';
   const defaults=Object.freeze({});
   const motionStyle=a=>a.model.model3d||a.model.rig==='free'?defaults:a.model.motionStyle??defaults;
+  // A level walk has one acceleration, one cruise and one deceleration.
+  // Integrating smoothstep in units of footsteps makes the velocity continuous
+  // through each transfer of support, including on a reverse seek.
+  function levelWalk(a,o,z,n,height,load){
+    const m=a.metrics,k=a.model.scale||1,carrying=o.action==='carry';
+    const distance=(o.dest[0]-o.from[0])*a.dir/k,backwards=distance<0;
+    // With an odd count the leading foot reaches its final plant first.
+    // Start braking sooner so that foot needn't stretch past the hip.
+    const start=.55,stop=n%2?1.45:start,speed=distance/(n-(start+stop)/2);
+    const ramp=(s,width)=>width*(s/width)**3*(1-.5*s/width);
+    function path(s){
+      if(s<start)return speed*ramp(s,start);
+      if(s>n-stop)return distance-speed*ramp(n-s,stop);
+      return speed*(s-start/2);
+    }
+    const x=path(z),j=min(n-1,Math.floor(z)),phase=z-j;
+    const moving=smooth(z/.85)*smooth((n-z)/.85);
+    a.at=z===n?o.dest.slice():[o.from[0]+x*a.dir*k,o.from[1]];
+    a.stepCount=n;a.contacts=[];a.striding=moving;
+    // Short shuffles retain the stance width. At speed the feet pass
+    // closer to the centre line, and each plant centres its support phase.
+    const track=max(.25*m.spread,m.spread-.62*abs(speed));
+    a.feet=[0,1].map(side=>{
+      const stance=(side?1:-1)*m.spread;
+      const step=j%2===(backwards?1-side:side)?j:j-1;
+      function plant(i){
+        if(i<0)return stance;
+        if(i>=n-2)return distance+stance;
+        return path(i+1.5)+(side?track:-track);
+      }
+      const q=step===j?clamp((phase-.025)/.95):1;
+      a.contacts[side]=q===1?step:q===0?step-2:null;
+      // Pivot on the toe at push-off and the heel before landing. Reverse
+      // those roles when backing up. Leave the authored peak height exact.
+      const toe=(q<.5)!==backwards,pivot=(toe ? .62 : -.39)*m.leg;
+      const roll=q===1?0:(toe?17:-11)*clamp(height/(.32*m.leg))*sin(2*PI*q)**2;
+      const flight=clamp((q-.035)/.93),lift=flight===1?0:sin(PI*flight)**2;
+      const dx=pivot*(1-cos(roll*rad)),dy=pivot*sin(roll*rad);
+      const shoe=point(mix(plant(step-2),plant(step),smooth(flight))-x+dx,-mix(dy,height,lift),roll);
+      shoe.ground=0;
+      return shoe;
+    });
+    const rise=delay=>sin(PI*(z-delay))**2;
+    const stand=min(.18*m.leg,max(0,1.91*m.leg-m.hip));
+    const bounce=min(7,.14*m.leg)*(1-.6*load);
+    a.bob=moving*(stand+bounce*rise(.07));
+    a.swing=-cos(PI*(z-.07))*moving*(carrying ? .4 : .64);
+    a.lean=moving*((backwards?-1:1)*(carrying?1:3)-5*load+.7*sin(PI*(z-.18)));
+    // Only root-relative loads follow this delayed, smaller rise. The
+    // two hand goals are solved later from the same adjusted prop pose.
+    if(carrying&&a.grip&&!a.driven){
+      a.carried=a.grip;
+      a.carryLift=moving*(.8*stand+.62*bounce*rise(.14))*(motionStyle(a).bob??1);
+    }
+  }
   function walk(a,o,u){
     const from=o.from,to=o.dest,scale=a.model.scale||1;
     const hop=o.action==='hopTo'||o.gait==='hop',run=o.action==='runTo';
@@ -151,6 +206,7 @@ const Rig=(()=>{
     // Stride affects the automatic footfall count, never flight cadence,
     // the authored destination or the reach constraints below.
     const style=motionStyle(a),flight=o.action==='flyTo'||o.action==='moveTo';
+    const level=biped(a)&&!hop&&(o.action==='walkTo'||o.action==='carry')&&from[1]===to[1];
     const stride=max(1,a.metrics.leg*(run?2.25:1.68)*(1-.22*load)*(flight?1:style.stride??1));
     // Start with the trailing leg, finish with both feet under the pelvis.
     // An even number of automatic steps keeps the final support from having
@@ -158,13 +214,15 @@ const Rig=(()=>{
     const steps=o.steps||Math.ceil(distance/(hop?stride*1.85:stride))+1;
     let n=max(hop?1:2,!hop&&!o.steps?steps+steps%2:steps);
     if(biped(a)&&!hop&&!flight){
-      // On the penultimate step one foot must already reach its final plant.
-      // Leave room for the body above the ankle, even on a long requested
-      // stride. An odd count puts the leading foot beyond the final centre.
+      // A level walk with an odd count cruises at distance/(n-1). Bound
+      // its first push and last leading-foot plant, allowing for shoe roll.
+      // Grades and runs retain the original stride and slope limits.
       const limit=1.65*a.metrics.leg;
       const rise=abs(to[1]-from[1])/scale;
       const minimum=Math.ceil(max(distance/limit,rise/(.6*a.metrics.leg)));
-      if(n<minimum||(n%2&&distance/n+a.metrics.spread>limit)){
+      const reach=level?max(.82*distance/(n-1)-.5*a.metrics.spread,
+                            .46*distance/(n-1)+a.metrics.spread):distance/n+a.metrics.spread;
+      if(n<minimum||(n%2&&reach>limit)){
         n=max(n,minimum);
         n+=n%2;
       }
@@ -173,6 +231,7 @@ const Rig=(()=>{
     const moving=smooth(z/.48)*smooth((n-z)/.48);
     const height=o.height??(hop?90:run?43:27)*(style.lift??1);
     a.energy=moving;
+    if(level)return levelWalk(a,o,z,n,height,load);
     if(flight){
       a.at=lerp(from,to,smooth(u));
       a.at[1]-=4*u*(1-u)*(o.arc??(o.action==='flyTo'?58:0));
@@ -414,6 +473,7 @@ const Rig=(()=>{
   // In page coordinates y increases downwards. Each ankle limits how high
   // the hips can rise. Blend the two constraints through double support to
   // avoid a kink at the handoff. Never correct a leg by sliding its foot.
+  const ankleAt=(a,f)=>a.striding?local(f,point(0,-10)):offset(f,0,-10,f.angle);
   function supportedHip(a,hip,feet,floorOnly=false){
     const m=a.metrics;
     // A small bend remains even at the top of the stride. Keep some lift
@@ -421,11 +481,12 @@ const Rig=(()=>{
     const reach=m.leg*(1.93+.03*smooth(a.bob/7));
     const lower=(u,v,w)=>max(u,v)+.25*w*clamp(1-abs(u-v)/w)**2;
     const limit=(side,dx,dy)=>{
-      const foot=feet[side],span=foot.x-hip.x-dx;
+      const foot=feet[side],angle=a.striding?foot.angle*rad:0;
+      const span=foot.x+10*sin(angle)-hip.x-dx;
       // Use the interpolated floor for height planning. Following the
       // swinging foot's lift directly would jerk the torso on every step.
       const ground=max(foot.y,a.feet?.[side]?.ground??foot.y);
-      return ground-10-dy-Math.sqrt(max(0,reach*reach-span*span));
+      return ground-10*cos(angle)-dy-Math.sqrt(max(0,reach*reach-span*span));
     };
     const support=lower(limit(0,-m.spread*.5,3),limit(1,0,0),m.leg*.23);
     return floorOnly?support:lower(hip.y,support,m.leg*.10);
@@ -550,11 +611,12 @@ const Rig=(()=>{
         const f=feet[side];
         // The near thigh is drawn from hip, the far one from farHip.
         const leg=planted&&!far?hp:offset(hp,sign*m.spread*.50,3);
-        const knee=elbow(leg,offset(f,0,-10),m.leg,q?1:-1);
+        const ankle=ankleAt(a,f);
+        const knee=elbow(leg,ankle,m.leg,q?1:-1);
         if(far)add('farHip',leg);
         add(far?'farKnee':'knee',knee);
         add(far?'farFoot':'foot',f);
-        add(far?'farAnkle':'ankle',offset(f,0,-10,f.angle));
+        add(far?'farAnkle':'ankle',ankle);
         if(q){
           const front=a.feet?.[1-side]??point(-sign*m.spread,0);
           const plant=offset(front,m.body-68,0,front.angle);
@@ -569,7 +631,8 @@ const Rig=(()=>{
         // Only the relaxed arms change. Keep head and tail follow-through,
         // explicit waves and the final wrist target independent of this gain.
         const swing=sign*a.swing*clamp(style.swing??1);
-        let hand=offset(shoulder,24+70*swing+18*bend,1.38*m.arm-26*abs(swing)-13*bend);
+        const armLift=a.striding?swing*swing:abs(swing);
+        let hand=offset(shoulder,24+70*swing+18*bend,1.38*m.arm-26*armLift-13*bend);
         if(a.wave&&!far)hand=point(mix(hand.x,shoulder.x+40+40*a.waveAngle,a.wave),
           mix(hand.y,shoulder.y-1.5*m.arm,a.wave),32*a.waveAngle);
         if(goal){
@@ -651,7 +714,10 @@ const Rig=(()=>{
         const nib=local(transform(p),point(...(p.model.tip||[0,0])));
         p.at=lerp(from,[tip[0]-nib.x+p.at[0],tip[1]-nib.y+p.at[1]],weight);
       }else if(p.worldPoint)p.at=p.worldPoint;
-      else if(p.owner)p.at=pos(local(actors[p.owner].root,point(...p.relative)));
+      else if(p.owner){
+        const a=actors[p.owner],lift=a.carried===p.model.id?a.carryLift:0;
+        p.at=pos(local(a.root,point(p.relative[0],p.relative[1]-lift)));
+      }
       p.root=transform(p);p.nodes={root:p.root};custom(p);
     }
     if(bones)for(const a of Object.values(actors))joints(a,state);
@@ -887,6 +953,10 @@ const StageArt=(()=>{
   // direct seeks yield the same crop without a previous camera position.
   function viewLeft(scene,world){
     const [left,width]=scene.view;
+    if(scene.canvasArt&&CanvasArt.focus){
+      const x=CanvasArt.focus(world,scene);
+      if(Number.isFinite(x))return Math.min(scene.size[0]-width,Math.max(0,x-width/2));
+    }
     if(!scene.narrowFocus)return left;
     let near=Infinity,far=-Infinity;
     for(const id of scene.narrowFocus){
@@ -1003,6 +1073,16 @@ const StageArt=(()=>{
         add(-90,()=>{
           c.save();c.globalAlpha*=.16*Math.max(.15,1-a.jump/235);
           ellipse(a.at[0],a.at[1]+a.jump,(four?142:75)*k,13*k,colors.shadow);c.restore();
+          // Contact shadows follow the shoes, not the moving centre.
+          if(a.striding)for(const name of ['farFoot','foot']){
+            if(standard?hidden.has(name==='foot'?'leg':'farLeg'):
+              !spec.parts?.some(p=>p.on===name||p.end===name))continue;
+            const shoe=N[name],ground=a.at[1]+a.jump,size=m.leg*k;
+            const height=Math.max(0,ground-shoe.y);
+            c.save();c.globalAlpha*=.18*shoe.opacity*a.striding*Math.exp(-height/(.22*size));
+            ellipse(shoe.x+.1*size*a.dir,ground,.48*size,.075*size,colors.shadow);
+            c.restore();
+          }
         });
       }
       if(four)layer('tail',-45,()=>scope(N.tail,()=>{
@@ -1160,6 +1240,10 @@ const StageArt=(()=>{
       for(const a of Object.values(world.actors))draw(a,figure);
       list.sort((a,b)=>a.z-b.z);
       for(const item of list)item.paint();
+      if(source.canvasArt){
+        c.save();
+        try{CanvasArt.draw(c,world,source)}finally{c.restore()}
+      }
       return world;
     };
   }

@@ -1,5 +1,18 @@
 .book-reader .can-move .picture{cursor:pointer}
 .book-reader .leaf-canvas{display:block;position:absolute;pointer-events:none;left:0;top:0;width:100%;height:100%;object-fit:contain;user-select:none}
+/* Unopened halves share an empty panorama. Keep page-specific posters out
+   of the fold and bring in the synchronized actors once the paper settles. */
+.book-reader .sheet .picture[data-fold-art]{
+  background-image:var(--fold-image);background-repeat:no-repeat;
+  background-size:var(--fold-size) 100%;background-position:var(--fold-x) center;
+}
+.book-reader .single-page .picture[data-fold-art]{background-position:var(--fold-mobile-x,var(--fold-x)) center}
+.book-reader .picture[data-fold-art]>img{visibility:hidden}
+.book-reader .book-frame[aria-busy=true]:has(.cover-sheet[style*="rotateY(" i]) .picture[data-fold-art]>.leaf-canvas{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes cf-paper-reveal{from{opacity:0}}
+  .book-reader .picture[data-fold-art]>.leaf-canvas{animation:cf-paper-reveal 110ms ease-out;transition:opacity 110ms ease-out}
+}
 .book-reader:not(.show-whole-text) .timed-leaf .story-text:not(.phrase){
   position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
 }

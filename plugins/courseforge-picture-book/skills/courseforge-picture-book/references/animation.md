@@ -193,7 +193,7 @@ Windows 环境也可继续使用系统自带离线语音（PowerShell 5.1）。�
 powershell.exe -NoProfile -File "<技能目录>/scripts/narrate.ps1" -Book "<作品目录>/book.json" -Output "<作品目录>/配音" -Language zh-CN
 ```
 
-已有完整备用图时直接装订。需要从当前动作稿生成备用图时，先指定每页 `image` 为新 PNG 或 WebP 路径。可选 `poster_ms` 选择代表性姿势，默认 0。运行首条命令需要 Python Playwright 和本地 Edge、Chrome 或 Chromium。已有备用图时需明确加 `--replace`，只重做指定页可用 `--page p1`。不要覆盖原插画。
+已有完整备用图时直接装订。需要从当前动作稿生成备用图时，先指定每页 `image` 为新 PNG 或 WebP 路径。联动跨页默认用左页末帧与右页首帧，保证同一时刻拼合。独立页默认取 0 毫秒。可用 `poster_ms` 指定代表性姿势。使用[本书自绘层](canvas-art.md)时，首帧、装订、验收三次调用都要传同一个 `--canvas-art` 文件。运行首条命令需要 Python Playwright 和本地 Edge、Chrome 或 Chromium。已有备用图时需明确加 `--replace`，只重做指定页可用 `--page p1`。不要覆盖原插画。
 
 ```text
 python "<技能目录>/scripts/render_posters.py" "<作品目录>/book.json"

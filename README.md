@@ -12,7 +12,7 @@
 
 **想做精细 3D**，把[通用制作说明](prompts/scene-3d.md)和题目交给能生成网页的 AI。只有普通聊天 AI 也可以[下载离线 3D 制作台](https://github.com/sansheng986507087/courseforge-skills/raw/refs/heads/main/tools/scene-studio.html)，保存到本地后打开。输入题目，点“复制给 AI”，把 AI 返回的场景原稿粘回去检查、预览和导出。无需安装插件、Python 或 Blender。制作台开始时是空白的，每次按新题材构造模型。详见[3D 使用方法](plugins/courseforge-scene-3d/README.md)。
 
-**想做动态绘本**，直接把[绘本专用说明](prompts/picture-book.md)和故事交给自己的 AI。无需 Blender、现成模型或技术参数。制作方法可以复用，角色的体态、动作习惯和具体反应则按故事设计。需要亲自检查三维表演时可以[下载离线人物动作台](https://github.com/sansheng986507087/courseforge-skills/raw/refs/heads/main/tools/actor-studio.html)，保存后用浏览器打开。工具里有可复制的角色稿说明，支持原速、半速、拖动检查和导出。它是可选的制作工具。
+**想做动态绘本**，直接把[绘本专用说明](prompts/picture-book.md)和故事交给自己的 AI。简单角色用二维分关节动画，复杂人物优先用 Blender。支持自动选择和手动指定，读者用浏览器就能翻页播放。制作方法可以复用，角色的体态、动作习惯和具体反应则按故事设计。需要亲自检查三维表演时可以[下载离线人物动作台](https://github.com/sansheng986507087/courseforge-skills/raw/refs/heads/main/tools/actor-studio.html)，保存后用浏览器打开。工具里有可复制的角色稿说明，支持原速、半速、拖动检查和导出。它是可选的制作工具。
 
 暂时不方便打开文档时，可以直接复制下一段。把最后一行换成你的需求即可。
 

@@ -6,6 +6,7 @@ import html
 import io
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 from functools import lru_cache
@@ -56,7 +57,27 @@ def has_mesh(motion):
     return any(value.startswith("data:model/gltf-binary;") for value in motion["pool"].values())
 
 
-def stage_source(motion):
+def canvas_source(motion, path):
+    # The manuscript is data only. An author may separately supply a trusted
+    # drawing module on the command line. Never resolve a path from book JSON.
+    requested = any(p["version"] == 2 and p["scene"].get("canvasArt") is True
+                    for p in motion["pages"])
+    if not requested:
+        if path is not None:
+            raise ValueError("指定了 --canvas-art，但未在动作稿中设置 canvasArt: true")
+        return ""
+    if path is None:
+        raise ValueError("自绘动画需要显式指定 --canvas-art 绘图.js")
+    code = Path(path).read_text(encoding="utf-8-sig")
+    if "</script" in code.lower() or "<!--" in code:
+        raise ValueError("绘图代码不能含 HTML 脚本结束标签或注释标记")
+    if not re.search(r"\bfunction\s+drawPage\s*\(", code):
+        raise ValueError("绘图代码需要定义 function drawPage(ctx, world, scene)")
+    return ("const CanvasArt=(()=>{\n" + code +
+            "\nreturn {draw:drawPage,focus:typeof focusX==='function'?focusX:null};\n})();\n")
+
+
+def stage_source(motion, canvas_art=None):
     """Share the offline stage, exact scheduler and dependencies with preview and QA."""
     names = []
     if any(p["version"] == 1 for p in motion["pages"]):
@@ -66,7 +87,8 @@ def stage_source(motion):
     if has_mesh(motion):
         names += ["three.min", "mesh"]
     names += ["transport", "stage"]
-    return "\n".join((ASSETS / "motion" / (name + ".js")).read_text(encoding="utf-8") for name in names)
+    return canvas_source(motion, canvas_art) + "\n".join(
+        (ASSETS / "motion" / (name + ".js")).read_text(encoding="utf-8") for name in names)
 
 
 def motion_compiler():
@@ -143,13 +165,15 @@ def read_book(path):
     return book
 
 
-def render(book):
+def render(book, canvas_art=None):
     def asset(name):
         return (ASSETS / name).read_text(encoding="utf-8")
 
     # Preserve the static export path. No animation code or media in
     # an ordinary book. Treat the motion JSON strictly as data, never as JS.
     motion = book.get("motion")
+    if not motion and canvas_art is not None:
+        raise ValueError("--canvas-art 需要动画页")
     extension = styles = media = blobs = ""
     helpers = ""
     if any("activity" in page for page in book["pages"]):
@@ -164,7 +188,7 @@ def render(book):
         code = "/* " + asset("motion/NOTICE.txt") + " */\n"
         if blobs:
             code += "/* " + asset("motion/THREE-LICENSE.txt") + " */\n"
-        code += stage_source(motion) + "\n" + asset("motion/reader-motion.js")
+        code += stage_source(motion, canvas_art) + "\n" + asset("motion/reader-motion.js")
         if "</script" in code.lower():
             raise ValueError("动画运行库不应含脚本结束标签")
         styles += "\n" + asset("motion/motion.css")
@@ -205,11 +229,12 @@ def write_new(path: Path, document: str) -> None:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
+    parser.add_argument("--canvas-art", type=Path, help="可选，仅使用作者已审阅的本地二维绘图 JS")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     if args.output.suffix.lower() != ".html" or args.output.resolve() == args.source.resolve():
         parser.error("成品路径应为独立的 .html 文件")
-    document = render(read_book(args.source))
+    document = render(read_book(args.source), args.canvas_art)
     write_new(args.output, document)
     print(args.output.resolve())
 

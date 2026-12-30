@@ -494,6 +494,9 @@ class MotionBook:
         version = spec.get("version", 2)
         check(type(version) is int and version in (1, 2), "仅支持第 1、2 版动作稿")
         check("poseTrack" not in spec or version == 2, "poseTrack 需要第 2 版动作稿")
+        if "canvasArt" in spec:
+            check(version == 2 and type(spec["canvasArt"]) is bool and "continues" not in spec,
+                  "canvasArt 只能在第 2 版单页或跨页左页设为 true 或 false")
         check("poses" not in spec, "poses 请写在角色对象内，动作稿使用 poseTrack")
         check(spec.get("page", page["id"]) == page["id"], "动作稿的页 ID 与书稿不同")
         if "continues" in spec:
@@ -518,6 +521,8 @@ class MotionBook:
         else:
             drawings = {}
             scene, anchors = self.scene(spec, wide=spread, drawings=drawings)
+            if spec.get("canvasArt"):
+                scene["canvasArt"] = True
             actions, final = self.animate(spec, scene, track, drawings)
             bindings = {}
             held = validate(actions, scene, anchors, bindings=bindings, drawings=drawings)
@@ -528,7 +533,7 @@ class MotionBook:
             check(all(isinstance(s, str) and s for s in lines) and "".join(lines) == re.sub(r"[\r\n]", "", track["text"]),
                   "分句须与正文相同，保留原字和标点")
         w, h = scene["size"]
-        if version == 2 and not (scene["actors"] or scene["props"] or scene.get("background")):
+        if version == 2 and not (scene["actors"] or scene["props"] or scene.get("background") or scene.get("canvasArt")):
             check(not spread, "跨页场景需要背景、角色或道具")
             scene["stillOnly"] = True
         elif spread:
@@ -536,15 +541,18 @@ class MotionBook:
         else:
             check(abs(w / h - ratio) < .025, "舞台宽高比应与绘本一致")
         animated = version == 2 and any(a.get("model3d", {}).get("clip") is not None for a in scene["actors"])
-        check(actions or audio or animated, "动画页需要动作或录音，静态页请省略 motion")
+        check(actions or audio or animated or scene.get("canvasArt"), "动画页需要动作或录音，静态页请省略 motion")
         base = deepcopy(scene) if spread else None
         if base:
             base.pop("lines", None)
         if version == 2:
             module("mesh_asset").sync_page(scene, page["id"], track["duration"])
         scene.update(id=page["id"], actions=actions)
+        # The last frame of the left leaf and first frame of its continuation
+        # share one world pose, including when the renderer must fall back to art.
+        poster = spec.get("poster_ms", track["duration"] if spread else 0)
         record = dict(id=page["id"], version=version, scene=scene, track=track, audio=audio,
-                      poster_ms=round(num(spec.get("poster_ms", 0), "poster_ms", 0, track["duration"])))
+                      poster_ms=round(num(poster, "poster_ms", 0, track["duration"])))
         if spread:
             scene["view"] = [0, w / 2]
             self.spreads[page["id"]] = dict(base=base, anchors=anchors, held=held, bindings=bindings, actions=actions,
@@ -573,7 +581,7 @@ class MotionBook:
             lines = array(scene["lines"], "lines")
             check(all(isinstance(s, str) and s for s in lines) and "".join(lines) == re.sub(r"[\r\n]", "", track["text"]),
                   "分句须与正文相同，保留原字和标点")
-        check(actions or audio or any(a.get("model3d", {}).get("clip") is not None for a in scene["actors"]),
+        check(actions or audio or scene.get("canvasArt") or any(a.get("model3d", {}).get("clip") is not None for a in scene["actors"]),
               "跨页右页需要动作或录音")
         w = scene["size"][0]
         scene.update(id=page["id"], actions=actions, view=[w / 2, w / 2])
