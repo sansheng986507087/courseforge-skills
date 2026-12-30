@@ -1,20 +1,27 @@
-"""Inspect what actually ships in the four authoring plugins, including opaque assets."""
+"""Inspect what actually ships in the public authoring plugins, including opaque assets."""
 import base64
 import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import unittest
 from zipfile import ZipFile
 
 
 PLUGINS = Path(__file__).resolve().parents[1] / "plugins"
-NAMES = ("courseware", "math-tutor", "picture-book", "study-cards")
+NAMES = sorted(p.name.removeprefix("courseforge-") for p in PLUGINS.glob("courseforge-*") if p.is_dir())
 GLYPHS = "skills/courseforge-picture-book/assets/literacy/glyphs.zip"
 GRAPH = "skills/courseforge-courseware/assets/mathlab/vendor/jsxgraphcore.js"
 MANIFESTS = {"plugin.json", ".codex-plugin/plugin.json"}
 # Public, unbound HTML has an explicit slot for content. The actor editor starts empty.
 HTML = {
+    "animation": {"index.html"},
+    "data-chart": {"page.html"},
+    "document": {"page.html"},
+    "game": {"index.html", "calculation.html"},
+    "scene-3d": {"index.html", "stage/index.html", "studio/index.html"},
     "courseware": {"index.html", "mathlab/index.html", "sciencelab/index.html", "leverlab/index.html"},
     "picture-book": {"actor/index.html"},
     "math-tutor": {"index.html"},
@@ -23,6 +30,18 @@ MEDIA = re.compile(r"data:([\w.+'/-]+);base64,([A-Za-z0-9+/=]{24,})", re.I)
 
 
 class PublicPackages(unittest.TestCase):
+    def test_local_works_are_excluded_from_distribution(self):
+        root = PLUGINS.parent
+        ignored = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
+        for folder in ("examples", "work"):
+            self.assertIn("/" + folder + "/", ignored)
+        # A local checkout can keep its own work. Inspect only files in the Git index.
+        if (root / ".git").exists() and shutil.which("git"):
+            tracked = subprocess.check_output(
+                ["git", "ls-files", "--", "examples", "work"], cwd=root)
+            self.assertFalse(tracked, "Remove local works from the Git index before publishing")
+        self.assertNotIn("examples/", (root / "README.md").read_text(encoding="utf-8"))
+
     def test_distribution_is_code_documentation_and_unbound_templates(self):
         # New data formats deserve review before being added to this list.
         for kind in NAMES:
@@ -39,10 +58,16 @@ class PublicPackages(unittest.TestCase):
                     continue
                 if rel in MANIFESTS or (kind == "picture-book" and rel == GLYPHS):
                     continue
+                if kind == "game" and rel in {
+                    "skills/courseforge-game/assets/mosaic.svg",
+                    "skills/courseforge-game/assets/river.svg",
+                }:
+                    self.assertNotIn("base64,", path.read_text(encoding="utf-8"))
+                    continue
                 with self.subTest(plugin=kind, file=rel):
                     self.assertIn(path.suffix.lower(), {
                         ".md", ".py", ".css", ".js", ".cjs", ".mjs", ".ps1", ".yaml",
-                        ".html", ".txt", ".license", ".mit",
+                        ".html", ".txt", ".license", ".mit", ".glsl",
                     }, "Keep lesson manuscripts, exports, recordings and pictures outside plugins")
                     body = path.read_text(encoding="utf-8")
                     if path.suffix == ".html":
@@ -50,6 +75,16 @@ class PublicPackages(unittest.TestCase):
                         templates.add(key)
                         if kind == "picture-book":
                             self.assertRegex(body, r'<textarea id="source"[^>]*>\s*</textarea>')
+                        elif kind == "scene-3d" and key == "studio/index.html":
+                            self.assertRegex(body, r'<textarea id="draft"[^>]*>\s*</textarea>')
+                            self.assertIn('id="package">{payload}</script>', body)
+                        elif kind in ("animation", "scene-3d"):
+                            self.assertIn('id="data">{data}</script>', body)
+                        elif kind == "data-chart":
+                            self.assertIn('id="model">@@MODEL@@</script>', body)
+                        elif kind == "document":
+                            for marker in ("@@CONTENT@@", "@@ANSWERS@@", "@@WORD@@"):
+                                self.assertIn(marker, body)
                         elif kind == "math-tutor":
                             self.assertRegex(body, r"const work\s*=\s*/\*data\*/")
                         else:
@@ -72,8 +107,10 @@ class PublicPackages(unittest.TestCase):
                     with self.subTest(file=path, line=body.count("\n", 0, match.start())+1):
                         value = json.loads(match[1])
                         if isinstance(value, dict) and "title" in value:
-                            self.assertFalse({"pages", "lessons", "cards", "model"} & value.keys(),
-                                             "Keep only schema details and partial fields in skills")
+                            self.assertFalse({
+                                "pages", "lessons", "cards", "model", "steps", "scene", "parts",
+                                "levels", "rows", "blocks", "sections",
+                            } & value.keys(), "Keep only schema details and partial fields in skills")
 
     def test_only_public_stroke_data_in_archive(self):
         # Pin the reviewed distribution of hanzi-writer-data. A change requires rechecking it.

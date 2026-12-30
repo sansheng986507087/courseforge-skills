@@ -59,28 +59,12 @@ for path in ["part-1.wav", "part-2.wav"]:
 print(json.dumps(clips))
 ```
 
-## 兼容原稿
+## 单行字段示意
 
-原有模拟数据只用于说明字段，不能当作实测结论。省略 `mode` 的旧稿继续按类别比较处理。
+下面是一条 `rows` 记录，说明标签、分组和数值的写法。按实际来源填写每行，缺测时把 `value` 写成 `null`。将记录放入数组，补齐前述通用字段。要显示一位小数，在顶层设 `digits` 为 1。省略 `mode` 的旧稿继续按类别比较处理。
 
 ```json
-{
-  "id": "practice-height",
-  "title": "哪盆豆苗长得高",
-  "audience": "三年级",
-  "measure": "高度",
-  "unit": "厘米",
-  "digits": 1,
-  "itemName": "盆豆苗",
-  "source": "模拟示例，供练习读图。",
-  "period": "示例观测日为播种后第 7 天",
-  "method": "从土面量到植株顶端。没有记录的盆栽标为缺测。",
-  "rows": [
-    {"label": "甲", "group": "窗边", "value": 5.6},
-    {"label": "乙", "group": "窗边", "value": 7.2},
-    {"label": "丙", "group": "走廊", "value": null}
-  ]
-}
+{"label": "A", "group": "组一", "value": 1.5}
 ```
 
 ## 检查清单

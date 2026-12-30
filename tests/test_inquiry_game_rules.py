@@ -2,10 +2,14 @@
 from importlib.util import module_from_spec, spec_from_file_location
 import json
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import unittest
+
+if __package__:
+    from .test_interactive_kits import examples as manuscripts
+else:
+    from test_interactive_kits import examples as manuscripts
 
 BASE = Path(__file__).resolve().parents[1] / "plugins"
 
@@ -20,14 +24,6 @@ def engine(name):
     module = module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
-
-
-def manuscripts(name):
-    source = (kit(name) / "references/authoring.md").read_text(encoding="utf-8")
-    parts = [json.loads(text) for text in re.findall(r"```json\n(.*?)\n```", source, re.S)]
-    if name == "courseware":
-        return [dict(part, id=part["model"], title="T", lead="Q") for part in parts]
-    return parts
 
 
 def logic(name, file):

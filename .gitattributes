@@ -6,9 +6,5 @@
 *.glb binary
 *.docx binary
 
-# Preserve the original, standalone offline exports and review their source separately.
-examples/*/index.html -text -diff linguist-generated
-examples/paper-bridge/teacher.html -text -diff linguist-generated
-
 # Preserve the upstream Arphic license verbatim, including its original spaces.
 plugins/courseforge-picture-book/skills/courseforge-picture-book/assets/literacy/ARPHICPL.TXT -text whitespace=-blank-at-eol

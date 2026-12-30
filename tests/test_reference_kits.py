@@ -22,9 +22,23 @@ def kit(name):
     return ROOT / "plugins" / name / "skills" / name
 
 
-def example(name):
+def example(kind, *, parse_float=float):
+    """Complete the guide's single row or block in memory for the CLI and rule checks."""
+    name = "courseforge-" + kind.removeprefix("courseforge-")
+    if name not in (CHART, DOC):
+        raise ValueError(kind)
     guide = (kit(name) / "references" / "authoring.md").read_text(encoding="utf-8")
-    return json.loads(re.search(r"\x60{3}json\n(.*?)\n\x60{3}", guide, re.S)[1])
+    raw = re.search(r"\x60{3}json\n(.*?)\n\x60{3}", guide, re.S)[1]
+    fragment = json.loads(raw, parse_float=parse_float)
+    common = dict(id="test", title="T", audience="A")
+    if name == CHART:
+        return dict(common, measure="M", unit="U", digits=1, itemName="项",
+                    source="S", period="P", method="F",
+                    rows=[fragment, dict(fragment, label="B", value=parse_float("2.5")),
+                          dict(fragment, label="C", group="组二", value=None)])
+    return dict(common, goal="G",
+                blocks=[dict(type="heading", text="H"), dict(type="paragraph", text="P"), fragment],
+                answers=[dict(type="paragraph", text="A"), dict(type="equation", text="1 + 1 = 2")])
 
 
 def read_word(raw):
@@ -158,8 +172,8 @@ class BrowserTests(Fixture):
 
     def test_chart_selection_filter_table_reset(self):
         model = example(CHART)
-        model["rows"].extend([{"label":"丁","group":"窗边","value":7.2},
-                              {"label":"戊","group":"窗边","value":0}])
+        model["rows"].extend([{"label":"D","group":"组一","value":2.5},
+                              {"label":"E","group":"组一","value":0}])
         def run(page):
             at = page.locator
             at(".bar").nth(0).tap()
@@ -168,12 +182,12 @@ class BrowserTests(Fixture):
             self.assertIn("并列",at("#feedback").inner_text())
             at("#sort").select_option("asc")
             at("#details summary").tap()
-            self.assertEqual(at(".number").all_text_contents(),["0.0","5.6","7.2","7.2","缺测"])
+            self.assertEqual(at(".number").all_text_contents(),["0.0","1.5","2.5","2.5","缺测"])
             self.assertEqual(at("#values td:last-child").all_text_contents(),at(".number").all_text_contents())
             at("#switch").tap()
             at(".bar").first.tap()
             self.assertEqual(at("#feedback").get_attribute("data-state"),"good")
-            at("#group").select_option(label="走廊")
+            at("#group").select_option(label="组二")
             self.assertTrue(at(".bar").is_disabled())
             self.assertIn("缺测",at("#feedback").inner_text())
             at("#reset").tap()
@@ -191,7 +205,7 @@ class BrowserTests(Fixture):
             at(".fold").tap()
             self.assertIn("1 对",at(".explain").inner_text())
             at(".fold").tap()
-            value = "九点 & 十分 <填入>\n第二行"
+            value = "甲 & 乙 <填入>\n第二行"
             at("textarea").first.fill(value)
             at("#read").press("Enter")
             self.assertEqual(at("#progress").inner_text(),"已读")

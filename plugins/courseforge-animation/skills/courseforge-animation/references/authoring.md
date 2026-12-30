@@ -24,7 +24,7 @@ python -B -X utf8 scripts/build.py --check work.json
 
 ## 正式制作时使用已有原稿格式
 
-将自己的原稿保存为 UTF-8 编码的 `work.json`。以下保留完整格式供查阅。正式制作时在包含 `scripts` 和 `assets` 的技能目录运行以下命令。构建器只用 Python 标准库，不会覆盖已有 HTML。
+将自己的原稿保存为 UTF-8 编码的 `work.json`。以下片段分别说明两种场景的局部字段。正式制作时在包含 `scripts` 和 `assets` 的技能目录运行以下命令。构建器只用 Python 标准库，不会覆盖已有 HTML。
 
 ```sh
 python -B -X utf8 scripts/build.py work.json first.html
@@ -32,35 +32,19 @@ python -B -X utf8 scripts/build.py work.json first.html
 
 打开 `first.html` 即可演示。改稿时保留 `work.json`，修改后把命令末尾改成新的文件名。交付时给出 HTML 和作品数据，播放器不需要连接网络。
 
-### 比一比小球的速度
+### 让一个图层按关键帧移动
+
+将顶层 `scene.type` 设为 `timeline`，用 `scene.background` 指定六位十六进制背景色。下面是 `scene.layers` 中的一个图层，两个关键帧之间按匀速插值。按自己的时间轴调整秒数和坐标。
 
 ```json
 {
-  "id": "pace",
-  "title": "谁走得匀",
-  "grade": "三至四年级",
-  "duration": 8,
-  "steps": [
-    {"at": 0, "label": "准备", "caption": "两颗球从同一条起跑线出发。"},
-    {"at": 1, "label": "前半程", "caption": "先看前半程，哪颗球先跑到前面？"},
-    {"at": 4, "label": "后半程", "caption": "两颗球在中间并排，又慢慢拉开了距离。"},
-    {"at": 7, "label": "到达", "caption": "两颗球同时到达。试着每隔一秒暂停一次，比比它们走了多远。"}
-  ],
-  "scene": {
-    "type": "timeline",
-    "background": "#dff3ed",
-    "layers": [
-      {"shape": "path", "d": "M120 160H680M120 360H680M120 80V430M400 80V430M680 80V430", "fill": "none", "stroke": "#89b5b2", "strokeWidth": 5, "keys": [{"at": 0, "x": 0, "y": 0}]},
-      {"shape": "circle", "radius": 38, "fill": "#ed704f", "keys": [{"at": 1, "x": 120, "y": 160, "ease": "linear"}, {"at": 7, "x": 680, "y": 160}]},
-      {"shape": "circle", "radius": 38, "fill": "#137567", "keys": [{"at": 1, "x": 120, "y": 360}, {"at": 7, "x": 680, "y": 360}]}
-    ]
-  },
-  "question": {
-    "prompt": "哪颗球每秒走的距离相同？",
-    "choices": ["上面的橙球", "下面的绿球"],
-    "correct": 0,
-    "explanation": "橙球匀速前进。绿球开始慢，中间快，最后又慢下来。"
-  }
+  "shape": "circle",
+  "radius": 20,
+  "fill": "#428073",
+  "keys": [
+    {"at": 0, "x": 180, "y": 240, "ease": "linear"},
+    {"at": 5, "x": 480, "y": 240}
+  ]
 }
 ```
 
@@ -71,7 +55,7 @@ python -B -X utf8 scripts/build.py work.json first.html
 - `scene.layers` 按从后到前的顺序绘制 1 到 200 层。画布为 800 × 520，原点在左上方，横坐标向右增加，纵坐标向下增加。颜色均须写六位十六进制值。图层必填 `fill`，空心图形写 `"none"` 并设置 `stroke`。`strokeWidth` 默认 2。
 - 各层需有 1 到 500 个 `keys`。每个关键帧必填秒数 `at` 和位置 `x`、`y`，可选角度 `angle`、横纵缩放 `sx`、`sy` 及不透明度 `opacity`。每一帧缺省值独立为 0 度、1 倍和完全不透明。负缩放可做镜像。开始前保持第一帧，结束后保持最后一帧。新场景可让上一组图层淡出，再让下一组淡入。
 - `ease` 决定从当前帧到下一帧的过渡。`linear` 匀速，`smooth` 先慢后快再慢下来，为默认方式，`hold` 保持到下一帧再切换。
-- 整个 `question` 可省略。`choices` 放 2 到 6 个不同选项，`correct` 从 0 数起，`explanation` 用可观察到的证据解释答案。
+- 整个 `question` 可省略。需要练习时用 `prompt` 写题干，`choices` 放 2 到 6 个不同选项，`correct` 从 0 数起，`explanation` 用可观察到的证据解释答案。
 
 | shape | 几何参数 | 定位点 |
 | --- | --- | --- |
@@ -83,26 +67,12 @@ python -B -X utf8 scripts/build.py work.json first.html
 
 ## 用曲线剪出对称图形
 
-下面是第二份可单独保存的作品。它用两段三次贝塞尔曲线近似半圆。
+将 `scene.type` 设为 `paper`，用 `scene.paper` 指定纸张的六位十六进制颜色。下面是同一 `scene` 中的曲线字段，第一段的终点和第二段的起点重合。
 
 ```json
 {
-  "id": "round-cut",
-  "title": "剪一个圆",
-  "duration": 14,
-  "steps": [
-    {"at": 0, "label": "准备", "caption": "找出纸的中线。"},
-    {"at": 2, "label": "折叠", "caption": "沿中线把左半边折到右半边。"},
-    {"at": 5, "label": "裁剪", "caption": "顺着半圆弧剪下去，留下靠折痕的一块。"},
-    {"at": 9, "label": "展开", "caption": "翻开上面一层纸，看看另一半。"},
-    {"at": 12, "label": "观察", "caption": "两个半圆展开后拼成一个圆。"}
-  ],
-  "scene": {
-    "type": "paper",
-    "paper": "#df6241",
-    "startY": 60,
-    "curve": [[77.32, 60, 140, 122.68, 140, 200], [140, 277.32, 77.32, 340, 0, 340]]
-  }
+  "startY": 80,
+  "curve": [[42, 90, 75, 120, 90, 180], [105, 240, 48, 295, 0, 320]]
 }
 ```
 

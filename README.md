@@ -2,8 +2,6 @@
 
 **[打开通用制作说明](AI.md)**，复制全文到你平时用的 AI 对话框，末尾加上想做的内容，再发送。有教材、表格或草稿时可以一起附上。也可以下载 [Markdown 原文](https://raw.githubusercontent.com/sansheng986507087/courseforge-skills/main/AI.md) 后直接上传。全程无需安装插件。
 
-**[下载 9 件可操作的课堂作品和原稿](examples/README.md)**。跟小火车逛潮汐岛、拆开莲蓬、跟拍缆车、转动观星仪，或试试影子实验、荷塘送信、水循环、骰子图表和纸桥观察单。每个网页都能单独保存，断网后继续使用。
-
 只想选型或审稿时，加一句「先说清学生要做什么、怎么判断他学会了，停在这一步，不生成课件」。需要成品时，可以这样提需求。
 
 ```text
@@ -81,7 +79,7 @@ codex plugin add courseforge-data-chart@courseforge
 codex plugin add courseforge-document@courseforge
 ```
 
-技能包只包含制作说明、生成器、通用组件和必要的公共数据。仓库中的历史展示作品单独保存在 `examples/`，不参与插件安装。请把课稿、录音、导出的网页和截图保存在插件目录之外。
+仓库只发布技能、制作说明、公共播放器和配套开发工具。课稿、录音、截图和导出的作品请保存在本地，可使用已被 Git 忽略的 `work/` 目录。
 
 新建对话，说出想做的作品即可。例如「用 $courseforge-game 做一个凑十搭桥游戏，给一年级孩子玩」。每种插件都可以独立安装。
 
@@ -130,7 +128,7 @@ python -B -X utf8 scripts/build.py --check work.json
 只改 Skill、暂不生成课件时，在仓库根目录用 Python 和 Node.js 运行以下检查。它们核对说明、插件清单、原稿校验和计算规则，不构建作品。
 
 ```sh
-python -B -X utf8 -m unittest tests.test_ai_guides tests.test_distribution tests.test_skill_preflight tests.test_inquiry_game_rules tests.test_spatial_contracts tests.test_chart_document_rules
+python -B -X utf8 -m unittest tests.test_ai_guides tests.test_distribution tests.test_public_skill_packages tests.test_skill_preflight tests.test_inquiry_game_rules tests.test_spatial_contracts tests.test_chart_document_rules
 ```
 
 完整测试会构建临时作品，使用 Python、Pillow 和 Node.js。浏览器验收还需要本机 Chrome 以及 Playwright 的 Chromium 和 WebKit。在 PowerShell 中按需运行以下命令。

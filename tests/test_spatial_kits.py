@@ -1,4 +1,4 @@
-"""Exercise the examples printed in each public guide. No external assets required."""
+"""Exercise public field fragments with synthetic inputs. No external assets required."""
 import base64
 import hashlib
 import json
@@ -21,7 +21,43 @@ def skill(kind):
 def samples(kind):
     markdown = (skill(kind) / "references/authoring.md").read_text(encoding="utf-8")
     blocks = re.findall(r"\x60{3}json\n(.*?)\n\x60{3}", markdown, re.S)
-    return [json.loads(block) for block in blocks]
+    first, second = (json.loads(block) for block in blocks)
+    if kind == "animation":
+        def steps(*times):
+            return [dict(at=t, label=str(i), caption=str(t)) for i, t in enumerate(times)]
+
+        layers = [
+            dict(shape="path", d="M140 240H520", fill="none", stroke="#808080",
+                 strokeWidth=2, keys=[dict(at=0, x=0, y=0)]),
+            first,
+            dict(first, keys=[dict(at=0, x=180, y=310), dict(at=5, x=480, y=310)]),
+        ]
+        return [
+            dict(id="a", title="A", grade="G", duration=8, steps=steps(0, 2, 4, 6),
+                 scene=dict(type="timeline", background="#ffffff", layers=layers),
+                 question=dict(prompt="Q", choices=["A", "B"], correct=0, explanation="A")),
+            dict(id="b", title="B", duration=14, steps=steps(0, 3, 6, 9, 12),
+                 scene=dict(type="paper", paper="#cc5544", **second)),
+        ]
+    if kind != "scene-3d":
+        raise ValueError(kind)
+
+    def part(key, y, shift, shape, size):
+        return dict(id=key, name="部件 " + key.upper(), description=shape,
+                    center=[0, y, 0], explode=[0, shift, 0],
+                    pieces=[dict(shape=shape, size=size, color="#dd8855")])
+
+    common = dict(title="T", task="Q", unit="u", note="N")
+    base = part("c", -2, -1, "box", [4, 2, 4])
+    base["pieces"].append(dict(shape="box", size=[1, 1, .1], center=[0, 0, 2],
+                               rotate=[0, 0, 45], color="#ffffff"))
+    return [
+        dict(common, id="view", theme="studio", grade="G", view=dict(yaw=24, pitch=15),
+             parts=[first, part("b", 0, 0, "cylinder", [2, 2]), base]),
+        dict(common, id="pick", parts=[part("a", 1, 1, "cone", [2, 2]),
+                                      part("b", -1, -1, "cylinder", [1, 2])],
+             questions=[second, dict(prompt="Q", answer="a", hint="H", explanation="A")]),
+    ]
 
 
 class Builder(unittest.TestCase):
@@ -50,7 +86,7 @@ class Builder(unittest.TestCase):
 
 
 class SpatialBuildTests(Builder):
-    def test_guides_are_executable_offline_and_deterministic(self):
+    def test_guide_fragments_compile_offline_and_deterministically(self):
         for kind, minimum in (("animation", 2), ("scene-3d", 2)):
             works = samples(kind)
             self.assertGreaterEqual(len(works), minimum)
@@ -247,7 +283,7 @@ class SpatialBrowserTests(Builder):
             start = marker()
             box = stage.bounding_box()
             stage.click(position={"x": box["width"] / 2, "y": box["height"] / 2})
-            self.assertEqual(page.inner_text("#current"), "圆柱")
+            self.assertEqual(page.inner_text("#current"), model["parts"][1]["name"])
             size = page.inner_text("#dimensions")
             self.assertIn("半径 2", size)
             choose("#right")
@@ -265,13 +301,13 @@ class SpatialBrowserTests(Builder):
                 choose("#mode")
                 self.assertEqual(split, marker())
             self.assertTrue(page.is_visible("#flat"))
-            self.assertEqual(page.inner_text("#current"), "底座")
+            self.assertEqual(page.inner_text("#current"), model["parts"][2]["name"])
             self.assertEqual(page.inner_text("#verb"), "合起来")
             choose("#reset")
             self.assertEqual(marker(), start)
             self.assertEqual(page.inner_text("#verb"), "拆开看")
             self.assertEqual(page.inner_text("#zoom"), "100%")
-            self.assertEqual(page.inner_text("#current"), "小球")
+            self.assertEqual(page.inner_text("#current"), model["parts"][0]["name"])
 
         model = samples("scene-3d")[0]
         self.visit("scene-3d", model, exercise)

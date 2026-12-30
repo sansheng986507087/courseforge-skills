@@ -1,12 +1,15 @@
 """Pure data checks. This suite never loads a template or builds a reader/Word file."""
-import json
-import re
 import runpy
 import shutil
 import subprocess
 import unittest
 from decimal import Decimal
 from pathlib import Path
+
+if __package__:
+    from .test_reference_kits import example
+else:
+    from test_reference_kits import example
 
 ROOT = Path(__file__).resolve().parents[1] / "plugins"
 
@@ -17,8 +20,7 @@ def kit(name):
 
 
 def guide(name):
-    body = (kit(name) / "references" / "authoring.md").read_text(encoding="utf-8")
-    return json.loads(re.search(r"\x60{3}json\n(.*?)\n\x60{3}", body, re.S)[1], parse_float=Decimal)
+    return example(name, parse_float=Decimal)
 
 
 CHART = runpy.run_path(str(kit("data-chart") / "scripts" / "build.py"))

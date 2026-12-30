@@ -44,25 +44,15 @@ python -B -X utf8 scripts/build.py --student work.json student.html
 - `table` 的 `headers` 放 1 至 6 列表头，`rows` 放 1 至 40 行等长数组。单元格可以写文本，学生填写的格子写 `null`，答案表不留空。可选的 `widths` 每列给出一个正整数作为宽度比例，例如 `[2, 3, 5]`。网页每格最多可录入 300 个字符，打印和下载时会带入当前内容。
 - 演示轴对称时可以增加 `{"type":"grid","label":"沿中线对折，比较两侧颜色。","cells":["1001","0110"]}`。1 表示蓝格，0 表示白格。每行用等长的字符串，2 至 12 个偶数列、1 至 10 行。阅读页检查竖直中线两侧的对应格，Word 用原生表格画出同一个图案。某条折线不合适时，仍可能有其他对称轴。
 
-## 兼容原稿
+## 表格块字段示意
 
-省略 `recipe` 时，下面的原有正文、空格和独立答案仍按原结构处理。
+下面是 `blocks` 中的一个表格块。按任务替换表头，用 `null` 留出填写位置。题干与解答分开编写，解答放入顶层 `answers`。省略 `recipe` 时，正文、空格和独立答案仍按原结构处理。
 
 ```json
 {
-  "id": "practice-time",
-  "title": "一段路走了多久",
-  "audience": "三年级数学练习",
-  "goal": "从出发和到达时刻算出经过的分钟数。",
-  "blocks": [
-    {"type": "heading", "text": "试着算一算"},
-    {"type": "paragraph", "text": "小林上午 9 时 10 分出发，9 时 35 分到达。把两个时刻和经过的时间写下来。"},
-    {"type": "table", "headers": ["出发时刻", "到达时刻", "经过几分钟"], "rows": [[null, null, null]]}
-  ],
-  "answers": [
-    {"type": "paragraph", "text": "从 9 时 10 分到 9 时 35 分，经过了 25 分钟。"},
-    {"type": "equation", "text": "35 − 10 = 25（分）"}
-  ]
+  "type": "table",
+  "headers": ["条件", "记录", "说明"],
+  "rows": [[null, null, null]]
 }
 ```
 

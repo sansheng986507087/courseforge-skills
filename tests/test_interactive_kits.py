@@ -1,4 +1,4 @@
-"""Build both public authoring examples. Set TEST_COURSEFORGE=1 for Playwright."""
+"""Build temporary inputs from public field fragments. Set TEST_COURSEFORGE=1 for Playwright."""
 import base64
 import hashlib
 import json
@@ -23,7 +23,14 @@ def examples(name):
     parts = [json.loads(s) for s in re.findall(r"\x60{3}json\n(.*?)\n\x60{3}", source, re.S)]
     if name == "courseware":
         return [dict(part, id=part["model"], title="T", lead="Q") for part in parts]
-    return parts
+    if name == "game":
+        row, settings = parts
+        return [
+            dict(id="a", title="T", lead="Q", theme="mosaic", win="W",
+                 levels=[row, dict(target=8, pieces=[3, 2, 5, 4])]),
+            dict(settings, id="b", title="T", grade="G", levels=[[1, 2, 3, 3], [4, 4, 1, 2]]),
+        ]
+    raise ValueError(name)
 
 
 class KitCase(unittest.TestCase):
@@ -53,7 +60,7 @@ class KitCase(unittest.TestCase):
 
 class BuildCase(KitCase):
     def test_reproducible_offline_docs(self):
-        for name, count in [("game", 1), ("courseware", 2)]:
+        for name, count in [("game", 2), ("courseware", 2)]:
             samples = examples(name)
             self.assertGreaterEqual(len(samples), count)
             for i, data in enumerate(samples):

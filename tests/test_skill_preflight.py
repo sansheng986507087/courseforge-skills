@@ -1,16 +1,20 @@
 """Check the authoring tools directly, without producing or opening lessons."""
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 import unittest
+
+if __package__:
+    from . import test_interactive_kits, test_reference_kits, test_spatial_kits
+else:
+    import test_interactive_kits, test_reference_kits, test_spatial_kits
 
 ROOT = Path(__file__).resolve().parents[1]
 KINDS = ("math-tutor", "courseware", "game", "animation", "scene-3d", "data-chart", "document")
 
 # The actual CLI runs in a child process so its audit hook cannot affect other
-# tests. Supply the existing manual's JSON in memory. Never write a draft.
+# tests. Construct synthetic inputs in memory. Never write a draft.
 RUNNER = r"""
 import os
 from pathlib import Path
@@ -61,13 +65,13 @@ def examples(kind):
             dict(id="item", kind="linear", a=-2, b=0, c=1)
         ]))
         return
-    manual = (skill(kind) / "references/authoring.md").read_text(encoding="utf-8")
-    for block in re.findall(r"```json\s*\n(.*?)\n```", manual, re.S):
-        data = json.loads(block)
-        if kind == "courseware" and "ranges" in data:
-            yield json.dumps(dict(data, id=data["model"], title="T", lead="Q"))
-        elif isinstance(data, dict) and {"id", "title"} <= data.keys():
-            yield block.strip()
+    if kind in ("game", "courseware"):
+        inputs = test_interactive_kits.examples(kind)
+    elif kind in ("animation", "scene-3d"):
+        inputs = test_spatial_kits.samples(kind)
+    else:
+        inputs = [test_reference_kits.example(kind)]
+    yield from map(json.dumps, inputs)
 
 
 class ReadOnlyPreflight(unittest.TestCase):
@@ -87,7 +91,7 @@ class ReadOnlyPreflight(unittest.TestCase):
             self.assertIn("校验通过", result.stdout)
             self.assertIn("未实测", result.stdout)
 
-    def test_published_examples_are_checked_without_rendering(self):
+    def test_in_memory_inputs_are_checked_without_rendering(self):
         for kind in KINDS:
             works = list(examples(kind))
             self.assertTrue(works, kind)

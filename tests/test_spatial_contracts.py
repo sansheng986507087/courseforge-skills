@@ -1,11 +1,15 @@
 """Authoring rules and numerical playback only, with no page build or drawing."""
 from importlib.util import module_from_spec, spec_from_file_location
 import json
-import re
 from pathlib import Path
 import shutil
 import subprocess
 import unittest
+
+if __package__:
+    from .test_spatial_kits import samples
+else:
+    from test_spatial_kits import samples
 
 ROOT = Path(__file__).resolve().parents[1] / "plugins"
 
@@ -113,8 +117,7 @@ console.log(JSON.stringify([before,positions(),paused,resumed,normal]));
 
 class ViewChecks(unittest.TestCase):
     def test_assembly_only_model_does_not_require_a_fictional_displacement(self):
-        text = (skill("scene-3d") / "references/authoring.md").read_text(encoding="utf-8")
-        original = json.loads(re.search(r"```json\n(.*?)\n```", text, re.S)[1])
+        original = samples("scene-3d")[0]
         space.validate(original)
         self.assertIn("可拆解", space.summary(original))
         del original["parts"][0]["explode"]
