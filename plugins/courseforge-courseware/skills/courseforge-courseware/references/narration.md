@@ -11,6 +11,8 @@ python scripts/narrate.py --list-voices
 python scripts/narrate.py 作品/旁白.json 作品/voice --all-pages --voice MOM_CLEAR
 ```
 
+用 `--list-voices` 核对本机已就绪的音色和用途，沿用原课的声音。可用编号或本机 `voices/catalog.json` 登记的中文名选声。各段需要不同声音时，分别给每段写入 `narrationVoice` 并省略全局 `--voice`。先试读含数字、单位或符号的句子，确认读音后再批量合成。
+
 本地合成使用已准备好的 Qwen3-TTS 模型与本地音色。没有该环境时，可以使用已有的分段录音。把与文本相符的 16 位 PCM WAV 放在单独的目录中，文件名与 ID 相同，例如 `v1.wav`。各段都用同一采样率的单声道录音。
 
 ```sh

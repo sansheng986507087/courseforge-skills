@@ -154,22 +154,23 @@
 
 普通装订只需要 Python 3.10+ 和 Pillow。
 
-### 跨平台温柔妈妈配音（推荐）
+### 按书或按页选本机音色
 
 使用 `scripts/narrate.py` 为绘本批量生成每页音频（`.wav` 或 `--format mp3`）与词级时间轴 `.json`，支持按绘本氛围挑选音色：
 
+- `F3`（故事女声）适合有问答和转折的故事。
 - `MOM_SOFT`（默认）：**温柔睡前妈妈** — 柔和温润、语速舒缓，适合睡前故事与抒情绘本。
 - `MOM_CLEAR`：**知性陪读妈妈** — 清亮圆润、吐字利落，适合日间陪读与科普绘本。
-- 其他本机已安装参考音色（如 `F3`、`F2`、`M2`、`F1` 或自定义 `<名>.wav` + `<名>.txt`）可通过 `--list-voices` 查看。
+- 用 `--list-voices` 查看本机已就绪的音色和用途。每套音色有同名的 `<编号>.wav` 和 `<编号>.txt`。如果本机还有 `voices/catalog.json`，可使用其中的中文名或别名。该文件为版本 1 的 JSON 对象，例如 `{"version":1,"voices":[{"id":"F3","name":"故事女声","aliases":["治愈故事女声"],"description":"故事旁白"}]}`。未登记的声音仍可按编号使用。
 
 已有朗读录音时，把每页的 16 位 PCM WAV 按页 ID 命名，放在独立目录。用 `python scripts/narrate.py 书稿/book.json 书稿/配音 --recordings 书稿/录音 --all-pages` 保留原声，并根据发声区间与文字长度估算词级标记。正文要与原声一致，逐页抽听后校准关键动作时刻。
 
-也可在 `book.json` 顶层或单页写入可选的 `"narrationVoice": "MOM_CLEAR"` 作为该书/该页默认音色；命令行 `--voice` 优先级最高。本机模式复用 `COURSEFORGE_TTS_HOME`（缺省为 `VOICE_CAPTION_HOME` 或 `~/.local/share/voice-caption-video`）中的本地 Qwen3-TTS Base 与参考音色，全程离线，不隐式请求在线服务。默认优先为带 `motion` 的页面配音（可用 `--all-pages` 朗读全书，或 `--page p1` 指定页），已有输出需换新目录或明确加 `--replace`。
+同一本书可以在 `book.json` 顶层或单页写入可选的 `"narrationVoice": "MOM_CLEAR"` 作为整本书或该页的默认音色。单页优先于全书，命令行 `--voice` 会统一覆盖各页选声。需要逐页分配角色时省略该参数。本机模式复用 `COURSEFORGE_TTS_HOME`（缺省为 `VOICE_CAPTION_HOME` 或 `~/.local/share/voice-caption-video`）中的本地 Qwen3-TTS Base 与参考音色，全程离线，不隐式请求在线服务。默认优先为带 `motion` 的页面配音（可用 `--all-pages` 朗读全书，或 `--page p1` 指定页），已有输出需换新目录或明确加 `--replace`。
 
 ```text
 python3 "<技能目录>/scripts/narrate.py" --list-voices
 python3 "<技能目录>/scripts/narrate.py" "<作品目录>/book.json" "<作品目录>/配音" --voice MOM_SOFT
-python3 "<技能目录>/scripts/narrate.py" "<作品目录>/book.json" "<作品目录>/配音" --voice MOM_CLEAR
+python3 "<技能目录>/scripts/narrate.py" "<作品目录>/book.json" "<作品目录>/配音" --voice F3
 ```
 
 如用户明确要求使用在线小米 MiMo-V2.5-TTS 并已配置环境变量 `MIMO_API_KEY`，可显式切换 `--engine mimo`（默认音色 `茉莉`，可用 `--style` 调整讲故事语气）：

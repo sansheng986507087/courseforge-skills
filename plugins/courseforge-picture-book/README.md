@@ -26,7 +26,7 @@
 
 可在制作或修改时说明“让角色跟着故事表演，保留左右翻页”。使用相同的书稿和导出命令，给需要动画的页加 `motion`，用 `motionLibrary` 跨页复用角色与道具。动画在浏览器中实时绘制，可暂停和倒拖。保留封面、单页和双页卷页、观察题与阅读记录。
 
-[动作稿格式与可运行示例](skills/courseforge-picture-book/references/animation.md) 包含双人抓取与传递、跨页联动场景（`spread` + `continues` 让左右两页共用同一舞台）、关节动画、录音跟读和无声编排。跨页全景插画可用 `scripts/split_spread.py` 一键裁成左右两页。跨平台配音可使用 `scripts/narrate.py`（支持本机离线 Qwen3-TTS 可选音色如 `MOM_SOFT` 温柔睡前妈妈、`MOM_CLEAR` 知性陪读妈妈，及可选小米 MiMo TTS），Windows 系统自带语音也保留 `scripts/narrate.ps1`。从动作稿自动绘制备用图时，`scripts/render_posters.py` 需要 Python Playwright 和本地 Chromium、Edge 或 Chrome。已有完整插画可直接用 Python 与 Pillow 装订。
+[动作稿格式与可运行示例](skills/courseforge-picture-book/references/animation.md) 包含双人抓取与传递、跨页联动场景（`spread` + `continues` 让左右两页共用同一舞台）、关节动画、录音跟读和无声编排。跨页全景插画可用 `scripts/split_spread.py` 一键裁成左右两页。跨平台配音可使用 `scripts/narrate.py`（本机 Qwen3-TTS 可用 `--list-voices` 查看已安装的音色，按编号或已登记的中文名选声，如 `F3` 故事女声、`MOM_SOFT` 睡前妈妈。另支持小米 MiMo TTS），Windows 系统自带语音也保留 `scripts/narrate.ps1`。从动作稿自动绘制备用图时，`scripts/render_posters.py` 需要 Python Playwright 和本地 Chromium、Edge 或 Chrome。已有完整插画可直接用 Python 与 Pillow 装订。
 
 [播放时间轴](skills/courseforge-picture-book/assets/motion/transport.js) 直接按音频位置或浏览器本地时钟绘制。拖到更早的位置，会按该时刻的动作重新计算画面。
 

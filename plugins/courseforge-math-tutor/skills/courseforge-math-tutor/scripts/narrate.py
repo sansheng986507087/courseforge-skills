@@ -53,29 +53,55 @@ def tts_home(override: Optional[str] = None) -> Path:
     return Path(raw).expanduser().resolve()
 
 
-def discover_local_voices(home: Path) -> List[Dict[str, object]]:
-    voices_dir = home / "voices"
+def discover_local_voices(home: Path):
+    """按可选目录的顺序列出预设，另收录未登记的本地参考文件对。"""
+    folder = (home / "voices").resolve()
+    catalog = folder / "catalog.json"
+    entries = {}
+    if catalog.is_file():
+        data = json.loads(catalog.read_text(encoding="utf-8-sig"))
+        if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("voices"), list):
+            raise ValueError(f"音色目录格式错误：{catalog}")
+        for row in data["voices"]:
+            if not isinstance(row, dict):
+                raise ValueError(f"音色条目应为对象：{catalog}")
+            code, label = row.get("id"), row.get("name")
+            desc, aliases = row.get("description", ""), row.get("aliases", [])
+            if (not isinstance(code, str) or not re.fullmatch(r"[\w-]+", code) or code in entries
+                    or not isinstance(aliases, list) or not isinstance(desc, str)
+                    or not all(isinstance(s, str) and s.strip() for s in [label, *aliases])):
+                raise ValueError(f"音色编号重复或条目无效：{code!r}（{catalog}）")
+            entries[code] = ((label + "  " + desc).strip(), [label, *aliases])
+
+    for code, desc in PRESET_DESCRIPTIONS.items():
+        entries.setdefault(code, (desc, []))
     found = set()
-    if voices_dir.is_dir():
-        for wav in sorted(voices_dir.glob("*.wav")):
-            if wav.with_suffix(".txt").is_file():
+    for wav in sorted(folder.glob("*.wav")):
+        txt = wav.with_suffix(".txt")
+        if not re.fullmatch(r"[\w-]+", wav.stem) or not wav.is_file() or not txt.is_file():
+            continue
+        entries.setdefault(wav.stem, ("自定义本机参考音色", []))
+        try:
+            if (wav.resolve().parent == txt.resolve().parent == folder
+                    and wav.stat().st_size > 0 and txt.read_text(encoding="utf-8").strip()):
                 found.add(wav.stem)
+        except (OSError, UnicodeError):
+            # 单个损坏的逐字稿不影响其他音色，真正使用时再报告具体错误。
+            continue
+    return [{"name": code, "installed": code in found, "description": desc, "aliases": aliases}
+            for code, (desc, aliases) in entries.items()]
 
-    ordered: List[str] = list(PRESET_DESCRIPTIONS.keys())
-    for name in sorted(found):
-        if name not in PRESET_DESCRIPTIONS:
-            ordered.append(name)
 
-    items = []
-    for name in ordered:
-        items.append(
-            {
-                "name": name,
-                "installed": name in found,
-                "description": PRESET_DESCRIPTIONS.get(name, "自定义本机参考音色"),
-            }
-        )
-    return items
+def voice_lookup(voices):
+    """编号和中文名都只映射到已知编号，别名不会变成文件路径。"""
+    lookup = {}
+    for item in voices:
+        code = item["name"]
+        for label in [code, *item["aliases"]]:
+            key = label.strip().casefold()
+            if lookup.setdefault(key, code) != code:
+                raise ValueError(f"音色名称冲突：{label} 同时指向 {lookup[key]} 和 {code}")
+    return lookup
 
 
 def utf16_boundaries(text: str) -> List[int]:
@@ -374,11 +400,12 @@ def synthesize_local(
     worker_items = []
     for item in items:
         voice = str(item["voice"])
-        if not PAGE_ID_RE.match(voice):
+        if not PAGE_ID_RE.fullmatch(voice):
             raise ValueError(f"本机音色名无效：{voice!r}")
         wav_ref = (voices_root / f"{voice}.wav").resolve()
-        txt_ref = wav_ref.with_suffix(".txt")
-        if wav_ref.parent != voices_root or not wav_ref.is_file() or not txt_ref.is_file():
+        txt_ref = (voices_root / f"{voice}.txt").resolve()
+        if (wav_ref.parent != voices_root or txt_ref.parent != voices_root
+                or not wav_ref.is_file() or not txt_ref.is_file() or not wav_ref.stat().st_size):
             available = [v["name"] for v in discover_local_voices(home) if v["installed"]]
             hint = "、".join(available) if available else "（当前目录未找到可用音色）"
             raise ValueError(f"找不到本机音色 {voice}（需要 {wav_ref} 与 {txt_ref}）。已安装音色：{hint}")
@@ -509,6 +536,9 @@ def narrate_book(args: argparse.Namespace) -> List[Dict[str, object]]:
     default_voice = DEFAULT_LOCAL_VOICE if args.engine == "local" else DEFAULT_MIMO_VOICE
     book_voice = story.get("narrationVoice") if isinstance(story.get("narrationVoice"), str) else None
 
+    local_names = {}
+    if args.engine == "local" and not args.recordings:
+        local_names = voice_lookup(discover_local_voices(tts_home(args.tts_home)))
     seen_ids = set()
     plan: List[Dict[str, object]] = []
     for idx, page in enumerate(pages, start=1):
@@ -522,6 +552,8 @@ def narrate_book(args: argparse.Namespace) -> List[Dict[str, object]]:
 
         page_voice = page.get("narrationVoice") if isinstance(page.get("narrationVoice"), str) else None
         voice = args.voice or page_voice or book_voice or default_voice
+        if local_names:
+            voice = local_names.get(voice.strip().casefold(), voice)
 
         audio_out = out_dir / f"{pid}{audio_ext}"
         json_out = out_dir / f"{pid}.json"
@@ -634,7 +666,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--voice",
-        help=f"音色名称。本机默认 {DEFAULT_LOCAL_VOICE}（另推荐 MOM_CLEAR、F3）；mimo 默认 {DEFAULT_MIMO_VOICE}",
+        help=f"音色编号或本机目录中的中文名。本机默认 {DEFAULT_LOCAL_VOICE}；mimo 默认 {DEFAULT_MIMO_VOICE}",
     )
     parser.add_argument("--list-voices", action="store_true", help="列出本机可用音色预设及安装状态")
     parser.add_argument("--page", action="append", help="只为指定页 ID 配音，可重复传入")
