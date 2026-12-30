@@ -1,77 +1,86 @@
-# 课件工坊 · 复制给 AI 就能开始
+# 课件工坊 · CourseForge
 
-**[打开通用制作说明](AI.md)**，复制全文到你平时用的 AI 对话框，末尾加上想做的内容，再发送。有教材、表格或草稿时可以一起附上。也可以下载 [Markdown 原文](https://raw.githubusercontent.com/sansheng986507087/courseforge-skills/main/AI.md) 后直接上传。全程无需安装插件。
+**把一道题、一篇故事或一组实验记录，做成学生能动手探索的课件。**
 
-只想选型或审稿时，加一句「先说清学生要做什么、怎么判断他学会了，停在这一步，不生成课件」。需要成品时，可以这样提需求。
+课件工坊为教师、家长和课件制作者提供 **9 个 AI 教学技能**。把制作说明和教学材料一起发给 AI，就能按教学目标设计讲解、画面和互动。也可以把常用技能安装到 Codex。学生可以移动挂点让杠杆平衡，回看一道题的关键步骤，或一边翻绘本一边听故事。
+
+交互课件可以导出为**单个离线 HTML 文件**，用电脑或手机浏览器打开。讲义、教案和练习单还可以下载为**可编辑的 Word 文档**。
+
+[复制通用制作说明](AI.md) · [选择教学任务](#九个技能怎么选) · [下载离线工具](#离线制作工具) · [安装与开发](#安装与开发)
+
+## 第一次使用
+
+1. 打开 [AI.md](AI.md)，复制全文到常用的 AI 对话框，或[下载原文](https://raw.githubusercontent.com/sansheng986507087/courseforge-skills/main/AI.md)作为附件上传。全程无需安装插件。
+2. 在末尾补上**教谁、想让学生学会什么、怎样判断学会了**。有题图、教材或数据表时，可以一起附上。
+3. 发送后，试一次学生会做的操作，检查画面、读数和反馈是否一致。如果 AI 只提供了完整网页代码，把代码块里的内容用 UTF-8 保存为 `index.html`，再用浏览器打开。
+
+下面是一条可以直接复制的课堂需求。
 
 ```text
-给二年级做一节能亲手试的数学课。学生要能看出同样 12 个小方块，可以拼出哪些不同的长方形。其余你安排。
+给五年级学生设计一节杠杆课。为什么轻的一边也能把重的一边抬起来？
+先让他们猜哪边会沉，再让他们只移动一个挂点，试着把杠杆调平。
+保留调整前后的重量和距离，最后请学生用两组读数解释原因。
+做成一份断网也能用的 HTML，手机上可以拖动，也能点按调整。
 ```
 
-**想做精细 3D**，把[通用制作说明](prompts/scene-3d.md)和题目交给能生成网页的 AI。只有普通聊天 AI 也可以[下载离线 3D 制作台](https://github.com/sansheng986507087/courseforge-skills/raw/refs/heads/main/tools/scene-studio.html)，保存到本地后打开。输入题目，点“复制给 AI”，把 AI 返回的场景原稿粘回去检查、预览和导出。无需安装插件、Python 或 Blender。制作台开始时是空白的，每次按新题材构造模型。详见[3D 使用方法](plugins/courseforge-scene-3d/README.md)。
+只想先讨论教法，可以加一句「先说学生要做什么、我怎么判断他们学会了，先不生成课件」。分享材料前请去掉学生姓名等个人信息。
 
-**想做动态绘本**，直接把[绘本专用说明](prompts/picture-book.md)和故事交给自己的 AI。简单角色用二维分关节动画，复杂人物优先用 Blender。支持自动选择和手动指定，读者用浏览器就能翻页播放。制作方法可以复用，角色的体态、动作习惯和具体反应则按故事设计。需要亲自检查三维表演时可以[下载离线人物动作台](https://github.com/sansheng986507087/courseforge-skills/raw/refs/heads/main/tools/actor-studio.html)，保存后用浏览器打开。工具里有可复制的角色稿说明，支持原速、半速、拖动检查和导出。它是可选的制作工具。
+## 九个技能怎么选
 
-暂时不方便打开文档时，可以直接复制下一段。把最后一行换成你的需求即可。
+已经知道要做什么时，直接复制下表第一列的专用说明，再附上自己的材料即可。每份说明都能单独使用。
 
-```text
-先读我的要求和资料。如果我只要选型、审稿或改规则，就在这一步停下。需要成品时，缺少主题才问“让谁学会什么”。我没有指定形式时，看学生最后要完成哪件事。
-读故事选绘本，记牢后隔天再练选记忆卡。逐步推导一道数学题选数学讲解，亲手改一个条件再对照选动态课件，按规则找出可行解选玩一玩，回看关键瞬间选动画演示，换个角度查结构选 3D 演示，从已有记录判断差异选数据图表，需要填写、授课或批改选知识文档。
-让操作和反馈体现这个知识点。模型给出改变前后的量，游戏让学生看出差在哪儿，动画停得准，3D 换视角后结构仍一致，图表说清单位和筛选口径，文档让目标对应到能检查的作答。
-交互作品请做成离线单文件 HTML，内嵌样式、脚本和素材。电脑和手机都能用，操作有反馈，有复位或重播。数据、公式和图形保持一致。讲义请给可编辑 Word 或可直接复制的完整正文，答案分开。
-能生成附件就直接给文件。只能发文字时，请将全部 HTML 放进一个完整的代码块，说明用纯文本以 UTF-8 另存为 index.html。不要只列方案。不能运行或无法配音时说明限制，给出两步检查方法。不要虚构数据或测试结果。
-儿童动态绘本由你根据角色体态和性格编排动作，不要求我安装建模软件或准备现成模型。先试最难的跨页，把眼神、接触、反应和线索交接画清楚。先静音看懂，再核对手机和电脑，发现惊悚或僵硬的画面先修改。缺少合适角色原画时交代缺图，别用拼装人偶充数。
-我的需求是给 5 岁孩子讲风把帽子吹走的故事。做一本可翻页的动态绘本，让人看出兔子先发现帽子飞走，再追上去，最后用双手接住。其余你安排。
-```
-
-## 同一主题该选哪一种
-
-拿「影子」来说，先确定学生最后要做的事。题材相同，适合的课件也会不同。
-
-| 学生要解决的问题 | 选择 | 怎么检查学会了 |
+| 复制给 AI | 课堂上可以这样用 | 本地使用指南 |
 | --- | --- | --- |
-| 保持物体和屏幕不动，移动灯会怎样？ | [动态课件](prompts/courseware.md) | 保留两次投影，指出改变了哪个条件，比较影长 |
-| 灯只能移两次，怎样让影子盖住指定区域？ | [玩一玩](prompts/game.md) | 根据还差多少调整下一次移动，换个目标仍能过关 |
-| 物体经过灯前，影子从哪一刻开始出现？ | [动画演示](prompts/animation.md) | 回到刚开始遮光的瞬间，用前后两帧说明原因 |
-| 从光源看去，两个物体重叠了，哪一个更靠近光源？ | [3D 演示](prompts/scene-3d.md) | 换到侧面核对深度，再从原视角指认同一物体 |
-| 现有记录中，哪个时段影长变化最大？ | [数据图表](prompts/data-chart.md) | 从表中找出可比较的时间段和读数，指出缺测影响 |
-| 怎样让另一组同学能复查自己的观察？ | [知识文档](prompts/document.md) | 留下时间、条件、带单位的记录和有依据的解释 |
+| [动态绘本](prompts/picture-book.md) | 手动翻页或整本连播。孩子跟着原句听读，点开生字看笔顺、练书写。 | [绘本与朗读](plugins/courseforge-picture-book/README.md) |
+| [数学讲解](prompts/math-tutor.md) | 把一道题拆成几步板书，圈出变化的项。学生能回到没听懂的那一步，再看怎样验算。 | [动态板书](plugins/courseforge-math-tutor/README.md) |
+| [动态课件](prompts/courseware.md) | 拖动几何图形，或给两条轨道设置相同初速、不同摩擦，比较滑行距离。 | [数学画板与科学实验](plugins/courseforge-courseware/README.md) |
+| [记忆卡](prompts/study-cards.md) | 用翻面、填空和选择题练习，按掌握情况安排复习，答错的卡片可以重练。 | [卡组与复习](plugins/courseforge-study-cards/README.md) |
+| [玩一玩](prompts/game.md) | 用不同长度的木板搭桥凑十，找出第二种拼法，再换一组材料挑战。 | [规则与关卡](plugins/courseforge-game/README.md) |
+| [动画演示](prompts/animation.md) | 把纸对折、剪开、展开。学生可拖回剪下的瞬间，半速观察缺口怎样变成对称图形。 | [时间轴与定格](plugins/courseforge-animation/README.md) |
+| [3D 演示](prompts/scene-3d.md) | 暂停齿轮传动，转到背面，看看哪些齿轮咬合在一起。 | [模型与镜头](plugins/courseforge-scene-3d/README.md) |
+| [数据图表](prompts/data-chart.md) | 把观察记录画成趋势图，区分读数为零和当天没有测量。 | [数据与图表](plugins/courseforge-data-chart/README.md) |
+| [知识文档](prompts/document.md) | 把观察任务做成可填写的记录单，分开导出学生版和带参考答案的教师版。 | [讲义与 Word](plugins/courseforge-document/README.md) |
 
-如果要跟着主角经历一次发现，选[绘本](prompts/picture-book.md)。学过后要间隔复习概念，选[记忆卡](prompts/study-cards.md)。
+### 把两次学习连起来
 
-## 已经知道要做哪一种
+- **从故事到复习**　给[识字绘本](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/literacy.md)配一套记忆卡。孩子读完故事后，导出错字记录，再导入配套卡组，下一次优先练这些字。
+- **从实验到读图**　在[双轨摩擦实验](plugins/courseforge-courseware/skills/courseforge-courseware/references/sciencelab.md)中保留几次试验，导出图表原稿。用数据图表生成比较图，让学生根据读数解释最初的猜想。
 
-下表每份说明都可以单独复制。它们包含制作顺序、交付格式和检查办法，不需要再贴通用版。即使 AI 无法打开 GitHub 链接，也可以把原文发给它。
+### 题目和素材从哪里来
 
-| 完整制作说明 | 适合做什么 | 追加一句需求 |
-| --- | --- | --- |
-| [绘本](prompts/picture-book.md) | 把原创故事做成有封面、跨页插图、朗读或角色表演的翻页绘本 | 给 5 岁孩子讲小刺猬第一次去寄信的故事，我想要水彩动画，故事细节你来安排。 |
-| [记忆卡](prompts/study-cards.md) | 把一个知识难点拆成能作答、看解析、标记掌握度和复练的卡组 | 给三年级做 8 张长度单位换算记忆卡，练习厘米、分米和米，做错的题可以再来。 |
-| [数学讲解](prompts/math-tutor.md) | 从题干到动态板书、分步推导、重听、验证与追问 | 按我给的题讲清等式两边为什么要做同样的运算，再代回验算。 |
-| [动态课件](prompts/courseware.md) | 做可变条件的数学画板或科学实验，可跟讲解观察、自己操作再对照 | 做一节杠杆平衡实验，先猜哪边沉，再移动挂点验证。 |
-| [玩一玩](prompts/game.md) | 围绕知识目标设计能直接操作、反馈原因、过关和重新挑战的小游戏 | 做一个一年级凑十小游戏，用不同长度的木板把桥补到十格，支持拖放和点选。 |
-| [动画演示](prompts/animation.md) | 用一条可暂停、分步、回拖和重播的时间轴讲清变化过程和因果 | 演示正方形纸沿中线对折、剪出半颗心再展开，学生可以暂停、分步观察对称。 |
-| [3D 演示](prompts/scene-3d.md) | 按题材制作精细场景、运动与跟拍导览，或用轻量几何验证空间关系 | 给小学高年级做一个精细的 3D 机械钟，让我能跟着动力传递看相邻齿轮如何转动，暂停后从背面查结构。 |
-| [数据图表](prompts/data-chart.md) | 将真实数据转换成可读数、可筛选、可追溯到同源表格的交互图表 | 把我上传的每周借阅表做成可筛选图表，保留缺失值和原始单位，比较各年级。 |
-| [知识文档](prompts/document.md) | 按学习目标编写讲义、教案、观察记录或笔记，生成可阅读的文档和 Word | 给四年级写一份校园里的对称图形观察单，含示例、记录表和单独的参考答案。 |
+你可以提供原题，也可以请 AI 按教学目标出题。以数学讲解为例，AI 可以为不同题目编排[推导步骤和讲解词](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/authoring.md)。本地工具还可以自动推导形如 `ax + b = c` 的整数系数方程，或演示可拖动的垂直平分线。授课前请复核解法和答案。
 
-审稿时，把原稿和已有截图或录屏一起发给 AI。只看到最后一帧时，可以核对这一帧的标注，动作是否连贯还需要过程证据。
+绘本可以按角色选用二维分关节动画或 Blender 三维表演，也可以直接指定。绘本、数学讲解和杠杆实验支持[分段配音](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/narration.md)。可以使用已有录音，或在配好语音模型和音色的电脑上合成，已登记的本机音色可按中文名选择。学生播放时无需安装语音模型。
 
-各家 AI 可以使用的能力不同。能写代码的助手可以给完整 HTML，能生成文件的助手还可以给下载附件。插画、录音、真实浏览器验收和 Word 导出需要相应工具。先用已获准分享的材料，学生姓名等隐私信息请在粘贴前移除。
+## 离线制作工具
 
-## 可选的本地工具
+下载 HTML 文件后，用浏览器直接打开。两个工具都从空白稿开始，无需安装插件或 Python。
+
+| 下载 | 适合什么时候用 |
+| --- | --- |
+| [3D 制作台](https://github.com/sansheng986507087/courseforge-skills/raw/refs/heads/main/tools/scene-studio.html) | 输入题材，复制制作要求给 AI，把返回的场景原稿粘回来，检查模型、调整视角并导出。 |
+| [人物动作台](https://github.com/sansheng986507087/courseforge-skills/raw/refs/heads/main/tools/actor-studio.html) | 粘贴角色动作稿，用原速、半速和拖动回看检查姿势与动作衔接。 |
+
+## 安装与开发
 
 <details>
-<summary>使用 Codex 的人可以安装一个或多个 Skill</summary>
+<summary><strong>在 Codex 中安装技能</strong></summary>
 
-先添加市场，再选择需要的安装命令。
+首次使用先添加插件市场。比如只需要数学讲解，运行下面两条命令。
 
 ```sh
 codex plugin marketplace add sansheng986507087/courseforge-skills
+codex plugin add courseforge-math-tutor@courseforge
+```
+
+新建对话，输入「用 $courseforge-math-tutor 把这道题讲给六年级学生听，重点说明为什么等式两边要做同样的运算」，再附上题目。
+
+其他技能各自独立，按需选择安装命令。
+
+```sh
 codex plugin add courseforge-picture-book@courseforge
 codex plugin add courseforge-study-cards@courseforge
 codex plugin add courseforge-courseware@courseforge
-codex plugin add courseforge-math-tutor@courseforge
 codex plugin add courseforge-game@courseforge
 codex plugin add courseforge-animation@courseforge
 codex plugin add courseforge-scene-3d@courseforge
@@ -79,72 +88,70 @@ codex plugin add courseforge-data-chart@courseforge
 codex plugin add courseforge-document@courseforge
 ```
 
-仓库只发布技能、制作说明、公共播放器和配套开发工具。课稿、录音、截图和导出的作品请保存在本地，可使用已被 Git 忽略的 `work/` 目录。
+</details>
 
-新建对话，说出想做的作品即可。例如「用 $courseforge-game 做一个凑十搭桥游戏，给一年级孩子玩」。每种插件都可以独立安装。
+<details>
+<summary><strong>用 Python 校验原稿、构建离线课件</strong></summary>
+
+建议使用 Python 3.10 或更高版本。把原稿和素材放在插件目录外，使用 UTF-8 编码。以下命令在仓库根目录执行，假设原稿位于本地的 `work/` 目录。每次构建请使用新的输出文件名。
+
+以数学讲解为例，第一条命令只校验原稿，第二条生成网页。
+
+```sh
+python -B -X utf8 plugins/courseforge-math-tutor/skills/courseforge-math-tutor/scripts/build.py --check work/work.json
+python -B -X utf8 plugins/courseforge-math-tutor/skills/courseforge-math-tutor/scripts/build.py work/work.json work/lesson.html
+```
+
+数学讲解、动态课件、玩一玩、动画演示、3D 演示、数据图表和知识文档共用这套命令格式。把路径中两处 `courseforge-math-tutor` 换成对应的插件名。结构校验通过后，仍需复核内容并在浏览器实测。
+
+- **原稿格式**　[数学讲解](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/authoring.md) · [动态课件](plugins/courseforge-courseware/skills/courseforge-courseware/references/authoring.md) · [玩一玩](plugins/courseforge-game/skills/courseforge-game/references/authoring.md) · [动画演示](plugins/courseforge-animation/skills/courseforge-animation/references/authoring.md) · [轻量 3D](plugins/courseforge-scene-3d/skills/courseforge-scene-3d/references/authoring.md) · [精细 3D](plugins/courseforge-scene-3d/skills/courseforge-scene-3d/references/stage.md) · [数据图表](plugins/courseforge-data-chart/skills/courseforge-data-chart/references/authoring.md) · [知识文档](plugins/courseforge-document/skills/courseforge-document/references/authoring.md)
+- **互动模型**　[数学画板](plugins/courseforge-courseware/skills/courseforge-courseware/references/mathlab.md) · [杠杆平衡](plugins/courseforge-courseware/skills/courseforge-courseware/references/leverlab.md) · [双轨滑行](plugins/courseforge-courseware/skills/courseforge-courseware/references/sciencelab.md)
+- **学生版文档**　在知识文档构建命令末尾添加 `--student`，网页和 Word 都会移除独立答案区。另请检查题干和表格中是否透露了答案。
+
+[绘本](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/book-format.md)和[记忆卡](plugins/courseforge-study-cards/skills/courseforge-study-cards/references/deck.md)各有独立的装订脚本。绘本需要 Pillow，识字功能自动注音时还需要 Node.js。
+
+```sh
+python -m pip install Pillow
+python -B -X utf8 plugins/courseforge-picture-book/skills/courseforge-picture-book/scripts/build_book.py work/book.json work/book.html
+python -B -X utf8 plugins/courseforge-study-cards/skills/courseforge-study-cards/scripts/build_deck.py work/deck.json work/cards.html
+```
+
+制作动态绘本还可查看[画风选择](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/styles.md)、[分镜与表演](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/child-acting.md)、[角色动画](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/animation.md)和[连播验收](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/reader-checks.md)。
 
 </details>
 
 <details>
-<summary>用 Python 检查原稿或生成作品</summary>
+<summary><strong>运行仓库测试</strong></summary>
 
-用 Python 3.10 或更高版本。本地绘本装订脚本需要 Pillow，单独使用人物动作台只需浏览器。其他八类生成器只使用标准库。选择下表对应的目录，按各自文档准备 UTF-8 原稿，在对应 Skill 目录中执行命令。输出文件使用新文件名。
-
-**只检查原稿**时，数学讲解、动态课件、玩一玩、动画演示、3D 演示、数据图表和知识文档共用下面的命令。请在对应的 Skill 目录执行，不要加输出路径。
-
-```sh
-python -B -X utf8 scripts/build.py --check work.json
-```
-
-检查会按各自支持的模型核对原稿和约束，输出摘要或指出错误，不读取页面模板，也不生成课件。检查通过后仍需审阅知识内容，并在需要交付成品时实测画面、交互或打印效果。
-
-**需要生成时**，请先确认原稿属于下表链接中的模型。表格上方的选型问题用来区分教学目标，超出内置模型的题材可直接用专用说明交给 AI 设计。
-
-| 制作工具与原稿示例 | 生成命令 |
-| --- | --- |
-| [绘本](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/book-format.md) | `python scripts/build_book.py book.json lesson.html` |
-| [记忆卡](plugins/courseforge-study-cards/skills/courseforge-study-cards/references/deck.md) | `python scripts/build_deck.py deck.json lesson.html` |
-| [数学讲解](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/SKILL.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
-| [动态课件](plugins/courseforge-courseware/skills/courseforge-courseware/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
-| [玩一玩](plugins/courseforge-game/skills/courseforge-game/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
-| [动画演示](plugins/courseforge-animation/skills/courseforge-animation/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
-| [精细 3D](plugins/courseforge-scene-3d/skills/courseforge-scene-3d/references/stage.md) / [轻量 3D](plugins/courseforge-scene-3d/skills/courseforge-scene-3d/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
-| [数据图表](plugins/courseforge-data-chart/skills/courseforge-data-chart/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
-| [知识文档](plugins/courseforge-document/skills/courseforge-document/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
-
-- 需要逐步讲解一道题时，用数学讲解。按[板书编写规范](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/authoring.md)输入题目，更新条件后重做推导、提示、验算和对应的讲解。需要自由调参探究时，选择[数学画板](plugins/courseforge-courseware/skills/courseforge-courseware/references/mathlab.md)。
-- [杠杆实验](plugins/courseforge-courseware/skills/courseforge-courseware/references/leverlab.md)能把支点、挂点与读数放在同一时间线上演示，再留给学生独立验证。[摩擦实验](plugins/courseforge-courseware/skills/courseforge-courseware/references/sciencelab.md)保留双轨对照与导出。
-- 绘本里的画中线索只在读者选择后暂停。普通翻页与整本连播独立可用。数学和实验的[分段配音](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/narration.md)可使用已有录音或本机可用的语音模型，读者离线播放无需模型。
-- 儿童动态绘本可以先看[分镜和表演复查](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/child-acting.md)，再用[完整原画与逐姿势挂点](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/pose-track.md)编排换姿。验收会对照全景和手机单页。
-- 绘本支持插画、分镜与录音。可查看[画风](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/styles.md)、[角色动画](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/animation.md)和[连播验收](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/reader-checks.md)。浏览器无法启动内嵌朗读时，动画会静音继续，建议用 Chrome 或 Edge 打开离线有声书。
-- [记忆卡](plugins/courseforge-study-cards/skills/courseforge-study-cards/references/authoring-review.md)会保留答案与复习记录。为不同作品设置不同的 ID，检查保存在本机的答题和阅读记录。
-- 知识文档需要学生版时，在生成命令末尾加 `--student`，阅读页和 Word 均移除独立答案区。单独复核正文、表格和提示，避免答案写在题干里。
-- 导出前核对插画元数据、原稿引用、答案及个人信息。
-
-</details>
-
-## 开发与验证
-
-只改 Skill、暂不生成课件时，在仓库根目录用 Python 和 Node.js 运行以下检查。它们核对说明、插件清单、原稿校验和计算规则，不构建作品。
+在仓库根目录使用 Python 和 Node.js 运行以下检查，核对说明链接、插件清单、发布内容、原稿校验和计算规则。
 
 ```sh
 python -B -X utf8 -m unittest tests.test_ai_guides tests.test_distribution tests.test_public_skill_packages tests.test_skill_preflight tests.test_inquiry_game_rules tests.test_spatial_contracts tests.test_chart_document_rules
 ```
 
-完整测试会构建临时作品，使用 Python、Pillow 和 Node.js。浏览器验收还需要本机 Chrome 以及 Playwright 的 Chromium 和 WebKit。在 PowerShell 中按需运行以下命令。
+完整测试会在临时目录构建课件。浏览器测试还需要本机 Chrome，以及 Playwright 的 Chromium 和 WebKit。
 
-```powershell
-python -m pip install Pillow
-python -B -X utf8 -m unittest discover -s tests -v
-
-python -m pip install playwright
+```sh
+python -m pip install Pillow playwright
 python -m playwright install chromium webkit
-$env:TEST_COURSEFORGE = '1'
 python -B -X utf8 -m unittest discover -s tests -v
 ```
 
-其他命令行环境可设置环境变量 `TEST_COURSEFORGE=1` 后运行同一套测试。查看[动态绘本验收](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/reader-checks.md)或[记忆卡验收](plugins/courseforge-study-cards/skills/courseforge-study-cards/SKILL.md)了解单件作品的检查方法。
+要包含浏览器交互验收，请在运行最后一条命令前设置环境变量 `TEST_COURSEFORGE=1`。在 macOS 或 Linux 使用 `export TEST_COURSEFORGE=1`，在 PowerShell 使用 `$env:TEST_COURSEFORGE = '1'`。
 
-## 随附组件
+</details>
 
-浏览器端的动作时间轴由本项目实现。第三方组件保留各自的声明和许可，包括 [StPageFlip](plugins/courseforge-picture-book/skills/courseforge-picture-book/assets/THIRD_PARTY_NOTICES.txt)、[Three.js](plugins/courseforge-picture-book/skills/courseforge-picture-book/assets/motion/THREE-LICENSE.txt) 和 [React](plugins/courseforge-study-cards/skills/courseforge-study-cards/assets/react-license.txt)。
+## 仓库内容
+
+[通用制作说明](AI.md)和[九份专项说明](prompts/)适合直接交给 AI。[插件目录](plugins/)包含技能、生成脚本、公共播放器和必要的公共数据。[工具目录](tools/)提供离线制作台。
+
+仓库不收录生成的课件、学生记录或个人素材。课稿、图片、录音和成品可保存在本地 `work/` 目录，Git 默认忽略该目录。
+
+<details>
+<summary>第三方组件与许可说明</summary>
+
+- 绘本与复习卡　[StPageFlip](plugins/courseforge-picture-book/skills/courseforge-picture-book/assets/THIRD_PARTY_NOTICES.txt) · [Three.js](plugins/courseforge-picture-book/skills/courseforge-picture-book/assets/motion/THREE-LICENSE.txt) · [React](plugins/courseforge-study-cards/skills/courseforge-study-cards/assets/react-license.txt)
+- 识字与笔顺　[Hanzi Writer](plugins/courseforge-picture-book/skills/courseforge-picture-book/assets/literacy/hanzi-writer.LICENSE) · [pinyin-pro](plugins/courseforge-picture-book/skills/courseforge-picture-book/assets/literacy/pinyin-pro.LICENSE) · [文鼎公共授权书](plugins/courseforge-picture-book/skills/courseforge-picture-book/assets/literacy/ARPHICPL.TXT)
+- 数学与实验　[JSXGraph](plugins/courseforge-courseware/skills/courseforge-courseware/assets/mathlab/vendor/LICENSE.MIT) · [Matter.js](plugins/courseforge-courseware/skills/courseforge-courseware/assets/sciencelab/MATTER-LICENSE.txt)
+
+</details>
