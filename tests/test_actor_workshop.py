@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -18,6 +19,7 @@ with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
     from compile_motion import MotionBook
     from mesh_asset import parse, performance
     from pack_actor import bundle
+    from render_posters import plan
 
 
 def coordinates():
@@ -121,6 +123,21 @@ class GeneratedSkin(unittest.TestCase):
             self.sidecar.write_text(json.dumps({**cfg, **bad}), encoding="utf-8")
             with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "GLB"):
                 two_pages(self.root, "out/actor.model3d.json")
+
+    def test_posters_for_shared_glb_timeline(self):
+        self.run_cli()
+        actor = dict(id="x", at=[480, 280], model3d="out/actor.model3d.json")
+        left = dict(actors=[actor], size=[960, 360], duration_ms=700, spread=True, narrowFocus=["x"])
+        pages = [dict(id="one", text="", image="left.png", motion=left),
+                 dict(id="two", text="", image="right.png", motion=dict(continues="one", duration_ms=700))]
+        args = SimpleNamespace(source=self.root / "book.json", page=["two"], replace=True)
+        args.source.write_text(json.dumps(dict(cover="cover.png", pages=pages)), encoding="utf8")
+        _, targets = plan(args)
+        self.assertEqual(list(targets), [(self.root / "right.png").resolve()])
+        self.assertEqual(next(iter(targets.values()))["scene"]["elapsed"], 700)
+        args.source.write_text(json.dumps(dict(cover="right.png", pages=pages)), encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "输出不能覆盖封面"):
+            plan(args)
 
     def test_prevent_double_motion_and_unbound_hands(self):
         self.run_cli()

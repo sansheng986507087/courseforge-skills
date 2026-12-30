@@ -1,6 +1,6 @@
 {
   "name": "courseforge-picture-book",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "制作离线翻页绘本，为每个角色设计动作。支持浏览器原生二维表演、三维蒙皮、分镜检查、朗读字幕和互动练习，无需 Blender。",
   "author": {
     "name": "sansheng986507087"

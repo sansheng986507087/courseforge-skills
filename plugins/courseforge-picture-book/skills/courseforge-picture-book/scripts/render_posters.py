@@ -54,7 +54,8 @@ def plan(args):
         targets[out] = compiler.pages[-1]
     compiler.payload()
     check(targets and (not args.page or set(args.page) <= seen), "未找到指定的动画页")
-    if any(p in targets for p, _ in compiler.files) or (src.parent / book["cover"]).resolve() in targets:
+    # Both (path, audio) and (path, "performance", clip) cache keys start with the asset path.
+    if any(p in targets for p, *_ in compiler.files) or (src.parent / book["cover"]).resolve() in targets:
         raise ValueError("输出不能覆盖封面、分层素材或背景")
     for entry in book["pages"]:
         activity = entry.get("activity", {})
