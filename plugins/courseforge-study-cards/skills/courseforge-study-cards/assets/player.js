@@ -2,6 +2,39 @@ const studyIntervals = [1, 2, 4, 7, 15, 30];
 const dayMilliseconds = 864e5;
 const roundSizes = [10, 20, 30];
 const normalizeAnswer = (value) => value.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+// Local files may have independent storage. Restore a book's wrong-character
+// list from an explicit learner export without replacing any unrelated progress.
+function LiteracyImport({ id, cards, onReview }) {
+  const [msg, setMsg] = React.useState("");
+  const file = React.useRef(null);
+  async function read(event) {
+    const input = event.currentTarget;
+    const item = input.files?.[0];
+    input.value = "";
+    if (!item) return;
+    if (item.size > 65536) return setMsg("请选绘本导出的错字 JSON，小于 64 KB。");
+    try {
+      const data = JSON.parse(await item.text());
+      if (data?.version !== 1 || data.id !== id)
+        return setMsg("这份记录与本课不匹配，请从对应的绘本导出。");
+      const known = new Set(cards.map(c => c.hanzi));
+      if (!Array.isArray(data.review) || data.review.length > 20 ||
+          data.review.some(c => typeof c !== "string" || !known.has(c)))
+        return setMsg("错字列表无效或超出本课范围。");
+      const review = new Set(data.review);
+      if (!review.size) return setMsg("这次没有错字，可以直接练习全部卡片。");
+      onReview(cards.filter(c => review.has(c.hanzi)));
+    } catch {
+      setMsg("无法读取记录，请选绘本导出的错字 JSON。");
+    }
+  }
+  return React.createElement("div", {className:"study-import"},
+    React.createElement("input",{ref:file, id:"study-wrong-data", type:"file", hidden:true,
+      accept:".json,application/json", onChange:read}),
+    React.createElement("button",{type:"button",id:"study-import", onClick:()=>file.current.click()},
+      "导入绘本错字"),
+    React.createElement("p",{role:"status"},msg || "选取绘本导出的错字文件，优先复习写错的字。"));
+}
 function CoursePage({ content, api }) {
   const { title, cards } = content.studyDeck;
   const [progress, setProgress] = React.useState(() => {
@@ -34,6 +67,13 @@ function CoursePage({ content, api }) {
   function save(nextProgress) {
     setProgress(nextProgress);
     api.saveState({ studyProgress: [...nextProgress] });
+  }
+  function importReview(selected) {
+    const updated = new Map(progress);
+    for (const card of selected) updated.set(card.id, {level:0, due:0});
+    save(updated);
+    showFront();
+    setRound({cards:selected.slice(0,roundSize),index:0,results:new Map(),baseline:updated,practice:false});
   }
   function showFront() {
     setFlipped(false);
@@ -116,7 +156,10 @@ function CoursePage({ content, api }) {
     const reviewCards = finished ? round.cards.filter((card) => round.results.get(card.id) === false) : [];
     const remaining = finished ? next.filter((card) => !round.results.has(card.id)) : next;
     const preview = !finished && (remaining[0] ?? cards[0]);
-    return /* @__PURE__ */ React.createElement("main", { className: "study-shell study-overview" }, /* @__PURE__ */ React.createElement("div", { className: "study-overview-details" }, /* @__PURE__ */ React.createElement("div", { className: "study-header" }, /* @__PURE__ */ React.createElement("p", { className: "study-tag" }, cards.length, " 张记忆卡"), /* @__PURE__ */ React.createElement("h1", { id: "study-home-title" }, finished ? "本轮结束" : title), finished && /* @__PURE__ */ React.createElement("p", { id: "study-summary" }, "标为已掌握 ", round.cards.length - reviewCards.length, " 张，需复习 ", reviewCards.length, " 张")), stats, !finished && !next.length && Number.isFinite(nextDue) && /* @__PURE__ */ React.createElement("p", null, "下次复习：", new Date(nextDue).toLocaleDateString("zh-CN")), !finished && cards.length > 10 && /* @__PURE__ */ React.createElement("fieldset", { className: "study-size" }, /* @__PURE__ */ React.createElement("legend", null, "每轮张数"), roundSizes.filter((size) => size < cards.length || size === roundSizes.find((candidate) => candidate >= cards.length)).map((size) => /* @__PURE__ */ React.createElement("button", { key: size, type: "button", "aria-pressed": roundSize === size, onClick: () => setRoundSize(size) }, size, " 张")))), /* @__PURE__ */ React.createElement("div", { className: "study-preview-area" }, preview && /* @__PURE__ */ React.createElement("div", { className: "study-preview-stack" }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("main", { className: "study-shell study-overview" }, /* @__PURE__ */ React.createElement("div", { className: "study-overview-details" }, /* @__PURE__ */ React.createElement("div", { className: "study-header" }, /* @__PURE__ */ React.createElement("p", { className: "study-tag" }, cards.length, " 张记忆卡"), /* @__PURE__ */ React.createElement("h1", { id: "study-home-title" }, finished ? "本轮结束" : title), finished && /* @__PURE__ */ React.createElement("p", { id: "study-summary" }, "标为已掌握 ", round.cards.length - reviewCards.length, " 张，需复习 ", reviewCards.length, " 张")), stats,
+      !finished && content.studyDeck.literacyId && React.createElement(LiteracyImport,
+        {id:content.studyDeck.literacyId, cards, onReview:importReview}),
+      !finished && !next.length && Number.isFinite(nextDue) && /* @__PURE__ */ React.createElement("p", null, "下次复习：", new Date(nextDue).toLocaleDateString("zh-CN")), !finished && cards.length > 10 && /* @__PURE__ */ React.createElement("fieldset", { className: "study-size" }, /* @__PURE__ */ React.createElement("legend", null, "每轮张数"), roundSizes.filter((size) => size < cards.length || size === roundSizes.find((candidate) => candidate >= cards.length)).map((size) => /* @__PURE__ */ React.createElement("button", { key: size, type: "button", "aria-pressed": roundSize === size, onClick: () => setRoundSize(size) }, size, " 张")))), /* @__PURE__ */ React.createElement("div", { className: "study-preview-area" }, preview && /* @__PURE__ */ React.createElement("div", { className: "study-preview-stack" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         id: "study-preview",

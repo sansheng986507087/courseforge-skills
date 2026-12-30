@@ -9,16 +9,12 @@
 3. 准备干净的场景、角色、独立活动的道具和必要的前景。先按[角色表演](character-motion.md)选择连续关节、三维蒙皮或充分绘制的[逐帧原画](pose-track.md)。每幅原画保留统一的脚底支点和相应的手部挂点。分件骨架要给肩颈和肘部留出遮挡余量。已有成熟模型时保留其自然表演。
 4. 按下面格式写动作，先测最难的交接或抓取。需要配音时先取得实际录音和时间标记。生成完整备用插画，再使用技能原有的 `build_book.py` 命令。
 
-## 能直接试演的例子
+## 双人交接的动作片段
 
-先准备一幅封面 `封面.png`。下面是一页双人协作的最小书稿。为了让例子容易试验，页面使用默认骨架和纯色道具，制作正式作品时按画风替换部件和布景。保存为 `book.json`。
+将 `motionLibrary` 合并到自己的角色库，将 `pages[0].motion` 放入需要交接的正文页。下例只演示默认骨架、纯色道具和十个动作之间的时序。按实际的手部位置、道具尺寸、角色距离和停顿调整抓点与时刻。书名、正文、插画和页面信息按[书稿格式](book-format.md)填写。
 
 ```json
 {
-  "id": "gift-relay",
-  "title": "接稳啦",
-  "cover": "封面.png",
-  "aspectRatio": 1.3333333333333333,
   "motionLibrary": {
     "actors": {
       "sender": {"rig":"biped", "palette":{"accent":"#3b775d"}},
@@ -29,11 +25,6 @@
     }
   },
   "pages": [{
-    "id": "relay",
-    "title": "接稳啦",
-    "text": "两只小手把盒子稳稳地接住了。",
-    "image": "插画/接稳啦.webp",
-    "alt": "两个伙伴面对面传递绿色礼盒。",
     "motion": {
       "version":2, "duration_ms":9000, "paper":"#eee0c4", "poster_ms":5830,
       "actors":[
@@ -118,7 +109,7 @@
 
 给现有插画配音时，动作稿只写 `audio` 和 `track` 即可，阅读器保留原页插画。这类页无需另生成备用图。无声时在页的动作稿中写 `duration_ms` 和数字毫秒 `cue`。有声时写 `"audio":"配音/p1.wav", "track":"配音/p1.json"`。可用 WAV、MP3、OGG、M4A，优先选择本地浏览器可解码的格式。计时 JSON 含 `text`、`duration` 和 `words`。例如 `{"text":"嘿，嘿！","duration":1600,"words":[{"text":"嘿","ms":130},{"text":"嘿","ms":820}]}`。起止位置可省略，提供时使用 UTF-16 下标，含头不含尾。顺序、正文和录音必须一致。可用 `lines` 按原文分句，合并后要与删去换行的原文逐字一致。默认分句模式缺少词标记时显示全文。使用 `spoken` 时缺少标记会隐藏正文，需先校准每个发音区间。
 
-数字 800 表示第 800 毫秒，字符串 `"抓住"` 表示第一次读到它，`{"word":"嘿","nth":2,"offset_ms":-210}` 表示第二个“嘿”前 210 毫秒，`until` 也使用这一规则。欧拉提前注册动作，第二版在指定时刻才开始执行。用接触帧对齐关键声音，伸手要提前。旧试验稿的 `version:1` 只作兼容读取。
+数字 800 表示第 800 毫秒，字符串 `"抓住"` 表示第一次读到它，`{"word":"嘿","nth":2,"offset_ms":-210}` 表示第二个“嘿”前 210 毫秒，`until` 也使用这一规则。本地时间轴按动作稿标记调度，第二版从指定时刻开始执行。用接触帧对齐关键声音，伸手要提前。旧试验稿的 `version:1` 只作兼容读取。
 
 ## 跨页联动场景
 
@@ -136,28 +127,28 @@
 ```json
 {
   "pages": [
-    {"id":"cross", "title":"过桥", "text":"小狐狸抱起伞，往桥那头走去。", "image":"插画/过桥-左.webp", "alt":"小狐狸抱着伞走上木桥。",
-     "motion":{"version":2, "spread":true, "duration_ms":5200, "background":"插画/河边全景.webp",
-       "actors":[{"id":"fox","at":[360,860],"scale":1.3}],
-       "props":[{"id":"umbrella","at":[560,820],"fill":"#c8493b","size":[40,150],"radius":18,"grips":[[0,-40]]}],
+    {"id":"cross",
+     "motion":{"version":2, "spread":true, "duration_ms":5200, "background":"插画/全景.webp",
+       "actors":[{"id":"actor","at":[360,860],"scale":1.3}],
+       "props":[{"id":"prop","at":[560,820],"fill":"#c8493b","size":[40,150],"radius":18,"grips":[[0,-40]]}],
        "actions":[
-         {"action":"walkTo","actor":"fox","to":[470,860],"cue":0,"duration_ms":900},
-         {"action":"grab","actor":"fox","target":"umbrella","hands":1,"cue":950,"duration_ms":600},
-         {"action":"lift","actor":"fox","target":"umbrella","offset":[60,-170],"cue":1600,"duration_ms":700},
-         {"action":"carry","actor":"fox","to":[1760,860],"cue":2400,"duration_ms":2700}
+         {"action":"walkTo","actor":"actor","to":[470,860],"cue":0,"duration_ms":900},
+         {"action":"grab","actor":"actor","target":"prop","hands":1,"cue":950,"duration_ms":600},
+         {"action":"lift","actor":"actor","target":"prop","offset":[60,-170],"cue":1600,"duration_ms":700},
+         {"action":"carry","actor":"actor","to":[1760,860],"cue":2400,"duration_ms":2700}
        ]}},
-    {"id":"arrive", "title":"到了", "text":"桥那头，小兔正等着它。", "image":"插画/过桥-右.webp", "alt":"小狐狸把伞递给小兔。",
+    {"id":"arrive",
      "motion":{"version":2, "continues":"cross", "duration_ms":4200,
        "actions":[
-         {"action":"carry","actor":"fox","to":[2300,860],"cue":0,"duration_ms":1800},
-         {"action":"place","actor":"fox","target":"umbrella","to":[2420,820],"cue":1900,"duration_ms":800},
-         {"action":"wave","actor":"fox","cue":2900,"duration_ms":1100}
+         {"action":"carry","actor":"actor","to":[2300,860],"cue":0,"duration_ms":1800},
+         {"action":"place","actor":"actor","target":"prop","to":[2420,820],"cue":1900,"duration_ms":800},
+         {"action":"wave","actor":"actor","cue":2900,"duration_ms":1100}
        ]}}
   ]
 }
 ```
 
-这是两个页面条目，放进完整书稿的 `pages` 并保证左页位于奇数页。左页末尾狐狸已走过书脊、手里拿着伞，右页从这里接着走。右页要换场景或人物时，不写 `continues`，按普通动画页处理。
+将片段中的标识和动作合并到现有的左右页，补全各页正文和插画，并保证左页位于奇数页。左页末尾角色已经带着道具走过书脊，右页继承相同的姿态和持物关系。右页要换场景或人物时，不写 `continues`，按普通动画页处理。
 
 ## 制作命令
 
@@ -170,6 +161,8 @@
 - `MOM_SOFT`（默认）：**温柔睡前妈妈** — 柔和温润、语速舒缓，适合睡前故事与抒情绘本。
 - `MOM_CLEAR`：**知性陪读妈妈** — 清亮圆润、吐字利落，适合日间陪读与科普绘本。
 - 其他本机已安装参考音色（如 `F3`、`F2`、`M2`、`F1` 或自定义 `<名>.wav` + `<名>.txt`）可通过 `--list-voices` 查看。
+
+已有朗读录音时，把每页的 16 位 PCM WAV 按页 ID 命名，放在独立目录。用 `python scripts/narrate.py 书稿/book.json 书稿/配音 --recordings 书稿/录音 --all-pages` 保留原声，并根据发声区间与文字长度估算词级标记。正文要与原声一致，逐页抽听后校准关键动作时刻。
 
 也可在 `book.json` 顶层或单页写入可选的 `"narrationVoice": "MOM_CLEAR"` 作为该书/该页默认音色；命令行 `--voice` 优先级最高。本机模式复用 `COURSEFORGE_TTS_HOME`（缺省为 `VOICE_CAPTION_HOME` 或 `~/.local/share/voice-caption-video`）中的本地 Qwen3-TTS Base 与参考音色，全程离线，不隐式请求在线服务。默认优先为带 `motion` 的页面配音（可用 `--all-pages` 朗读全书，或 `--page p1` 指定页），已有输出需换新目录或明确加 `--replace`。
 

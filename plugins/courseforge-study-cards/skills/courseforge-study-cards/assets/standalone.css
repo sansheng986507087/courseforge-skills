@@ -75,3 +75,15 @@ body:has(#storage-status:not(:empty)) { overflow-y: auto; }
   .study-session { grid-template-rows: auto minmax(310px, 1fr) auto; }
   .study-card, .study-stack { min-block-size: 295px; }
 }
+
+.study-import { display:flex; gap:10px; align-items:center; background:var(--tint);
+  border-radius:12px; padding:10px 12px; text-align:left; }
+.study-import p { font-size:13px; line-height:1.5; color:var(--quiet) }
+.study-import #study-import { flex-shrink:0; padding:8px 10px; background:var(--paper); color:var(--accent);
+  font-size:14px; border:1px solid var(--line); border-radius:9px; cursor:pointer; min-height:44px }
+.study-import #study-import:hover { border-color:var(--accent) }
+.study-import input[hidden] { display:none }
+.study-shell:has(.study-import) { min-height:100dvh; height:auto; overflow:visible }
+body:has(.study-import) { overflow-y:auto }
+.study-shell:has(.study-import) .study-preview-area { min-height:180px }
+#study-preview-prompt, #study-prompt { white-space:pre-line }

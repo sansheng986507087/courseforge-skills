@@ -51,6 +51,8 @@ button:disabled{opacity:.35;cursor:default}
 .caption-left,.caption-right{width:43%;top:50%;bottom:auto;transform:translateY(-50%)}
 .caption-right{left:auto;right:7%}
 .cover-title{position:absolute;top:7%;left:7%;width:86%;margin:0;color:#fff;text-align:center;font-size:8cqw;line-height:1.4;font-weight:700;text-shadow:0 2px 4px #243529b3,-1px -1px 0 #24352970,1px 1px 0 #24352970;overflow-wrap:anywhere}
+/* If the cover art already contains the title, keep only an accessible heading. */
+.cover-title.embedded-title{width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .turn-controls{position:absolute;inset:0;pointer-events:none}
 .turn-button{position:absolute;top:50%;transform:translateY(-50%);pointer-events:auto;width:44px;height:60px;padding:0;border:0;background:var(--reader-surface);border-radius:20px;font-size:34px;line-height:1;color:var(--reader-muted)}
 .previous{left:10px}.next{right:10px}

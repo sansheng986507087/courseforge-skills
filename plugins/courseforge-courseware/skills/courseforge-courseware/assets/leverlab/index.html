@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{DIGEST}}'; style-src 'sha256-{{STYLEHASH}}'; media-src data:; base-uri 'none'; form-action 'none'">
+<title>{{TITLE}} · 科学实验台</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" class="sprites">
+ <symbol id="speak" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19"/></symbol>
+ <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM16 9L22 15M16 15L22 9"/></symbol>
+ <symbol id="repeat" viewBox="0 0 24 24"><path d="M4 11A8 8 0 1 1 6 18M4 4V11H11"/></symbol>
+ <symbol id="triangle" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5 4Q5 1 8 3L21 11Q22 12 21 13L8 21Q5 23 5 20Z"/></symbol>
+ <symbol id="bars" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5V19M17 5V19"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M5 3H20V21H5Q3 21 3 19V5Q3 3 5 3ZM8 3V21M11 8H17M11 12H15"/></symbol>
+</svg>
+<main>
+<header>
+ <div class="brand"><svg viewBox="0 0 46 42" width="44" aria-hidden="true">
+ <path d="M23 16L35 38H11Z" fill="#0e7168"/><path d="M4 21L42 9" stroke="#133e43" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="23" cy="15" r="5" fill="#edb651" stroke="#fffcf2" stroke-width="2"/>
+ <rect x="1" y="5" width="12" height="12" rx="3" fill="#dd6539" transform="rotate(-17 7 11)"/></svg>科学实验台 <span id="grade"></span></div>
+ <nav id="modes" aria-label="实验模式"><button id="guide">分步讲解</button><button id="free">自由实验</button></nav>
+ <a href="#notes" id="logLink"><svg><use href="#book"/></svg><span>记录</span><strong id="count">0</strong></a>
+</header>
+<section class="intro"><div><h1>{{TITLE}}</h1><p id="lead"></p></div><div class="units">每个砝码重 <b>1 牛</b>　每格长 <b>1 厘米</b></div></section>
+<div class="layout">
+ <article>
+  <div id="score">
+   <div id="measureL" class="meter warm"><span>左边</span><strong id="valL"></strong></div>
+   <div id="judge"><b id="state"></b><span>水平时的力矩 · 牛·厘米</span></div>
+   <div id="measureR" class="meter cool"><span>右边</span><strong id="valR"></strong></div>
+  </div>
+  <svg id="stage" viewBox="0 0 820 392" role="group" aria-label="双臂杠杆，可拖动左右砝码或点选刻度孔"></svg>
+  <section id="player">
+   <div id="caption"></div>
+   <div class="row">
+    <button id="play" class="primary"><svg><use href="#triangle"/></svg><span>听讲解</span></button>
+    <button id="reset" class="round" aria-label="从头重播" title="从头重播"><svg><use href="#repeat"/></svg></button>
+    <input id="seek" type="range" min="0" step="1" value="0" aria-label="讲解进度">
+    <div class="time"><b id="now"></b><em> / </em><span id="total"></span></div>
+    <button id="rate" aria-label="切换播放速度">1×</button>
+    <button id="speaker" class="round" title="关闭声音" aria-label="关闭声音"><svg><use href="#speak"/></svg></button>
+   </div>
+   <nav id="steps" aria-label="跳转到指定步骤"></nav>
+  </section>
+  <section id="lab" hidden>
+   <p>拖砝码或点挂孔改变位置，也可以用下方按钮调节。</p>
+   <div id="steppers"></div>
+  </section>
+ </article>
+ <aside>
+   <section id="prediction">
+    <h3><i>?</i>先猜一猜</h3><h2 id="question"></h2>
+    <div id="choices"></div>
+    <p id="feedback" role="status">选一个结果，再看演示验证。</p>
+    <button class="link" id="verify">直接看这一步 <span>→</span></button>
+   </section>
+   <section id="challenge" hidden>
+    <h3><i>✓</i>平衡挑战</h3><h2 id="target"></h2>
+    <p id="hint"></p>
+    <button id="attempt" class="link">摆好挑战条件 <span>→</span></button>
+    <div id="baseline" hidden><p id="contrast"></p><button id="restore">还原对照</button><button id="clearBase">清除对照</button></div>
+    <button id="save" class="primary">记下这次实验</button><button id="initial">恢复初始挂法</button>
+    <p id="toast" role="status"></p>
+   </section>
+   <button id="switch" class="primary">自己动手试试　→</button>
+ </aside>
+</div>
+<section id="notes">
+ <div class="notehead"><h2>实验记录</h2><button id="csv">导出 CSV</button><button id="clear">清空</button></div>
+ <p id="empty">在自由实验中记下两种挂法，再选择一条作对照。</p>
+ <div id="records"></div>
+</section>
+<footer><strong>模拟说明</strong>　忽略摩擦和挂钩重量，均匀杠杆的重心落在支点上。每侧的水平力矩等于该侧总重乘以挂点到支点的距离。斜度和演示时长只用来提示转动方向，不表示实测角度或时间。记录保存在本页，关闭前可导出。</footer>
+<audio id="voice" preload="auto"></audio>
+</main>
+<script id="plan" type="application/json">{{DATA}}</script>
+<script>{{CODE}}</script>
+</body>
+</html>

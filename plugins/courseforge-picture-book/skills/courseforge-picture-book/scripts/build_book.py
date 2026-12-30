@@ -108,6 +108,10 @@ def read_book(path):
         raise ValueError("书稿应为对象")
     book = {key: field(source, key, "书稿") for key in ("id", "title")}
     book["cover"], book["coverAspectRatio"] = load_image(path.parent, field(source, "cover", "书稿"))
+    if "coverHasTitle" in source:
+        if type(source["coverHasTitle"]) is not bool:
+            raise ValueError("coverHasTitle 需要布尔值")
+        book["coverHasTitle"] = source["coverHasTitle"]
     pages = source.get("pages")
     if not isinstance(pages, list) or not pages:
         raise ValueError("pages 至少要有一页正文")
@@ -162,6 +166,11 @@ def read_book(path):
                     record["scene"]["quality"] = "lite"
         if "playback" in source:
             book["motion"]["playback"] = options
+    if "trail" in source:
+        trail = companion("trail").compile_trail(source["trail"], book, companion("compile_motion").locate)
+        book["motion"]["trail"] = trail
+    if "literacy" in source:
+        book["literacy"] = companion("literacy").compile_lesson(source["literacy"], book)
     return book
 
 
@@ -179,6 +188,10 @@ def render(book, canvas_art=None):
     if any("activity" in page for page in book["pages"]):
         helpers = "<script>" + asset("activities.js") + "</script>"
         styles += "\n" + asset("activities.css")
+    if "literacy" in book:
+        lesson_code, lesson_styles = companion("literacy").player_assets()
+        helpers += lesson_code
+        styles += "\n" + lesson_styles
     if motion:
         book = {k: v for k, v in book.items() if k != "motion"}
         motion = {**motion, "ids": [page["id"] for page in book["pages"]]}
@@ -188,6 +201,9 @@ def render(book, canvas_art=None):
         code = "/* " + asset("motion/NOTICE.txt") + " */\n"
         if blobs:
             code += "/* " + asset("motion/THREE-LICENSE.txt") + " */\n"
+        if "trail" in motion:
+            code += asset("motion/trail.js") + "\n"
+            styles += "\n" + asset("motion/trail.css")
         code += stage_source(motion, canvas_art) + "\n" + asset("motion/reader-motion.js")
         if "</script" in code.lower():
             raise ValueError("动画运行库不应含脚本结束标签")
@@ -231,11 +247,27 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("--canvas-art", type=Path, help="可选，仅使用作者已审阅的本地二维绘图 JS")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--deck-json", type=Path, help="同时生成用于记忆卡 Skill 的识字卡组原稿")
     args = parser.parse_args()
     if args.output.suffix.lower() != ".html" or args.output.resolve() == args.source.resolve():
         parser.error("成品路径应为独立的 .html 文件")
-    document = render(read_book(args.source), args.canvas_art)
+    book = read_book(args.source)
+    deck = args.deck_json
+    if deck:
+        if "literacy" not in book or deck.suffix.lower() != ".json":
+            parser.error("--deck-json 需要含 literacy 的书稿和新的 .json 文件路径")
+        if deck.exists() or deck.is_symlink():
+            parser.error("卡组原稿已存在，请指定新路径")
+        cards = companion("literacy").deck_from_lesson(book["literacy"])
+    document = render(book, args.canvas_art)
     write_new(args.output, document)
+    if deck:
+        try:
+            write_new(deck, json.dumps(cards, ensure_ascii=False, indent=2) + "\n")
+        except BaseException:
+            args.output.unlink(missing_ok=True)
+            raise
+        print(deck.resolve())
     print(args.output.resolve())
 
 

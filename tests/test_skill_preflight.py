@@ -1,4 +1,4 @@
-"""Check the six authoring tools directly, without producing or opening lessons."""
+"""Check the authoring tools directly, without producing or opening lessons."""
 import json
 from pathlib import Path
 import re
@@ -7,7 +7,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-KINDS = ("courseware", "game", "animation", "scene-3d", "data-chart", "document")
+KINDS = ("math-tutor", "courseware", "game", "animation", "scene-3d", "data-chart", "document")
 
 # The actual CLI runs in a child process so its audit hook cannot affect other
 # tests. Supply the existing manual's JSON in memory. Never write a draft.
@@ -55,10 +55,18 @@ def skill(kind):
 
 
 def examples(kind):
+    if kind == "math-tutor":
+        # The public package describes a schema and ships no bound lessons.
+        yield json.dumps(dict(id="check", title="T", lessons=[
+            dict(id="item", kind="linear", a=-2, b=0, c=1)
+        ]))
+        return
     manual = (skill(kind) / "references/authoring.md").read_text(encoding="utf-8")
     for block in re.findall(r"```json\s*\n(.*?)\n```", manual, re.S):
         data = json.loads(block)
-        if isinstance(data, dict) and {"id", "title"} <= data.keys():
+        if kind == "courseware" and "ranges" in data:
+            yield json.dumps(dict(data, id=data["model"], title="T", lead="Q"))
+        elif isinstance(data, dict) and {"id", "title"} <= data.keys():
             yield block.strip()
 
 

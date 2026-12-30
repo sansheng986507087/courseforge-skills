@@ -1210,8 +1210,9 @@ const StageArt=(()=>{
       object(p,(z,paint)=>{if((p.model.z||0)+z>above)paint()});
       return c.getImageData(0,0,1,1).data[3]/255;
     };
-    return (ms,clips,source=scene,single=false)=>{
+    return (ms,clips,source=scene,single=false,trail=null)=>{
       const world=Rig.sample(source,clips,ms),list=[];
+      if(trail?.guided())world.guided=true;
       const left=single&&scene.view?viewLeft(scene,world):X0;
       // A sought frame and a newly opened spread must start with the same
       // drawing state. Deferred canvas paths otherwise leave subpixel seams.
@@ -1244,6 +1245,7 @@ const StageArt=(()=>{
         c.save();
         try{CanvasArt.draw(c,world,source)}finally{c.restore()}
       }
+      if(world.guided)trail?.ink(c,source.id,ms);
       return world;
     };
   }

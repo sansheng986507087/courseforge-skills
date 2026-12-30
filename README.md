@@ -18,7 +18,7 @@
 
 ```text
 先读我的要求和资料。如果我只要选型、审稿或改规则，就在这一步停下。需要成品时，缺少主题才问“让谁学会什么”。我没有指定形式时，看学生最后要完成哪件事。
-读故事选绘本，记牢后隔天再练选记忆卡。亲手改一个条件再对照选动态课件，按规则找出可行解选玩一玩，回看关键瞬间选动画演示，换个角度查结构选 3D 演示，从已有记录判断差异选数据图表，需要填写、授课或批改选知识文档。
+读故事选绘本，记牢后隔天再练选记忆卡。逐步推导一道数学题选数学讲解，亲手改一个条件再对照选动态课件，按规则找出可行解选玩一玩，回看关键瞬间选动画演示，换个角度查结构选 3D 演示，从已有记录判断差异选数据图表，需要填写、授课或批改选知识文档。
 让操作和反馈体现这个知识点。模型给出改变前后的量，游戏让学生看出差在哪儿，动画停得准，3D 换视角后结构仍一致，图表说清单位和筛选口径，文档让目标对应到能检查的作答。
 交互作品请做成离线单文件 HTML，内嵌样式、脚本和素材。电脑和手机都能用，操作有反馈，有复位或重播。数据、公式和图形保持一致。讲义请给可编辑 Word 或可直接复制的完整正文，答案分开。
 能生成附件就直接给文件。只能发文字时，请将全部 HTML 放进一个完整的代码块，说明用纯文本以 UTF-8 另存为 index.html。不要只列方案。不能运行或无法配音时说明限制，给出两步检查方法。不要虚构数据或测试结果。
@@ -49,7 +49,8 @@
 | --- | --- | --- |
 | [绘本](prompts/picture-book.md) | 把原创故事做成有封面、跨页插图、朗读或角色表演的翻页绘本 | 给 5 岁孩子讲小刺猬第一次去寄信的故事，我想要水彩动画，故事细节你来安排。 |
 | [记忆卡](prompts/study-cards.md) | 把一个知识难点拆成能作答、看解析、标记掌握度和复练的卡组 | 给三年级做 8 张长度单位换算记忆卡，练习厘米、分米和米，做错的题可以再来。 |
-| [动态课件](prompts/courseware.md) | 通过操作变量、比较读数与复位，观察数学或科学模型中的变化 | 做一节互动课，让五年级学生改变平行四边形的底、高和倾斜程度，比较面积。 |
+| [数学讲解](prompts/math-tutor.md) | 从题干到动态板书、分步推导、重听、验证与追问 | 按我给的题讲清等式两边为什么要做同样的运算，再代回验算。 |
+| [动态课件](prompts/courseware.md) | 做可变条件的数学画板或科学实验，可跟讲解观察、自己操作再对照 | 做一节杠杆平衡实验，先猜哪边沉，再移动挂点验证。 |
 | [玩一玩](prompts/game.md) | 围绕知识目标设计能直接操作、反馈原因、过关和重新挑战的小游戏 | 做一个一年级凑十小游戏，用不同长度的木板把桥补到十格，支持拖放和点选。 |
 | [动画演示](prompts/animation.md) | 用一条可暂停、分步、回拖和重播的时间轴讲清变化过程和因果 | 演示正方形纸沿中线对折、剪出半颗心再展开，学生可以暂停、分步观察对称。 |
 | [3D 演示](prompts/scene-3d.md) | 按题材制作精细场景、运动与跟拍导览，或用轻量几何验证空间关系 | 给小学高年级做一个精细的 3D 机械钟，让我能跟着动力传递看相邻齿轮如何转动，暂停后从背面查结构。 |
@@ -72,12 +73,15 @@ codex plugin marketplace add sansheng986507087/courseforge-skills
 codex plugin add courseforge-picture-book@courseforge
 codex plugin add courseforge-study-cards@courseforge
 codex plugin add courseforge-courseware@courseforge
+codex plugin add courseforge-math-tutor@courseforge
 codex plugin add courseforge-game@courseforge
 codex plugin add courseforge-animation@courseforge
 codex plugin add courseforge-scene-3d@courseforge
 codex plugin add courseforge-data-chart@courseforge
 codex plugin add courseforge-document@courseforge
 ```
+
+技能包只包含制作说明、生成器、通用组件和必要的公共数据。仓库中的历史展示作品单独保存在 `examples/`，不参与插件安装。请把课稿、录音、导出的网页和截图保存在插件目录之外。
 
 新建对话，说出想做的作品即可。例如「用 $courseforge-game 做一个凑十搭桥游戏，给一年级孩子玩」。每种插件都可以独立安装。
 
@@ -86,9 +90,9 @@ codex plugin add courseforge-document@courseforge
 <details>
 <summary>用 Python 检查原稿或生成作品</summary>
 
-用 Python 3.10 或更高版本。本地绘本装订脚本需要 Pillow，单独使用人物动作台只需浏览器。其他七类生成器只使用标准库。选择下表对应的目录，按各自文档准备 UTF-8 原稿，在对应 Skill 目录中执行命令。输出文件使用新文件名。
+用 Python 3.10 或更高版本。本地绘本装订脚本需要 Pillow，单独使用人物动作台只需浏览器。其他八类生成器只使用标准库。选择下表对应的目录，按各自文档准备 UTF-8 原稿，在对应 Skill 目录中执行命令。输出文件使用新文件名。
 
-**只检查原稿**时，动态课件、玩一玩、动画演示、3D 演示、数据图表和知识文档共用下面的命令。请在对应的 Skill 目录执行，不要加输出路径。
+**只检查原稿**时，数学讲解、动态课件、玩一玩、动画演示、3D 演示、数据图表和知识文档共用下面的命令。请在对应的 Skill 目录执行，不要加输出路径。
 
 ```sh
 python -B -X utf8 scripts/build.py --check work.json
@@ -102,6 +106,7 @@ python -B -X utf8 scripts/build.py --check work.json
 | --- | --- |
 | [绘本](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/book-format.md) | `python scripts/build_book.py book.json lesson.html` |
 | [记忆卡](plugins/courseforge-study-cards/skills/courseforge-study-cards/references/deck.md) | `python scripts/build_deck.py deck.json lesson.html` |
+| [数学讲解](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/SKILL.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
 | [动态课件](plugins/courseforge-courseware/skills/courseforge-courseware/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
 | [玩一玩](plugins/courseforge-game/skills/courseforge-game/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
 | [动画演示](plugins/courseforge-animation/skills/courseforge-animation/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
@@ -109,6 +114,9 @@ python -B -X utf8 scripts/build.py --check work.json
 | [数据图表](plugins/courseforge-data-chart/skills/courseforge-data-chart/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
 | [知识文档](plugins/courseforge-document/skills/courseforge-document/references/authoring.md) | `python -B -X utf8 scripts/build.py work.json lesson.html` |
 
+- 需要逐步讲解一道题时，用数学讲解。按[板书编写规范](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/authoring.md)输入题目，更新条件后重做推导、提示、验算和对应的讲解。需要自由调参探究时，选择[数学画板](plugins/courseforge-courseware/skills/courseforge-courseware/references/mathlab.md)。
+- [杠杆实验](plugins/courseforge-courseware/skills/courseforge-courseware/references/leverlab.md)能把支点、挂点与读数放在同一时间线上演示，再留给学生独立验证。[摩擦实验](plugins/courseforge-courseware/skills/courseforge-courseware/references/sciencelab.md)保留双轨对照与导出。
+- 绘本里的画中线索只在读者选择后暂停。普通翻页与整本连播独立可用。数学和实验的[分段配音](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/narration.md)可使用已有录音或本机可用的语音模型，读者离线播放无需模型。
 - 儿童动态绘本可以先看[分镜和表演复查](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/child-acting.md)，再用[完整原画与逐姿势挂点](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/pose-track.md)编排换姿。验收会对照全景和手机单页。
 - 绘本支持插画、分镜与录音。可查看[画风](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/styles.md)、[角色动画](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/animation.md)和[连播验收](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/reader-checks.md)。浏览器无法启动内嵌朗读时，动画会静音继续，建议用 Chrome 或 Edge 打开离线有声书。
 - [记忆卡](plugins/courseforge-study-cards/skills/courseforge-study-cards/references/authoring-review.md)会保留答案与复习记录。为不同作品设置不同的 ID，检查保存在本机的答题和阅读记录。

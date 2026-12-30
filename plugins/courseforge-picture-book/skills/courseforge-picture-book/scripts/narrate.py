@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""跨平台绘本旁白配音脚本：支持本机离线 Qwen3-TTS（多音色可选）与可选小米 MiMo TTS。"""
+"""按页或讲解步骤生成旁白和时间标记，可使用本地录音。"""
 from __future__ import annotations
 
 import argparse
@@ -548,7 +548,27 @@ def narrate_book(args: argparse.Namespace) -> List[Dict[str, object]]:
         for item in plan:
             item["tmp_wav"] = tmp_dir / f"{item['id']}.wav"
 
-        if args.engine == "local":
+        if getattr(args, "recordings", None) is not None:
+            if args.engine != "local" or args.voice:
+                raise ValueError("已有录音无需指定合成引擎或音色")
+            folder = args.recordings.expanduser().resolve()
+            if not folder.is_dir() or folder == out_dir:
+                raise ValueError("录音目录须存在，且与输出目录不同")
+            for item in plan:
+                src = (folder / f"{item['id']}.wav").resolve()
+                if src.parent != folder or not src.is_file():
+                    raise ValueError(f"缺少录音 {item['id']}.wav")
+                try:
+                    with wave.open(str(src), "rb") as f:
+                        if f.getsampwidth() != 2:
+                            raise ValueError(f"{src.name} 需要 16 位 PCM WAV")
+                        if len(f.readframes(f.getnframes())) != f.getnframes() * f.getnchannels() * 2:
+                            raise ValueError(f"{src.name} 音频数据不完整")
+                except (wave.Error, EOFError, OSError) as exc:
+                    raise ValueError(f"{src.name} 无法作为 PCM WAV 读取") from exc
+                shutil.copyfile(src, item["tmp_wav"])
+                item["voice"] = "本地录音"
+        elif args.engine == "local":
             synthesize_local(
                 plan,
                 home=tts_home(args.tts_home),
@@ -601,9 +621,10 @@ def narrate_book(args: argparse.Namespace) -> List[Dict[str, object]]:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="为课件工坊绘本生成每页旁白音频与词级时间轴 JSON（默认使用本机离线温柔妈妈音色）。"
+        description="为绘本或讲解分段生成音频与词级时间轴，默认使用本机离线音色。"
     )
-    parser.add_argument("book", nargs="?", help="书稿 book.json 路径")
+    parser.add_argument("book", nargs="?", help="书稿或含 pages 的旁白稿路径")
+    parser.add_argument("--recordings", type=Path, help="使用按段 ID 命名的本地 PCM WAV，按文本和停顿估算字词时刻，跳过语音合成")
     parser.add_argument("output", nargs="?", help="配音输出目录（建议位于作品目录内，如 <作品目录>/配音）")
     parser.add_argument(
         "--engine",

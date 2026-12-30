@@ -24,7 +24,10 @@ def engine(name):
 
 def manuscripts(name):
     source = (kit(name) / "references/authoring.md").read_text(encoding="utf-8")
-    return [json.loads(text) for text in re.findall(r"```json\n(.*?)\n```", source, re.S)]
+    parts = [json.loads(text) for text in re.findall(r"```json\n(.*?)\n```", source, re.S)]
+    if name == "courseware":
+        return [dict(part, id=part["model"], title="T", lead="Q") for part in parts]
+    return parts
 
 
 def logic(name, file):

@@ -20,7 +20,10 @@ def kit(name):
 
 def examples(name):
     source = (kit(name) / "references/authoring.md").read_text(encoding="utf-8")
-    return [json.loads(s) for s in re.findall(r"\x60{3}json\n(.*?)\n\x60{3}", source, re.S)]
+    parts = [json.loads(s) for s in re.findall(r"\x60{3}json\n(.*?)\n\x60{3}", source, re.S)]
+    if name == "courseware":
+        return [dict(part, id=part["model"], title="T", lead="Q") for part in parts]
+    return parts
 
 
 class KitCase(unittest.TestCase):

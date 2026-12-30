@@ -55,12 +55,13 @@ function attach(bundle){
   const leaves=all(frame,'.sheet'),thumbs=all(footer,'.thumbnail');
   const ids=['cover',...bundle.ids],rows=[null],errors=[];
   const busy=()=>frame.getAttribute('aria-busy')==='true';
+  const canBegin=()=>!document.hidden&&!root.classList.contains('literacy-open');
   const visible=()=>thumbs.flatMap((thumb,i)=>thumb.getAttribute('aria-current')==='page'?[i]:[]);
   const options=bundle.playback||{},captionMode=options.captions||'line';
   const strict=captionMode!=='line';
   const fallbackCaptions=captionMode==='spoken'&&options.fallbackCaptions===true;
   root.classList.toggle('timed-captions',strict);
-  let autoTurn=false;
+  let autoTurn=false,trail=null;
   const panel=ui('section','listen');
   panel.setAttribute('aria-label','绘本动画');
   const start=btn('listen-start','翻开绘本','book',()=>reader.goTo(ids[1]));
@@ -115,7 +116,7 @@ function attach(bundle){
     endAll.textContent='退出连播';endAll.hidden=true;restart.after(endAll);
   }
   const player=transport(draw,update,err=>report(active,err),completed=>{
-    if(disposed||busy()||drag||folding||full||document.hidden||completed!==rows[active])return;
+    if(disposed||busy()||drag||folding||full||!canBegin()||completed!==rows[active])return;
     const next=active+1;
     if(visible().includes(next)&&available(next)&&rows[next].paint)run(next,true);
     if(autoTurn&&completed===rows[active]){
@@ -187,6 +188,7 @@ function attach(bundle){
     try{
       const all=row.paint(ms,clips);mirror(row,ms,all);
       row.at(!strict||reading(player.state())?ms:-1);row.pos=ms;
+      trail?.frame(row,ms);
     }
     catch(e){report(row.index,e);return}
     if(drag===null)rail.value=String(Math.round(ms));
@@ -203,6 +205,7 @@ function attach(bundle){
       !row?.track.silent&&(!blocked||fallbackCaptions&&row.verifiedSignal);
   }
   function update(state){
+    trail?.sync(state);
     const focused=rows[active],pair=visible();
     const cover=pair.includes(0),end=focused&&state.ms>=state.duration-1;
     open.hidden=!cover;strip.hidden=cover||!focused;
@@ -251,7 +254,7 @@ function attach(bundle){
   function mirror(row,ms,all){
     const p=rows[row.partner];
     if(!p||p===row||!p.raw||p.failed||!visible().includes(p.index))return;
-    try{p.raw(ms,all,row.scene)}catch(e){report(p.index,e)}
+    try{p.raw(ms,all,row.scene,false,trail)}catch(e){report(p.index,e)}
   }
   // A poster may contain a later pose of the same actor. Keep it for the
   // thumbnail and fallback, but print only the panorama on the reverse.
@@ -305,7 +308,7 @@ function attach(bundle){
         if(disposed||row.ticket!==ticket||!available(i))return;
         const paint=(ms,clips)=>{
           const all=score.history.length?[...score.history,...clips]:clips;
-          const world=raw(ms,all,row.scene,row.single);
+          const world=raw(ms,all,row.scene,row.single,trail);
           if(row.single&&row.spread&&(row.scene.narrowFocus||row.scene.canvasArt))row.narrowWorld=world;
           return all;
         };
@@ -330,7 +333,7 @@ function attach(bundle){
       rail.max=row.track.duration;total.textContent=durationText(row.track.duration);
       rail.value=0;clock.textContent='0:00';
     }
-    player.select(row,auto&&!document.hidden);update(player.state());
+    player.select(row,auto&&canBegin());update(player.state());
   }
   function openPage(i){
     if(!ready||disposed||busy()||!visible().includes(i)||!available(i))return;
@@ -394,11 +397,11 @@ function attach(bundle){
     if(v.includes(wanted)&&available(wanted)){
       const target=wanted;wanted=null;
       if(target!==active)run(target,!full);
-      else if(wasFolding&&resume&&!document.hidden)player.begin();
+      else if(wasFolding&&resume&&canBegin())player.begin();
     }else if(!active||!v.includes(active)||!available(active)){
       const i=v.find(available)||0;
       if(i!==active)run(i,!!i&&!full&&!comparing&&!reduced.matches);
-    }else if(wasFolding&&resume&&!document.hidden)player.begin();
+    }else if(wasFolding&&resume&&canBegin())player.begin();
     old=v;resume=false;update(player.state());
   }
   const watch=new MutationObserver(changes=>{
@@ -499,11 +502,15 @@ function attach(bundle){
   for(const row of rows)if(row?.spread)row.partner=ids.indexOf(row.spread.partner);
   strip.hidden=true;root.insertBefore(panel,footer);
   ready=true;
+  if(bundle.trail)trail=installTrail({
+    root,frame,bundle,rows,player,signal,busy,readAll,endAll,setAutoTurn,active:()=>active,
+    visible,canBegin,thumbs
+  });
   const destroy=reader.destroy;
   reader.destroy=()=>{
     if(disposed)return;
     disposed=true;epoch++;ready=false;
-    watch.disconnect();cancel.abort();player.select(null,false);
+    trail?.destroy();watch.disconnect();cancel.abort();player.select(null,false);
     for(const row of rows)if(row)detach(row);
     cache.clear();audioChecks.clear();endAll.remove();panel.remove();delete window.CourseForgeBookMotion;
     destroy();

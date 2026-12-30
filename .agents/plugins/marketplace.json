@@ -41,6 +41,18 @@
       "category": "Productivity"
     },
     {
+      "name": "courseforge-math-tutor",
+      "source": {
+        "source": "local",
+        "path": "./plugins/courseforge-math-tutor"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
       "name": "courseforge-game",
       "source": {
         "source": "local",

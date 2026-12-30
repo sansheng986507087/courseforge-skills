@@ -180,7 +180,9 @@
           content.append(backdrop);
           if(coverRatio>pageRatio)art.style.height=(pageRatio/coverRatio*100)+'%';
         }
-        content.append(art,el('h1','cover-title',book.title));
+        const title=el('h1','cover-title',book.title);
+        if(book.coverHasTitle===true)title.classList.add('embedded-title');
+        content.append(art,title);
       }else{
         content.append(picture(p.image,p.alt));
         const caption=el('div','caption');
@@ -250,6 +252,8 @@
     }
     const warning=el('div','storage-warning');warning.setAttribute('role','status');
     footer.append(thumbs,warning);host.append(footer);
+    const literacy=book.literacy&&root.CourseForgeLiteracy?.mount(host,book,options);
+    if(literacy)cleanup.push(literacy.destroy);
     let extrasKey='';
     function markVisibleRead(){for(const i of visible(book,state,spread))if(!state.visited.includes(book.pages[i].id))state.visited.push(book.pages[i].id);}
     function updateChrome(){
@@ -257,6 +261,7 @@
       // Only the legacy illustration-only view is scoped to a single page.
       if(!book.captionMode&&state.pageId!==lastArtPage){setArtOnly(false);lastArtPage=state.pageId;}
       artButton.hidden=onCover||book.captionMode==='off';
+      literacy?.markLast(v.includes(book.pages.length-1));
       markVisibleRead();
       stage.classList.toggle('single-page',!spread);
       prev.disabled=onCover;next.disabled=!book.pages.length||v.includes(book.pages.length-1);
@@ -299,7 +304,9 @@
           complete.disabled=!canComplete(book,state);
           if(complete.disabled)message.textContent='还有页面没读到，可以点击缩略图补读。';
           message.hidden=!state.completed&&!complete.disabled;message.setAttribute('role','status');
-          finish.append(complete,message);extras.append(finish);
+          finish.append(complete,message);
+          if(literacy)finish.append(button('识字练习','打开卷末识字练习',literacy.open,'literacy-end'));
+          extras.append(finish);
         }
       }
       extrasButton.hidden=extras.childElementCount===0;

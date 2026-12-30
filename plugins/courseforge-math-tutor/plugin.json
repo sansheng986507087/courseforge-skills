@@ -1,0 +1,15 @@
+{
+  "name": "courseforge-math-tutor",
+  "version": "0.2.0",
+  "description": "把数学题做成可回拖的离线讲解，支持一元一次方程、垂直平分线、分步推导、公式圈画、配音同步和自主验证。",
+  "author": {
+    "name": "sansheng986507087"
+  },
+  "repository": "https://github.com/sansheng986507087/courseforge-skills",
+  "displayName": "课件工坊数学讲解",
+  "suggestedPrompts": [
+    "把这道一元一次方程做成能逐步重播和验算的动态板书。",
+    "用可拖动的几何图形演示垂直平分线，保留读数供学生验证。",
+    "把这道应用题做成分步数学讲解，每一步说明为什么。"
+  ]
+}

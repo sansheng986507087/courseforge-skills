@@ -3,8 +3,11 @@ import argparse
 import base64
 import hashlib
 import html
+import importlib.util
 import json
 import re
+import sys
+from functools import lru_cache
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
@@ -54,13 +57,31 @@ MODELS = {
 }
 
 
+@lru_cache(maxsize=3)
+def lesson_module(name):
+    # Only these fixed, bundled lesson builders are executable.
+    path = Path(__file__).with_name(name + ".py")
+    loader = importlib.util.spec_from_file_location("_courseforge_" + name, path)
+    module = importlib.util.module_from_spec(loader)
+    loader.loader.exec_module(module)
+    return module
+
+
+def lab(spec):
+    key = spec.get("model") if isinstance(spec, dict) else None
+    return lesson_module(key) if key in ("mathlab", "sciencelab", "leverlab") else None
+
+
 def validate(spec):
+    module = lab(spec)
+    if module:
+        return module.validate(spec)
     fields(spec, ("id", "title", "lead", "model", "ranges"), ("grade", "investigation"))
     spec.setdefault("grade", "数学实验室")
     validate_text(spec, {"id": 80, "title": 26, "lead": 70, "grade": 20})
     model = spec["model"]
     if not isinstance(model, str) or model not in MODELS:
-        raise ValueError("model 可选 " + "、".join(MODELS))
+        raise ValueError("model 可选 " + "、".join([*MODELS, "mathlab", "sciencelab", "leverlab"]))
     ranges = spec["ranges"]
     fields(ranges, MODELS[model])
     for key, (low, high) in MODELS[model].items():
@@ -104,6 +125,9 @@ def comparison(spec):
 
 
 def summary(spec):
+    module = lab(spec)
+    if module:
+        return module.summary(spec)
     before, after = comparison(spec)
     model = spec["model"]
     label, unit = ("等长路段", "米") if model == "steps" else ("平行四边形剪拼", "平方厘米")
@@ -122,8 +146,13 @@ def asset(name):
     return (ASSETS / name).read_text(encoding="utf-8")
 
 
-def render(spec):
+def render(spec, work_dir=None):
     validate(spec)
+    module = lab(spec)
+    if module:
+        if spec["model"] == "leverlab":
+            return module.render(spec, work_dir)
+        return module.render(spec)
     data = json.dumps(spec, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     data = data.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     code = asset(spec["model"] + ".js") + "\n" + asset("runtime.js")
@@ -139,7 +168,7 @@ def render(spec):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="将数学实验原稿构建为单文件动态课件")
+    parser = argparse.ArgumentParser(description="将数学或科学实验原稿构建为单文件动态课件")
     parser.add_argument("work", type=Path, help="UTF-8 JSON 原稿")
     parser.add_argument("output", type=Path, nargs="?", help="新的 .html 文件")
     parser.add_argument("--check", action="store_true", help="只校验原稿，不读模板或写入文件")
@@ -157,7 +186,7 @@ def main():
             return
         if options.output.suffix.lower() != ".html":
             raise ValueError("请使用 .html 扩展名")
-        payload = render(spec).encode("utf-8")
+        payload = render(spec, options.work.parent).encode("utf-8")
         options.output.parent.mkdir(parents=True, exist_ok=True)
         with options.output.open("xb") as stream:
             stream.write(payload)
@@ -169,4 +198,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.dont_write_bytecode = True
     main()

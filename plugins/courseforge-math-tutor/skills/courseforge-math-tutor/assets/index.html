@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数学讲解</title>
+<style>/*styles*/</style>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="playIcon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4Q5 1 8 3L21 11Q22 12 21 13L8 21Q5 23 5 20Z"/></symbol>
+ <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M7.5 4V20M16.5 4V20" stroke-width="5"/></symbol>
+ <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M2.8 4v7h6"/></symbol>
+ <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4h-4zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+ <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4h-4zM16 10l5 5M21 10l-5 5"/></symbol>
+ <symbol id="questionIcon" viewBox="0 0 24 24"><path d="M8 17c0-4-3-4-3-8a7 7 0 0 1 14 0c0 4-3 4-3 8zM10 21h4M12 16v-5M10 9l2 2 2-2"/></symbol>
+ <symbol id="nextIcon" viewBox="0 0 24 24"><path d="M3 12h17M14 6l6 6-6 6"/></symbol>
+</svg>
+<main>
+<header>
+  <div class="brand"><svg width="43" height="40" viewBox="0 0 45 41" aria-hidden="true">
+  <path d="M5 30L16 8L39 30Z" stroke="#087f78" stroke-width="3" stroke-linejoin="round" fill="#e1f1ea"/>
+  <circle cx="5" cy="30" r="4" fill="#087f78"/><circle cx="16" cy="8" r="4" fill="#d95e39"/><circle cx="39" cy="30" r="4" fill="#087f78"/></svg><span id="brand"></span></div>
+  <nav aria-label="切换例题" id="switch"></nav>
+  <button class="sound icon" title="关闭讲解声音" aria-label="关闭讲解声音" id="sound"><svg><use href="#speaker"/></svg></button>
+</header>
+<div class="headline"><h1></h1><p id="lead"></p></div>
+<div class="workspace">
+  <article>
+    <div class="stage">
+      <svg id="canvas" viewBox="0 0 800 460" role="img" aria-label="板书讲解"></svg>
+      <div class="probe" hidden><button type="button" id="snap">回到线上</button></div>
+    </div>
+    <section class="player" aria-label="讲题播放区">
+      <p id="cue"></p>
+      <div class="transport">
+        <button id="play" class="primary"><svg><use href="#playIcon"/></svg><span>听讲解</span></button>
+        <button class="icon replay" id="reset" aria-label="从头重播" title="从头重播"><svg><use href="#resetIcon"/></svg></button>
+        <input type="range" aria-label="讲解进度" id="seek" min="0" step=".01" value="0">
+        <div class="time"><span id="clock"></span> / <span id="total"></span></div>
+        <button id="speed" title="切换播放速度" aria-label="切换播放速度">1×</button>
+      </div>
+      <nav id="chapters" aria-label="跳到这一步"></nav>
+    </section>
+  </article>
+  <aside>
+    <div class="prompt"><svg><use href="#questionIcon"/></svg>想一想</div>
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+    <div id="feedback" role="status"></div>
+    <div id="action"></div>
+  </aside>
+</div>
+<audio preload="auto" id="narration"></audio>
+</main>
+<script>
+'use strict';
+const work=/*data*/;
+const lessons=work.lessons;
+/*steps*/
+/*bars*/
+/*bisector*/
+/*board*/
+</script>
+</body></html>

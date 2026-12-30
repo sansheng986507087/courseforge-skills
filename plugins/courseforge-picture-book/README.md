@@ -6,6 +6,10 @@
 
 想让自己的 AI 直接制作，请复制[通用课件说明](../../AI.md)或[绘本专用说明](../../prompts/picture-book.md)，再补一句自己的需求。没有插件、Blender 和现成模型也能从原创图形、分关节动作和浏览器时间轴开始。
 
+## 在故事后面练字
+
+[卷末识字](skills/courseforge-picture-book/references/literacy.md)使用原文注音、笔顺示范、描红和独写。写错自动进书内复习卡。需要间隔复习时可同时生成独立卡组原稿。
+
 ## 让角色有自己的动作
 
 默认按角色最难的动作选制作方式。简单角色用[二维分关节动画](skills/courseforge-picture-book/references/canvas-art.md)，复杂人物用 [Blender 骨骼动画](skills/courseforge-picture-book/references/blender-export.md)。也可以直接说“全部用二维”“人物用 Blender”或“先让我选”。两种方式都保留原来的翻页播放、配音字幕和互动。
@@ -40,6 +44,8 @@ python scripts/audit_book.py "作品/book.json" --html "成书/试读.html" --ac
 打开 `检查/动作/index.html`。复看手臂遮脸、表情与情节不符、姿态突变或道具消失的时刻。即使数值没有报错，也要回到成书原速看完，核对字幕、音画和情绪。
 
 ## 可选的通用能力
+
+- [画中线索](skills/courseforge-picture-book/references/trail.md) 让读者跟着旁白点图找物，把前后两页的同一处细节放大对照。用书稿里的 `trail` 安排停顿、圈画、提示和反馈，读者主动开启才会停下来。普通翻页和整本连播沿用原来的方式。
 
 - [分镜与表演](skills/courseforge-picture-book/references/performance.md) 支持动作分解、逐肢抓取和交接、负重、延迟跟随、笔尖轨迹、前后景变化，以及从作品目录读取带动画的 GLB。素材、挂点和动作命名随书稿提供。纯 2D 书不会嵌入 3D 引擎。
 - [播放、互动与验收](skills/courseforge-picture-book/references/reader-checks.md) 包含整本连播、按发音显隐的字幕、五类互动、低配显示和离线验收。保留现有书稿格式、单文件导出、翻页和阅读记录。

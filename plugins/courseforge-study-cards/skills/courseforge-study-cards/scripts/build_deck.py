@@ -70,6 +70,16 @@ def validate(deck):
                 or len({" ".join(s.split()) for s in options}) != len(options)
                 or type(index) is not int or not 0 <= index < len(options) or answer != options[index]):
             raise ValueError(f"{location} 的候选项、正确索引与答案不匹配")
+    if "literacyId" in deck:
+        require_text(deck, "literacyId", "卡组", 240)
+        chars = set()
+        for card in cards:
+            ch = require_text(card, "hanzi", "识字卡")
+            if not re.fullmatch(r"[\u3400-\u4dbf\u4e00-\u9fff\U00020000-\U000323af]", ch):
+                raise ValueError("识字卡的 hanzi 应为一个汉字")
+            chars.add(ch)
+        if len(chars) > 20:
+            raise ValueError("一课最多关联 20 个生字")
     blueprint = deck.get("blueprint", {})
     if not isinstance(blueprint, dict):
         raise ValueError("blueprint 应是卡组蓝图对象")
@@ -94,6 +104,10 @@ def render(deck):
         "title": deck["title"],
         "cards": [{key: card[key] for key in fields if key in card} for card in deck["cards"]],
     }
+    if "literacyId" in deck:
+        student_deck["literacyId"] = deck["literacyId"]
+        for row, original in zip(student_deck["cards"], deck["cards"]):
+            row["hanzi"] = original["hanzi"]
     data = json.dumps(student_deck, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

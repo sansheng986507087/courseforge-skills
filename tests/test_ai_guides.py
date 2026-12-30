@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 class PortableGuides(unittest.TestCase):
     def test_guides_cover_every_skill(self):
         index = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text(encoding="utf8"))
-        self.assertEqual(len(index["plugins"]), 8)
+        self.assertEqual(len(index["plugins"]), 9)
+        self.assertIn("courseforge-math-tutor", {p["name"] for p in index["plugins"]})
         names = {p["name"].removeprefix("courseforge-") for p in index["plugins"]}
         self.assertEqual({p.stem for p in (ROOT / "prompts").glob("*.md")}, names)
         readme = (ROOT / "README.md").read_text(encoding="utf8")
@@ -24,7 +25,7 @@ class PortableGuides(unittest.TestCase):
                 self.assertRegex(body, "未实测|未能运行")
                 self.assertIn("Word" if name == "document" else "index.html", body)
                 self.assertIn("courseforge-" + name + "@courseforge", readme)
-        for label in ["绘本", "记忆卡", "动态课件", "玩一玩", "动画演示", "3D 演示", "数据图表", "知识文档"]:
+        for label in ["绘本", "记忆卡", "数学讲解", "动态课件", "玩一玩", "动画演示", "3D 演示", "数据图表", "知识文档"]:
             self.assertIn(label, top)
 
     def test_no_plugin_or_machine_paths_needed(self):

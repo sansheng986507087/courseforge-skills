@@ -183,17 +183,20 @@ class PictureBookTests(unittest.TestCase):
         docs = (ROOT / "references/animation.md").read_text(encoding="utf8")
         blocks = re.findall(r"```json\n([\s\S]*?)```", docs)
         self.story = json.loads(blocks[0])
-        self.story["cover"] = "scene.png"
-        self.story["pages"][0]["image"] = "scene.png"
+        self.assertEqual(set(self.story), {"pages", "motionLibrary"})
+        self.assertEqual(set(self.story["pages"][0]), {"motion"})
+        self.story.update(id="test", title="fixture", cover="scene.png")
+        self.story["pages"][0].update(id="p1", title="p1", text="甲。", alt="p1", image="scene.png")
         self.assertEqual(len(self.load()["motion"]["pages"][0]["scene"]["actions"]), 10)
 
         # Also verify the documented spread example compiles cleanly
         spread_block = next(json.loads(b) for b in blocks if '"spread":true' in b or '"spread": true' in b)
         (self.d / "插画").mkdir(exist_ok=True)
-        Image.new("RGB", (320, 120), "#335544").save(self.d / "插画/河边全景.webp")
+        Image.new("RGB", (320, 120), "#335544").save(self.d / "插画/全景.webp")
         self.story = dict(id="spread-doc-test", title="跨页文档示例", cover="scene.png", pages=spread_block["pages"])
         for p in self.story["pages"]:
-            p["image"] = "scene.png"
+            self.assertEqual(set(p), {"id", "motion"})
+            p.update(title=p["id"], text="甲。", image="scene.png", alt=p["id"])
         compiled = self.load()
         self.assertEqual(len(compiled["motion"]["pages"]), 2)
         self.assertEqual(compiled["motion"]["pages"][0]["spread"]["side"], "left")

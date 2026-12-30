@@ -1,4 +1,4 @@
 interface:
   display_name: "课件工坊 · 动态课件"
-  short_description: "从学生的猜想出发，改变条件、保留对照，用图形和读数解释变化"
-  default_prompt: "使用 $courseforge-courseware 根据我给的学习目标设计动态课件，先找最容易猜错的一点，让学生动手检验并解释。"
+  short_description: "制作离线数学画板和科学实验，杠杆分步讲解、同步圈注、拖动验证与实验对照"
+  default_prompt: "用 $courseforge-courseware 设计可离线操作的探究课件，让学生先预测，再动手改变条件，用图形和读数验证。"
