@@ -876,6 +876,7 @@ class OfflineFeatures(unittest.TestCase):
                     dest = self.d / "模型.html"
                     dest.write_text(builder.render(book), encoding="utf-8")
                     page.goto(dest.as_uri())
+                    page.click(".open-pages")
                     page.locator(".thumbnail").nth(1).click()
                     page.wait_for_function("()=>CourseForgeBookMotion.read().pages[0].loaded", timeout=7500)
                     result = page.evaluate("""async ()=>{
@@ -916,6 +917,7 @@ class OfflineFeatures(unittest.TestCase):
                     tab = b.new_page(offline=True, viewport=dict(width=width, height=820))
                     tab.set_default_timeout(8000)
                     tab.goto(doc.as_uri())
+                    tab.click(".open-pages")
                     tab.locator(".thumbnail").nth(2).click()
                     tab.wait_for_function("""()=>{const s=CourseForgeBookMotion.read()
                        return !s.folding&&s.visible.includes(2)&&s.pages[1].loaded}""")
@@ -923,6 +925,8 @@ class OfflineFeatures(unittest.TestCase):
                     tab.locator(".compare-controls button").nth(1).click()
                     tab.wait_for_function("()=>!CourseForgeBookMotion.read().pages[1].loaded")
                     tab.locator(".close-extras").click()
+                    if back == "重新阅读整本":
+                        tab.click(".open-pages")
                     tab.locator(f'[aria-label="{back}"]').click()
                     tab.wait_for_function("""()=>{const s=CourseForgeBookMotion.read()
                        return !s.folding&&s.visible.includes(0)}""")
@@ -933,7 +937,8 @@ class OfflineFeatures(unittest.TestCase):
                        return s.active===2&&s.autoTurn&&s.playing&&s.pages[1].loaded}""")
                     tab.wait_for_function("""()=>{const s=CourseForgeBookMotion.read()
                        return s.active===3&&!s.folding&&document.querySelector('.caption.speaking')}""")
-                    self.assertEqual(tab.locator(".art-toggle").inner_text(), "开字幕")
+                    self.assertEqual(tab.locator(".art-toggle").get_attribute("aria-label"), "开字幕")
+                    self.assertEqual(tab.locator(".art-toggle").get_attribute("aria-pressed"), "false")
                     self.assertFalse(tab.locator(".caption.speaking").first.is_visible())
                     tab.locator(".art-toggle").click()
                     tab.evaluate("CourseForgeBookMotion.seek(120,true)")
@@ -981,6 +986,7 @@ class OfflineFeatures(unittest.TestCase):
                     self.assertEqual(tab.evaluate("CourseForgeBookMotion.read().active"), 1)
                     tab.locator(".listen-main").click()
                     tab.locator(".listen-speed").click()
+                    tab.locator('.tempo-choice[data-rate="1.25"]').click()
                     self.assertEqual(tab.evaluate("CourseForgeBookMotion.read().rate"), 1.25)
                     tab.locator(".stop-series").click()
                     self.assertFalse(tab.evaluate("CourseForgeBookMotion.read().autoTurn"))
@@ -1007,6 +1013,7 @@ class OfflineFeatures(unittest.TestCase):
                     tab.goto(doc.as_uri())
 
                     def panel(number):
+                        tab.click(".open-pages")
                         tab.locator(".thumbnail").nth(number).click()
                         tab.wait_for_function("""n=>{const m=CourseForgeBookMotion.read();
                               return m.visible.includes(n)&&!m.folding&&m.pages[n-1].loaded}""", arg=number)

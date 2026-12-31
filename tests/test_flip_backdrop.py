@@ -83,9 +83,12 @@ class FlipBackdrop(unittest.TestCase):
 
     def test_turning_spreads_hide_their_future_posters_then_reveal_both_halves(self):
         tab = self.reader()
+        tab.click(".open-pages")
+        self.assertEqual(tab.locator(".thumbnail img:visible").count(), 9)
+        tab.click(".close-drawer")
         tab.click(".listen-start")
         tab.wait_for_function("()=>CourseForgeBookMotion.read().folding")
-        self.assertEqual(tab.locator(".thumbnail img:visible").count(), 9)
+        self.assertTrue(tab.is_visible(".page-stack .cover-sheet"))
         self.assertEqual(tab.evaluate("""()=>[...document.querySelectorAll('.sheet[data-slot] .picture')]
             .map(p=>getComputedStyle(p.querySelector('img')).visibility)"""),
                          ["hidden"]*4 + ["visible"]*4)
@@ -117,7 +120,7 @@ class FlipBackdrop(unittest.TestCase):
         self.active(tab, 1)
         tab.evaluate("CourseForgeBookMotion.seek(1320,false)")
         tab.click(".turn-button.next")
-        reverse = tab.locator('.sheet[data-slot="1"][aria-hidden=true] .picture')
+        reverse = tab.locator('.page-stack .paper-back[data-print="1"][aria-hidden=true] .picture')
         reverse.wait_for(state="attached")
         self.assertEqual(reverse.locator("canvas").count(), 0)
         self.assertEqual(reverse.evaluate("p=>getComputedStyle(p).backgroundPositionX"), "100%")
@@ -133,6 +136,54 @@ class FlipBackdrop(unittest.TestCase):
         })""")
         self.assertEqual(pixels, [[32, 69, 100], [250, 183, 39]])
         self.assertEqual(tab.evaluate("CourseForgeBookMotion.read().errors"), [])
+
+    def test_corner_tracks_pointer_and_cancels_without_a_second_print(self):
+        for width in (390, 1240):
+            with self.subTest(width=width):
+                tab = self.reader(width)
+                tab.click(".listen-start")
+                self.active(tab, 1)
+                tab.evaluate("CourseForgeBookMotion.seek(420,false)")
+                frame = tab.locator(".book-frame")
+                rect = frame.bounding_box()
+                x, y, w, h = (rect[key] for key in ("x", "y", "width", "height"))
+                tab.mouse.move(x + .97*w, y + .94*h)
+                tab.mouse.down()
+                tab.mouse.move(x + .79*w, y + .77*h, steps=5)
+                stack = tab.locator(".page-stack")
+                self.assertEqual(stack.bounding_box(), rect)
+                shadow = stack.locator(".stf__outerShadow")
+                start = shadow.evaluate("e=>getComputedStyle(e).transform")
+                self.assertNotEqual(start, "none")
+                tab.mouse.move(x + .62*w, y + .61*h, steps=6)
+                self.assertNotEqual(start, shadow.evaluate("e=>getComputedStyle(e).transform"))
+                self.assertTrue(tab.evaluate("CourseForgeBookMotion.read().folding"))
+                self.assertGreater(stack.locator("canvas").count(), 0)
+                tab.keyboard.press("Escape")
+                tab.mouse.up()
+                self.active(tab, 1)
+                self.assertFalse(stack.is_visible())
+                self.assertEqual(stack.locator("[data-print],.paper-back,canvas").count(), 0)
+                self.assertEqual(tab.evaluate("CourseForgeBookMotion.read().ms"), 420)
+                tab.click(".turn-button.next")
+                self.active(tab, 2 if width == 390 else 3)
+                self.assertEqual(stack.locator("[data-print],.paper-back,canvas").count(), 0)
+                self.assertEqual(tab.evaluate("CourseForgeBookMotion.read().errors"), [])
+
+    def test_auto_turn_reuses_the_native_fold_at_the_end_of_a_spread(self):
+        tab = self.reader()
+        tab.click(".start-series")
+        self.active(tab, 1)
+        tab.evaluate("CourseForgeBookMotion.seek(1790,true)")
+        self.active(tab, 2)
+        self.assertFalse(tab.locator(".page-stack").is_visible())
+        tab.evaluate("CourseForgeBookMotion.seek(1790,true)")
+        tab.wait_for_function("""()=>CourseForgeBookMotion.read().folding &&
+            document.querySelector('.page-stack .stf__innerShadow')?.getClientRects().length""")
+        self.assertEqual(tab.locator(".page-stack [data-print]").count(), 4)
+        self.active(tab, 3)
+        self.assertTrue(tab.evaluate("CourseForgeBookMotion.read().autoTurn"))
+        self.assertEqual(tab.locator(".page-stack canvas").count(), 0)
 
     def test_failed_decoder_restores_original_posters(self):
         tab = self.reader(damaged=True)

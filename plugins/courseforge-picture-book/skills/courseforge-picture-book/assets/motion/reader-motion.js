@@ -1,14 +1,5 @@
-const shapes={
-  play:'<path fill="currentColor" stroke="none" d="M6 5Q6 3 8 4L20 11Q22 12 20 13L8 20Q6 21 6 19Z"/>',
-  pause:'<path d="M8 5v14M16 5v14" stroke-width="4"/>',
-  back:'<path d="M3 4v6h6M3 10A9 9 0 1 1 5 18"/>',
-  sound:'<path d="M3 9h4l5-4v14l-5-4H3zm13-.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/>',
-  quiet:'<path d="M3 9h4l5-4v14l-5-4H3zm13 1 5 5m-5 0 5-5"/>',
-  book:'<path d="M12 6Q7 3 2 5v13q5-2 10 1 5-3 10-1V5q-5-2-10 1v13"/>',
-  next:'<path d="M3 12h17m-6-6 6 6-6 6"/>'
-};
 const all=(el,selector)=>[...el.querySelectorAll(selector)];
-const icon=key=>'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9">'+shapes[key]+'</svg>';
+const icon=window.CourseForgeBook.icon;
 const ui=(tag,cls,txt='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=txt;return el};
 const mark=(b,desc)=>{b.title=desc;b.setAttribute('aria-label',desc)};
 const btn=(cls,desc,symbol,fn)=>{
@@ -20,42 +11,14 @@ const btn=(cls,desc,symbol,fn)=>{
 };
 const durationText=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
 
-// "spoken" follows the current word interval and clears gaps between phrases.
-// Keep the original paragraph only in the legacy full-text mode.
-function spokenCursor(row,caption,seek){
-  const {text,words}=row.track;
-  const phrase=ui('p','story-text phrase'),line=ui('span','phrase-line');
-  phrase.append(line);caption.append(phrase);
-  let last=-1,first=0;
-  const pieces=words.map((w,i)=>{
-    const prev=words[i-1];
-    if(!prev||w.ms-prev.stop>155||/[，。！？、；：…\n]/u.test(text.slice(prev.end,w.start))||
-       w.end-words[first].start>16)first=i;
-    const node=ui('span','',text.slice(w.start,w.end));
-    node.addEventListener('click',e=>{e.stopPropagation();seek(w.ms)});
-    return {...w,node,first};
-  });
-  return t=>{
-    let lo=0,hi=pieces.length;
-    while(lo<hi){const mid=(lo+hi)>>1;if(pieces[mid].ms<=t)lo=mid+1;else hi=mid}
-    const n=lo>0&&t<pieces[lo-1].stop?lo-1:-1;
-    if(n===last)return;
-    if(last!==-1)pieces[last].node.classList.remove('live-word');
-    last=n;line.replaceChildren();
-    caption.classList.toggle('speaking',n!==-1);
-    if(n!==-1){
-      for(let i=pieces[n].first;i<=n;i++)line.append(pieces[i].node);
-      pieces[n].node.classList.add('live-word');
-    }
-  };
-}
 function attach(bundle){
   const root=document.getElementById('book-root'),reader=window.CourseForgeBookReader;
+  const {say,hooks}=reader;
   const frame=root.querySelector('.book-frame'),footer=root.querySelector('.reader-footer');
-  const leaves=all(frame,'.sheet'),thumbs=all(footer,'.thumbnail');
+  const leaves=[root.querySelector('.cover-sheet'),...all(frame,'.sheet')],thumbs=all(root,'.thumbnail');
   const ids=['cover',...bundle.ids],rows=[null],errors=[];
   const busy=()=>frame.getAttribute('aria-busy')==='true';
-  const canBegin=()=>!document.hidden&&!root.classList.contains('literacy-open');
+  const canBegin=()=>!document.hidden&&!root.classList.contains('literacy-open')&&!root.querySelector('dialog[open]');
   const visible=()=>thumbs.flatMap((thumb,i)=>thumb.getAttribute('aria-current')==='page'?[i]:[]);
   const options=bundle.playback||{},captionMode=options.captions||'line';
   const strict=captionMode!=='line';
@@ -63,65 +26,88 @@ function attach(bundle){
   root.classList.toggle('timed-captions',strict);
   let autoTurn=false,trail=null;
   const panel=ui('section','listen');
-  panel.setAttribute('aria-label','绘本动画');
-  const start=btn('listen-start','翻开绘本','book',()=>reader.goTo(ids[1]));
-  start.append('翻开绘本');start.insertAdjacentHTML('beforeend',icon('next'));
-  const strip=ui('div','listen-strip');
-  const open=ui('div','listen-open');open.append(start);
+  panel.setAttribute('aria-label',say('绘本播放','Playback'));
+  const open=root.querySelector('.listen-open'),strip=ui('div','listen-strip');
   const selectPages=ui('div','listen-tabs');
-  const play=btn('listen-main','播放','play',()=>{if(!busy())player.toggle()});
-  const repeat=btn('listen-repeat','重播本页','back',()=>{if(!busy())player.jump(0,true)});
-  const sound=btn('listen-sound','静音','sound',()=>player.toggleSound());
-  const speed=btn('listen-speed','切换倍速','',()=>{
-    const rates=[1,1.25,1.5,.5,.75];player.changeRate(rates[(rates.indexOf(player.state().rate)+1)%rates.length]);
+  const play=btn('listen-main',say('播放','Play'),'play',()=>{if(!busy())player.toggle()});
+  const repeat=btn('listen-repeat',say('重播本页','Replay page'),'restart',()=>{if(!busy())player.jump(0,true)});
+  const sound=btn('listen-sound',say('静音','Mute'),'volume',()=>player.toggleSound());
+  const tempo=ui('dialog','listen-tempo'),rateTitle=say('朗读速度','Reading speed');
+  tempo.setAttribute('aria-label',rateTitle);tempo.append(ui('h2','',rateTitle));
+  let resumeSpeed=false;
+  tempo.addEventListener('close',()=>{
+    if(resumeSpeed&&canBegin()&&!busy())player.begin();
+    resumeSpeed=false;
   });
-  const word=btn('listen-all','显示全文','',()=>{
-    full=!full;
-    root.classList.toggle('show-whole-text',full);
-    if(full)player.pause();
-    update(player.state());
+  const speed=btn('listen-speed',rateTitle,'',()=>{
+    if(!busy()&&!tempo.open){
+      resumeSpeed=player.state().playing;player.pause();tempo.showModal();
+    }
   });
+  for(const rate of [.5,.75,1,1.15,1.25,1.5]){
+    const option=btn('tempo-choice',rate+'×','',()=>{
+      player.changeRate(rate);reader.prefs.rate=rate;reader.remember();tempo.close();
+    });
+    option.textContent=rate+'×';option.dataset.rate=rate;tempo.append(option);
+  }
+  tempo.addEventListener('click',e=>{if(e.target===tempo)tempo.close()});
+  root.append(tempo);
   const clock=ui('span','listen-time','0:00'),total=ui('span','listen-time listen-total','0:00');
-  const rail=ui('input','listen-range');rail.type='range';rail.min='0';rail.step='1';rail.value='0';mark(rail,'浏览动作');
-  strip.append(selectPages,play,repeat,clock,rail,total,speed,sound,word);
+  const time=ui('span','listen-clock');time.append(clock,' / ',total);
+  const tape=ui('div','listen-tape'),head=ui('div','listen-head');
+  const count=ui('span','listen-count');
+  head.append(count,selectPages,time);
+  const rail=ui('input','listen-range');rail.type='range';rail.min='0';rail.step='1';rail.value='0';
+  mark(rail,say('本页朗读进度','Page progress'));tape.append(head,rail);
+  strip.append(play,repeat,tape,speed,sound);
   const warning=ui('div','listen-note');warning.setAttribute('role','status');warning.hidden=true;
   const review=ui('div','listen-review');
   review.hidden=true;
-  panel.append(open,strip,review,warning);
+  panel.append(strip,review,warning);
   let previousReview='';
-  let wanted=null,active=0,old=[],folding=false,resume=false,drag=null,ready=false,full=false;
+  let wanted=null,active=0,old=[],folding=false,resume=false,drag=null,ready=false;
   let epoch=0,disposed=false;
   const cancel=new AbortController(),signal=cancel.signal;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const cache=new Map();
   const available=i=>!!rows[i]&&!rows[i].failed&&!rows[i].variant&&(!rows[i].idle||autoTurn);
   const presented=row=>!!row.paint&&(!row.canvas||row.canvas.isConnected);
-  const readAll=btn('start-series','整本连播','play',()=>{
-    if(!busy()&&ready&&visible().includes(0)){
-      reader.restorePictures();
-      setAutoTurn(true);wanted=1;reader.goTo(ids[1]);
+  function launch(n){
+    if(busy()||!ready||!visible().includes(0))return;
+    reader.restorePictures();
+    setAutoTurn(!!options.continuous);wanted=n;reader.goTo(ids[n]);
+  }
+  const readAll=btn('start-series',say('整本连播','Read aloud'),'play',()=>launch(1));
+  const endAll=btn('stop-series',say('退出连播','Stop continuous reading'),'repeat',()=>{
+    if(busy())return;
+    if(!autoTurn){
+      setAutoTurn(true);
+      const i=active||visible()[0];
+      if(active){if(!player.state().playing)player.begin()}
+      else if(i){wanted=i;settle()}
+      return;
     }
-  });
-  const endAll=btn('stop-series','退出连播','',()=>{
     setAutoTurn(false);wanted=null;resume=false;player.pause();
     if(rows[active]?.idle){const leaf=rows[active];run(0,false);detach(leaf)}
   });
-  const restart=root.querySelector('[aria-label="重新阅读整本"]');
   function setAutoTurn(on){
-    autoTurn=on;
-    if(options.continuous){restart.hidden=on;endAll.hidden=!on}
+    autoTurn=!!on;
+    endAll.setAttribute('aria-pressed',String(autoTurn));
+    mark(endAll,autoTurn?say('退出连播','Stop continuous reading'):say('继续连播','Continue reading'));
   }
   if(options.continuous){
-    readAll.append('整本连播');open.append(readAll);
-    endAll.textContent='退出连播';endAll.hidden=true;restart.after(endAll);
+    readAll.append(ui('span','reader-label',say('整本连播','Read aloud')));open.prepend(readAll);
+    endAll.append(ui('span','reader-label',say('连播','Auto')));strip.append(endAll);
+    setAutoTurn(false);
   }
   const player=transport(draw,update,err=>report(active,err),completed=>{
-    if(disposed||busy()||drag||folding||full||!canBegin()||completed!==rows[active])return;
+    if(disposed||busy()||drag||folding||!canBegin()||completed!==rows[active])return;
     const next=active+1;
     if(visible().includes(next)&&available(next)&&rows[next].paint)run(next,true);
     if(autoTurn&&completed===rows[active]){
       if(!available(next)){
         setAutoTurn(false);
+        if(next===ids.length)reader.finished();
         if(completed.idle){run(0,false);detach(completed)}
         return;
       }
@@ -135,53 +121,11 @@ function attach(bundle){
     if(row){
       row.failed=true;detach(row);
       row.sheet.querySelector('.picture')?.removeAttribute('data-fold-art');
+      row.sheet.querySelector('.picture')?.removeAttribute('data-reverse-art');
     }
     if(active===i){active=0;player.select(null,false)}
-    warning.hidden=false;warning.textContent='第 '+i+' 页使用静态插画';
+    warning.hidden=false;warning.textContent=say('第 '+i+' 页使用静态插画','Showing the still illustration on page '+i);
     update(player.state());
-  }
-  function textCursor(page,row,caption){
-    const marks=row.track.words;
-    if(!marks.length||captionMode==='off'||captionMode==='spoken'&&row.track.silent)return ()=>{};
-    if(captionMode==='spoken')return spokenCursor(row,caption,t=>{
-      if(!busy()&&available(page)&&page===active&&visible().includes(page))player.jump(t,true);
-    });
-    const text=row.track.text;
-    const lines=row.scene.lines||text.split(/\r?\n/).filter(Boolean);
-    const spoken=ui('p','story-text phrase');
-    spoken.setAttribute('aria-hidden','true');caption.append(spoken);
-    let at=0,ptr=-1;
-    const words=[];
-    for(const line of lines){
-      while(text[at]==='\n'||text[at]==='\r')at++;
-      if(text.slice(at,at+line.length)!==line)fail('字幕分句与正文不符');
-      const end=at+line.length;
-      let cur=at;
-      const ln=ui('span','phrase-line');ln.hidden=true;spoken.append(ln);
-      for(const w of marks){
-        if(w.start<at||w.start>=end)continue;
-        if(w.start>cur)ln.append(text.slice(cur,w.start));
-        const span=ui('span','',text.slice(w.start,Math.min(end,w.end)));
-        span.addEventListener('click',e=>{
-          e.stopPropagation();
-          if(busy()||!available(page)||!visible().includes(page))return;
-          if(active!==page)run(page,false);
-          player.jump(w.ms,true);
-        });
-        ln.append(span);words.push({line:ln,span,ms:w.ms});cur=w.end;
-      }
-      ln.append(text.slice(cur,end));at=end;
-    }
-    if(!words.length)fail('缺少朗读标记');
-    return t=>{
-      let n=words.length-1;
-      while(n>0&&words[n].ms>t+24)n--;
-      if(n!==ptr){
-        if(ptr>=0){words[ptr].line.hidden=true;words[ptr].span.removeAttribute('class')}
-        words[n].line.hidden=false;ptr=n;
-      }
-      words[n].span.classList.toggle('live-word',t+24>=words[n].ms&&t<row.track.duration-100);
-    };
   }
   function draw(row,ms,clips){
     if(disposed||row!==rows[active]||!row.paint||row.failed)return;
@@ -208,46 +152,56 @@ function attach(bundle){
     trail?.sync(state);
     const focused=rows[active],pair=visible();
     const cover=pair.includes(0),end=focused&&state.ms>=state.duration-1;
-    open.hidden=!cover;strip.hidden=cover||!focused;
+    strip.hidden=cover||!focused;
+    footer.classList.toggle('with-player',!!focused&&!cover);
+    count.textContent=say('第 '+active+' 页','Page '+active)+' / '+(ids.length-1);
+    panel.hidden=cover||(!focused&&!warning.textContent&&!options.continuous);
     review.hidden=cover||!!focused;
     if(!review.hidden){
       const key=pair.join(',')+':'+errors.length;
       if(key!==previousReview){
         previousReview=key;
         review.replaceChildren();
+        if(options.continuous&&pair.some(n=>rows[n]&&!rows[n].failed&&!rows[n].variant)){
+          const label=say('从这里连播','Read from here');
+          const fromHere=btn('listen-resume',label,'play',()=>{if(!busy())endAll.click()});
+          fromHere.append(label);review.append(fromHere);
+        }
         const previous=rows.filter(r=>r&&available(r.index)&&r.index<pair[0]).slice(-2);
         for(const row of previous){
           const i=row.index;
-          const label='重看第 '+i+' 页';
-          const back=btn('listen-resume',label,'back',()=>{if(!busy())thumbs[i].click()});
-          back.append(label);review.append(back);
+          const label=say('重看第 '+i+' 页','Revisit page '+i);
+          const back=btn('listen-resume',label,'restart',()=>{if(!busy())thumbs[i].click()});
+          back.append(ui('span','review-name',label),ui('span','review-number',say('第 '+i+' 页','Page '+i)));
+          review.append(back);
         }
       }
     }
+    footer.classList.toggle('with-review',!panel.hidden&&!review.hidden);
     for(const row of rows.slice(1)){
       if(!row)continue;
       const here=row.index===active;
       if(strict)row.at(here&&reading(state)?state.ms:-1);
+      else if(!here)row.at(-1);
       row.pick.hidden=!pair.includes(row.index)||!available(row.index);
       row.pick.setAttribute('aria-pressed',String(here));row.sheet.classList.toggle('focus-leaf',here);
       if(row.pick.disabled!==folding)row.pick.disabled=folding;
     }
     selectPages.hidden=pair.filter(available).length<2;
-    const symbol=state.playing?'pause':end?'back':'play';
-    play.innerHTML=icon(symbol);mark(play,state.playing?'暂停':end?'再看一遍':'播放');
+    count.hidden=!selectPages.hidden;
+    const symbol=state.playing?'pause':end?'restart':'play';
+    play.innerHTML=icon(symbol);mark(play,state.playing?say('暂停','Pause'):end?say('再看一遍','Play again'):say('播放','Play'));
     sound.hidden=!focused?.audio||fallbackCaptions&&!!focused.track.silent;
-    word.hidden=!pair.some(i=>available(i)&&rows[i].track.words.length);
     review.querySelectorAll('button').forEach(b=>b.disabled=folding);
     const canHear=state.volume&&!state.wall;
     const retry=fallbackCaptions&&!sound.hidden&&state.wall;
     sound.classList.toggle('listen-retry',retry);
-    sound.innerHTML=retry?'<span>重试<br>声音</span>':icon(canHear?'sound':'quiet');
-    mark(sound,retry?'重试声音':canHear?'静音':'打开声音');
-    speed.textContent=state.rate+'×';mark(speed,'当前 '+state.rate+' 倍，点击切换');
-    if(strict)word.hidden=true;
-    word.textContent=full?'跟读':'全文';mark(word,full?'显示跟读字幕':'显示全文');
-    for(const b of [play,repeat,sound,speed,rail,word])b.disabled=folding||!active;
-    if(state.playing&&full){full=false;root.classList.remove('show-whole-text');word.textContent='全文';mark(word,'显示全文')}
+    sound.innerHTML=retry?'<span>'+say('重试<br>声音','Retry')+'</span>':icon(canHear?'volume':'mute');
+    mark(sound,retry?say('重试声音','Retry sound'):canHear?say('静音','Mute'):say('打开声音','Unmute'));
+    speed.textContent=state.rate+'×';mark(speed,rateTitle+' · '+speed.textContent);
+    for(const b of tempo.querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.rate===state.rate));
+    for(const b of [play,repeat,sound,speed,rail])b.disabled=folding||!active;
+    endAll.disabled=folding;
   }
   // Both halves of a spread show one world. The playing page drives its
   // partner's canvas, so a character walking off the left page appears on the right.
@@ -259,8 +213,15 @@ function attach(bundle){
   // A poster may contain a later pose of the same actor. Keep it for the
   // thumbnail and fallback, but print only the panorama on the reverse.
   function preparePaper(row,pic){
-    if(!row?.spread||row.version!==2||row.failed||row.variant)return;
+    if(row?.version!==2||row.failed||row.variant)return;
     const s=row.scene,src=bundle.pool[s.background];
+    if(!row.spread){
+      if(!s.stillOnly&&src?.startsWith('data:image/')){
+        pic.style.setProperty('--reverse-art','url("'+src+'")');
+        pic.setAttribute('data-reverse-art','');
+      }
+      return;
+    }
     if(!s.view||s.stillOnly||!src?.startsWith('data:image/'))return;
     const [left,width]=s.view,world=s.size[0];
     if(!(world>width&&width>0))return;
@@ -287,7 +248,7 @@ function attach(bundle){
     if(typeof MeshStage!=='undefined'&&row.raw)MeshStage.release(row.scene);
     row.canvas=null;row.paint=null;row.raw=null;row.score=null;row.pos=0;row.narrowWorld=null;
     row.sheet.classList.remove('can-move','timed-leaf','focus-leaf');
-    row.at(strict?-1:0);
+    row.at(-1);
   }
   async function ensure(i){
     if(!available(i))return;
@@ -330,6 +291,7 @@ function attach(bundle){
     active=i;drag=null;
     const row=rows[i];
     if(row){
+      reader.remember(row.id);
       rail.max=row.track.duration;total.textContent=durationText(row.track.duration);
       rail.value=0;clock.textContent='0:00';
     }
@@ -357,7 +319,7 @@ function attach(bundle){
     if(!folding&&v.length===1&&old.length===2&&active===old[1]&&v[0]===old[0]){
       old=[active];reader.goTo(ids[active],false);return;
     }
-    if(v.includes(0)&&wanted!==1)setAutoTurn(false);
+    if(v.includes(0)&&wanted===null)setAutoTurn(false);
     const comparing=v.some(i=>rows[i]?.variant);
     for(const i of v)if(rows[i])rows[i].single=v.length===1;
     if(comparing)setAutoTurn(false);
@@ -393,14 +355,13 @@ function attach(bundle){
       if(row.single&&row.narrowWorld)alignPaper(pic,row.scene,row.narrowWorld);
       pic.append(row.canvas);
     }
-    if(v.includes(0)&&full){full=false;root.classList.remove('show-whole-text')}
     if(v.includes(wanted)&&available(wanted)){
       const target=wanted;wanted=null;
-      if(target!==active)run(target,!full);
+      if(target!==active)run(target,true);
       else if(wasFolding&&resume&&canBegin())player.begin();
     }else if(!active||!v.includes(active)||!available(active)){
       const i=v.find(available)||0;
-      if(i!==active)run(i,!!i&&!full&&!comparing&&!reduced.matches);
+      if(i!==active)run(i,!!i&&!comparing&&!reduced.matches&&(!wasFolding||resume||old.includes(0)));
     }else if(wasFolding&&resume&&canBegin())player.begin();
     old=v;resume=false;update(player.state());
   }
@@ -414,33 +375,16 @@ function attach(bundle){
           const i=leaves.indexOf(sheet),row=rows[i];
           if(!row)continue;
           row.variant=copy.querySelector('img')?.getAttribute('src')!==row.poster;
-          if(!row.variant)bindTap(copy,i);
+          if(!row.variant)preparePaper(row,copy);
           if(row.variant&&active===i)player.pause();
           dirty=true;continue;
         }
-        if(!copy.matches?.('.sheet')||leaves.includes(copy))continue;
-        // StPageFlip clones a leaf in portrait mode. cloneNode cannot copy pixels.
-        const row=rows[Number(copy.dataset.slot)];
-        const cv=copy.querySelector('.leaf-canvas');
-        const paper=copy.querySelector('[data-fold-art]');
-        if(paper&&cv){
-          cv.remove();
-          if(row?.single&&row.narrowWorld)alignPaper(paper,row.scene,row.narrowWorld);
-        }else if(row?.canvas&&cv&&!row.failed)cv.getContext('2d').drawImage(row.canvas,0,0);
-        copy.inert=true;copy.setAttribute('aria-hidden','true');
       }
     }
     if(dirty)settle();
   });
   watch.observe(frame,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-busy']});
   for(const thumb of thumbs)watch.observe(thumb,{attributes:true,attributeFilter:['aria-current']});
-  thumbs.forEach((thumb,i)=>thumb.addEventListener('click',()=>{
-    wanted=null;
-    if(!ready||!available(i))return;
-    if(!busy()&&visible().includes(i)&&presented(rows[i])){
-      if(active!==i)run(i,true);
-    }else wanted=i;
-  },{capture:true,signal}));
   function pauseForSeek(){
     if(!active||folding||drag!==null)return;
     drag={resume:player.state().playing};player.pause();
@@ -459,27 +403,47 @@ function attach(bundle){
   document.addEventListener('visibilitychange',()=>{if(document.hidden){resume=false;player.pause()}},{signal});
   window.addEventListener('pagehide',()=>{resume=false;player.pause()},{signal});
   document.addEventListener('keydown',e=>{
-    if(e.code!=='Space'||e.repeat||e.target.closest('input,button,select,textarea,summary')||busy())return;
+    if(!canBegin()||e.code!=='Space'||e.repeat||e.target.closest('input,button,select,textarea,summary')||busy())return;
     e.preventDefault();if(visible().includes(0))reader.goTo(ids[1]);else if(active)player.toggle();
   },{signal});
-  function bindTap(target,i){
-    preparePaper(rows[i],target);
-    let start=null;
-    target.addEventListener('pointerdown',e=>{
-      if(e.button===0)start={x:e.clientX,y:e.clientY,id:e.pointerId};
-    });
-    target.addEventListener('pointermove',e=>{
-      if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>6)start=null;
-    });
-    target.addEventListener('pointercancel',()=>{start=null});
-    target.addEventListener('pointerup',e=>{
-      const s=start;start=null;
-      if(!s||s.id!==e.pointerId||busy()||!visible().includes(i))return;
-      requestAnimationFrame(()=>!disposed&&(i===0?reader.goTo(ids[1]):openPage(i)));
-    });
-  }
   root.addEventListener('courseforge-activity',()=>{resume=false;player.pause()},{signal});
-  bindTap(leaves[0].querySelector('.cover-art'),0);
+  Object.assign(hooks,{
+    active:()=>active,
+    pause:()=>{const was=player.state().playing;player.pause();return was},
+    continue:()=>{if(active&&canBegin()&&!busy())player.begin()},
+    reset:()=>{setAutoTurn(false);resume=false;wanted=null;run(0,false)},
+    resume:launch,
+    choose:i=>{
+      wanted=null;
+      if(!ready||!available(i))return;
+      if(!busy()&&visible().includes(i)&&presented(rows[i])){
+        if(active===i)player.jump(0,true);
+        else run(i,true);
+      }else wanted=i;
+    },
+    select:i=>{if(i!==active&&available(i))openPage(i)},
+    replay:()=>{
+      reader.restorePictures();setAutoTurn(true);wanted=1;
+      if(visible().includes(1)){
+        if(active===1){wanted=null;player.jump(0,true)}
+        else settle();
+      }else reader.goTo(ids[1]);
+    },
+    sound:()=>player.toggleSound(),
+    tap:e=>{
+      const i=Number(e.target.closest('.sheet')?.dataset.slot);
+      if(i)openPage(i);
+    },
+    word:(i,ms)=>{
+      if(busy()||!available(i)||!visible().includes(i)||!presented(rows[i]))return;
+      if(active!==i)run(i,false);
+      player.jump(ms,true);
+    },
+    prepare:i=>{
+      const row=rows[i];
+      if(row?.single&&row.narrowWorld)alignPaper(row.sheet.querySelector('.picture'),row.scene,row.narrowWorld);
+    }
+  });
   const byId=new Map(bundle.pages.map(s=>[s.id,s]));
   for(let i=1;i<ids.length;i++){
     let spec=byId.get(ids[i]);
@@ -489,18 +453,20 @@ function attach(bundle){
         track:{text:'',words:[],duration:options.staticPageMs}};
     }
     if(!spec){rows.push(null);continue}
-    const sheet=leaves[i],pic=sheet.querySelector('.picture'),body=sheet.querySelector('.caption');
+    const sheet=leaves[i],pic=sheet.querySelector('.picture');
     sheet.dataset.slot=i;
-    const pick=btn('listen-page','播放第 '+i+' 页','',()=>openPage(i));
-    pick.textContent='第 '+i+' 页';selectPages.append(pick);
+    const pick=btn('listen-page',say('播放第 '+i+' 页','Play page '+i),'',()=>openPage(i));
+    pick.dataset.slot=i;
+    pick.textContent=say('第 '+i+' 页','Page '+i);selectPages.append(pick);
     const row={...spec,audio:bundle.pool[spec.audio],index:i,sheet,pick,pos:0,ticket:0,
       poster:pic.querySelector('img')?.getAttribute('src'),at:()=>{}};
     rows.push(row);
-    try{row.at=textCursor(i,row,body);row.at(strict?-1:0);bindTap(pic,i)}
+    try{row.at=reader.captions[i].update(row.track);row.at(-1);preparePaper(row,pic)}
     catch(e){report(i,e)}
   }
   for(const row of rows)if(row?.spread)row.partner=ids.indexOf(row.spread.partner);
-  strip.hidden=true;root.insertBefore(panel,footer);
+  strip.hidden=true;footer.append(panel);
+  if(reader.prefs.rate)player.changeRate(reader.prefs.rate);
   ready=true;
   if(bundle.trail)trail=installTrail({
     root,frame,bundle,rows,player,signal,busy,readAll,endAll,setAutoTurn,active:()=>active,
@@ -512,11 +478,11 @@ function attach(bundle){
     disposed=true;epoch++;ready=false;
     trail?.destroy();watch.disconnect();cancel.abort();player.select(null,false);
     for(const row of rows)if(row)detach(row);
-    cache.clear();audioChecks.clear();endAll.remove();panel.remove();delete window.CourseForgeBookMotion;
+    cache.clear();audioChecks.clear();tempo.remove();endAll.remove();panel.remove();delete window.CourseForgeBookMotion;
     destroy();
   };
   window.CourseForgeBookMotion=Object.freeze({
-    read:()=>({active,visible:visible(),folding,full,ready,autoTurn,errors:[...errors],
+    read:()=>({active,visible:visible(),folding,full:!!root.querySelector(".reading-menu[open] .transcript:not([hidden])"),ready,autoTurn,errors:[...errors],
       decoded:cache.size,pages:rows.slice(1).map(r=>r?{ms:r.pos,loaded:presented(r),failed:!!r.failed}:null),
       ...player.inspect()}),
     seek:(ms,play=false)=>active&&!busy()?player.jump(ms,play):false,

@@ -221,7 +221,7 @@ function transport(onFrame,onState,onError,onEnd){
     volume=!volume;media.muted=!volume;notify();
   }
   function changeRate(value){
-    if(![.5,.75,1,1.25,1.5].includes(value))return;
+    if(![.5,.75,1,1.15,1.25,1.5].includes(value))return;
     if(playing&&wall)anchor={ms:position(),at:performance.now()};
     rate=value;media.playbackRate=rate;
     push();notify();

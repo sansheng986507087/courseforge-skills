@@ -81,8 +81,8 @@ class PictureBookTests(unittest.TestCase):
         self.assertNotIn("motion-data", result)
         self.assertNotIn("media-src", result)
         self.assertNotIn("CourseForgeBookMotion", result)
-        for name in ["reader.js", "reader.css", "page-flip.browser.js"]:
-            self.assertIn((ROOT / "assets" / name).read_text(encoding="utf-8"), result)
+        for name in ["reader.js", "reader-turn.js", "reader-text.js", "reader.css", "page-flip.browser.js"]:
+            self.assertEqual(result.count((ROOT / "assets" / name).read_text(encoding="utf-8")), 1)
 
     def test_one_runtime_and_one_shared_asset_for_mixed_story(self):
         self.page["motion"] = "动作.json"

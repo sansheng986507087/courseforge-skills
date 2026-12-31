@@ -1,4 +1,4 @@
 interface:
   display_name: "课件工坊 · 绘本"
-  short_description: "制作离线翻页绘本，支持二维或 Blender 动画、朗读、点图找线索和识字复习"
-  default_prompt: "用 $courseforge-picture-book 做可翻页连播的绘本。简单角色用二维分关节，复杂人物用 Blender。按情节选择是否加点图找线索，保留普通翻页和连播。"
+  short_description: "离线仿真翻页绘本，支持中英跟读、二维或 Blender 动画、画中线索和识字练习"
+  default_prompt: "用 $courseforge-picture-book 制作绘本。保留仿真卷页、整本连播和目录，正文随朗读高亮。简单角色用二维关节动画，复杂人物用 Blender。"

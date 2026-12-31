@@ -35,7 +35,7 @@
 
 | 制作说明 | 学生能做什么 | 插件文档 |
 | --- | --- | --- |
-| [动态绘本](prompts/picture-book.md) | 手动翻页或整本连播，点生字看笔顺、练书写。 | [翻页配音](plugins/courseforge-picture-book/README.md) |
+| [动态绘本](prompts/picture-book.md) | 拖动页角翻读或整本连播，逐词跟读、点词回听，读完练字。 | [翻页配音](plugins/courseforge-picture-book/README.md) |
 | [数学讲解](prompts/math-tutor.md) | 回看推导，转动几何体，拖动切面验证猜想。 | [分步讲题](plugins/courseforge-math-tutor/README.md) |
 | [动态课件](prompts/courseware.md) | 暂停讲解，调节仪器，比较两组实验读数。 | [科学实验](plugins/courseforge-courseware/README.md) |
 | [记忆卡](prompts/study-cards.md) | 翻卡自测，答错的题留到下一轮再练。 | [错题复习](plugins/courseforge-study-cards/README.md) |

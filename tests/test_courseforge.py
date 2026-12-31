@@ -79,6 +79,17 @@ class CourseForgeTests(unittest.TestCase):
             self.assertIn("已存在", self.build(script, source, ok=False))
             self.assertEqual(dest.read_bytes(), before)
 
+    def test_cover_metadata_is_explicit_and_non_executable(self):
+        self.book["lang"] = 'en" hidden'
+        self.assertIn("lang", self.build(BOOK, self.book, ok=False))
+        self.book.update(lang="en-US", subtitle="A & B", intro="</script><b>test</b>",
+                         authorDraft="PRIVATE_STAGE_NOTES")
+        html = self.build(BOOK, self.book).read_text(encoding="utf-8")
+        self.assertIn('<html lang="en-US">', html)
+        self.assertIn("A & B", html)
+        self.assertNotIn("</script><b>test</b>", html)
+        self.assertNotIn("PRIVATE_STAGE_NOTES", html)
+
     def test_book_embeds_images_and_rejects_incomplete_sources(self):
         self.book["pages"][1]["id"] = "constructor"
         self.assertIn("重复", self.build(BOOK, self.book, ok=False))
@@ -97,6 +108,34 @@ class CourseForgeTests(unittest.TestCase):
         self.assertIn("不匹配", self.build(DECK, self.deck, ok=False))
         card.update(correctOption=0, options=["a b", "a   b"], answer="a b")
         self.assertIn("不匹配", self.build(DECK, self.deck, ok=False))
+
+    @unittest.skipUnless(os.environ.get("TEST_COURSEFORGE") == "1", "浏览器试读需要 Playwright 与 Chrome")
+    def test_continuous_static_pages_fit_after_the_end_dialog(self):
+        from playwright.sync_api import expect, sync_playwright
+
+        self.book.update(lang="en", playback=dict(continuous=True, staticPageMs=320))
+        book = self.build(BOOK, self.book)
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(channel="chrome")
+            tab = browser.new_page(offline=True, has_touch=True, is_mobile=True,
+                                   viewport={"width": 320, "height": 568}, reduced_motion="no-preference")
+            tab.set_default_timeout(8500)
+            tab.goto(book.as_uri())
+            tab.click(".start-series")
+            tab.click(".reading-end .close-ending")
+            expect(tab.locator(".page-status")).to_have_text("Page 3 / 3")
+            self.assertEqual(tab.locator(".listen-review button").count(), 3)
+            self.assertTrue(tab.locator(".reader-footer").evaluate("""footer=>
+                [...footer.querySelectorAll('.page-status,.listen-review button')].every(node=>{
+                  const box=node.getBoundingClientRect();
+                  return box.width>0&&box.left>=0&&box.right<=innerWidth&&box.bottom<=innerHeight;
+                })"""))
+            tab.click(".listen-review button:first-child")
+            tab.click(".reading-end .read-again")
+            tab.wait_for_function("()=>CourseForgeBookMotion.read().active===1")
+            tab.click(".listen-main")
+            self.assertEqual(tab.evaluate("CourseForgeBookMotion.read().errors"), [])
+            browser.close()
 
     @unittest.skipUnless(os.environ.get("TEST_COURSEFORGE") == "1", "浏览器试读需要 Playwright 与 Chrome")
     def test_exported_reader_and_deck_offline(self):
@@ -119,21 +158,52 @@ class CourseForgeTests(unittest.TestCase):
                     page.on("request", lambda r: errors.append(r.url) if r.url.startswith(("http:", "https:")) else None)
                     page.goto(book.as_uri())
                     expect(page.locator(".page-status")).to_contain_text("封面")
-                    page.locator(".next").click()
+                    page.locator(".listen-start").click()
                     expect(page.locator(".page-status")).to_contain_text("第 1–2 页" if width > 840 else "第 1 页")
+                    # The paper and transcript are drawn. Notes must remain native editable text.
+                    copyable = """e=>e.dispatchEvent(new Event('copy',{cancelable:true,bubbles:true}))"""
+                    paper = page.locator(".sheet:visible .caption canvas").first
+                    expect(paper).to_have_attribute("aria-label", self.book["pages"][0]["text"])
+                    self.assertFalse(paper.evaluate(copyable))
+                    self.assertEqual(paper.evaluate("e=>e.parentElement.textContent"), "")
+                    page.locator(".open-text").click()
+                    full = page.locator(".story-row canvas")
+                    self.assertEqual(full.count(), len(self.book["pages"]))
+                    self.assertFalse(full.first.evaluate(copyable))
+                    self.assertEqual(full.first.evaluate("e=>getComputedStyle(e).userSelect"), "none")
+                    page.locator(".close-drawer").click()
+                    self.assertEqual(full.count(), 0)
                     page.locator(".extras-toggle").click()
                     notes = page.locator("textarea").first
                     expect(notes).to_have_value("")
                     notes.fill("星星")
+                    self.assertTrue(notes.evaluate(copyable))
+                    notes.press("ControlOrMeta+a")
+                    self.assertEqual(notes.evaluate("e=>e.selectionEnd-e.selectionStart"), 2)
                     page.reload()
                     expect(page.locator(".page-status")).to_contain_text("封面")
-                    page.locator(".next").click()
+                    page.locator(".listen-start").click()
                     page.locator(".extras-toggle").click()
                     expect(page.locator("textarea").first).to_have_value("星星")
                     page.get_by_role("button", name="收起陪读与观察").click()
+                    page.locator(".open-pages").click()
                     page.locator(".thumbnail").last.click()
                     expect(page.locator(".page-status")).to_contain_text("第 3 页")
                     expect(page.locator(".next")).to_be_disabled()
+                    page.click(".open-pages")
+                    page.click(".reader-reset")
+                    expect(page.locator(".page-status")).to_contain_text("封面")
+                    answers = "CourseForgeBookReader.getState().responses"
+                    self.assertEqual(page.evaluate(answers), {"constructor": "星星"})
+                    page.click(".open-pages")
+                    page.click(".ask-reset")
+                    page.click(".keep-progress")
+                    self.assertTrue(page.evaluate(answers))
+                    page.click(".ask-reset")
+                    page.click(".erase-progress")
+                    page.reload()
+                    self.assertEqual(page.evaluate(answers), {})
+                    self.assertFalse(page.locator(".resume-book").is_visible())
                     self.assertFalse(errors)
                     context.close()
             browser.close()

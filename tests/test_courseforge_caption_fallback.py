@@ -101,7 +101,12 @@ class OfflineCaptionFallback(unittest.TestCase):
             with self.subTest(engine=browser.browser_type.name):
                 tab = self.reader(browser, width)
                 active = tab.locator(".caption.speaking .live-word:visible")
-                self.assertEqual(active.all_text_contents(), ["看"])
+                self.assertEqual(active.count(), 1)
+                self.assertEqual(active.get_attribute("data-word"), "看")
+                self.assertEqual(active.evaluate("c => c.tagName"), "CANVAS")
+                self.assertEqual(active.inner_text(), "")
+                self.assertTrue(active.evaluate("""c=>c.getContext('2d').getImageData(
+                    0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0)"""))
                 sound = tab.locator(".listen-sound")
                 self.assertEqual(sound.get_attribute("aria-label"), "重试声音")
                 self.assertEqual(sound.get_attribute("title"), "重试声音")
@@ -114,7 +119,7 @@ class OfflineCaptionFallback(unittest.TestCase):
                 self.assertEqual(active.count(), 0)
                 tab.evaluate("CourseForgeBookMotion.seek(2750,true)")
                 active.wait_for()
-                self.assertEqual(active.inner_text(), "云")
+                self.assertEqual(active.get_attribute("data-word"), "云")
                 tab.click(".art-toggle")
                 self.assertEqual(active.count(), 0)
                 tab.click(".art-toggle")
@@ -126,10 +131,10 @@ class OfflineCaptionFallback(unittest.TestCase):
                     tab.wait_for_function("""()=>{const s=CourseForgeBookMotion.read();
                       return !s.wall && !s.waiting && s.playing && s.audioMs>350}""")
                     self.assertEqual(sound.get_attribute("aria-label"), "静音")
-                    self.assertEqual(active.all_text_contents(), ["看"])
+                    self.assertEqual(active.evaluate_all("nodes=>nodes.map(n=>n.dataset.word)"), ["看"])
                     sound.click()
                     self.assertEqual(sound.get_attribute("aria-label"), "打开声音")
-                    self.assertEqual(active.all_text_contents(), ["看"])
+                    self.assertEqual(active.evaluate_all("nodes=>nodes.map(n=>n.dataset.word)"), ["看"])
                 else:
                     sound.click()
                     tab.wait_for_function("()=>CourseForgeBookMotion.read().wall")
@@ -139,7 +144,7 @@ class OfflineCaptionFallback(unittest.TestCase):
                     self.assertEqual(active.count(), 0)
                     tab.wait_for_function("""()=>{const s=CourseForgeBookMotion.read();
                       return !s.folding && s.active===2 && s.ms>120}""")
-                    self.assertEqual(active.all_text_contents(), ["看"])
+                    self.assertEqual(active.evaluate_all("nodes=>nodes.map(n=>n.dataset.word)"), ["看"])
                 self.assertEqual(tab.evaluate("CourseForgeBookMotion.read().errors"), [])
                 tab.close()
 

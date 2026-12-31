@@ -97,10 +97,61 @@ def check_scene(browser, motion, args, book=None, moments=None):
     return result
 
 
+def check_paper(tab, captions, error):
+    """Probe the exported sheets, including a real, reversible corner drag."""
+    protected = """node=>{
+        const event=new Event('copy',{bubbles:true,cancelable:true});
+        return node.width>1 && node.height>1 && !!node.getAttribute('aria-label')
+            && !node.dispatchEvent(event) && getComputedStyle(node).userSelect==='none';
+    }"""
+    if captions == "line":
+        cv = tab.locator(".book-frame > .sheet:not([hidden]) .caption canvas").first
+        if not cv.count() or not cv.evaluate(protected):
+            error("paper", "正文画布、读屏标签或复制限制不完整")
+    if captions != "off":
+        tab.locator(".open-text").click()
+        try:
+            rows = tab.locator(".story-row canvas")
+            if not rows.count() or not rows.first.evaluate(protected):
+                error("transcript", "全文画布、读屏标签或复制限制不完整")
+        finally:
+            tab.locator(".close-drawer").click()
+    if tab.locator(".turn-button.next").is_disabled():
+        return "single-spread"
+    frame = tab.locator(".book-frame")
+    first = tab.evaluate("CourseForgeBookReader.getState().pageId")
+    box = frame.bounding_box()
+    x, y, w, h = (box[k] for k in ("x", "y", "width", "height"))
+    tab.mouse.move(x + .96*w, y + .95*h)
+    tab.mouse.down()
+    try:
+        tab.mouse.move(x + .62*w, y + .64*h, steps=7)
+        folded = frame.evaluate("""frame=>{
+          const layer=frame.querySelector('.page-stack'),a=frame.getBoundingClientRect(),b=layer.getBoundingClientRect();
+          const shadow=layer.querySelector('.stf__outerShadow');
+          return frame.getAttribute('aria-busy')==='true' &&
+            ['left','top','width','height'].every(k=>Math.abs(a[k]-b[k])<2) &&
+            shadow?.getClientRects().length>0 && getComputedStyle(shadow).transform!=='none' &&
+            [...layer.querySelectorAll('.paper-face')].some(n=>n.getClientRects().length &&
+              getComputedStyle(n).clipPath.startsWith('polygon('));
+        }""")
+        if not folded:
+            error("fold", "拖动页角时卷页、折痕阴影或翻页位置异常")
+    finally:
+        tab.keyboard.press("Escape")
+        tab.mouse.up()
+    if not frame.evaluate("""(frame,id)=>CourseForgeBookReader.getState().pageId===id &&
+        frame.getAttribute('aria-busy')==='false' &&
+        !frame.querySelector('.page-stack [data-print],.page-stack canvas,.paper-back')""", first):
+        error("cancel-fold", "取消掀页后页码变化，或纸背、文字、角色仍有残留")
+    return "drag-cancel" if folded else "missing"
+
+
 def reader_check(browser, source, book, width, height, through, silent=()):
     issues, visited = [], []
     result = {"width": width, "height": height, "pages": visited, "issues": issues}
-    tab = browser.new_page(viewport={"width": width, "height": height}, offline=True, has_touch=width < 600)
+    tab = browser.new_page(viewport={"width": width, "height": height}, offline=True,
+                           reduced_motion="no-preference", has_touch=width < 600)
     tab.set_default_timeout(12000)
 
     def error(code, detail):
@@ -131,7 +182,7 @@ def reader_check(browser, source, book, width, height, through, silent=()):
                 tab.wait_for_function("""n=>{const m=CourseForgeBookMotion.read();
                   return !m.folding&&(m.pages[n-1]?.loaded||m.errors.length)}""", arg=number)
                 if tab.evaluate("CourseForgeBookMotion.read().active") != number:
-                    tab.locator(f'.listen-page[aria-label="播放第 {number} 页"]').click()
+                    tab.locator(f'.listen-page[data-slot="{number}"]').click()
                 track = tracks[page["id"]]
                 times = [round(track["duration"] * .63), round(track["duration"] * .19)]
                 for t in times:
@@ -160,7 +211,11 @@ def reader_check(browser, source, book, width, height, through, silent=()):
                             if(s.waiting||s.resetting||!s.playing||s.ms<word.ms)continue;
                             const live=[...document.querySelectorAll('.caption.speaking .live-word')]
                               .filter(n=>n.getClientRects().length);
-                            if(live.length===1&&live[0].textContent===word.text){match=true;break}
+                            if(live.length===1&&live[0].dataset.word===word.text){
+                              const c=live[0],pixels=c.getContext('2d').getImageData(0,0,c.width,c.height);
+                              match=pixels.data.some((v,i)=>i%4===3&&v>0);
+                              if(match)break;
+                            }
                           }
                           player.pause();return match;
                         }""", word)
@@ -170,6 +225,8 @@ def reader_check(browser, source, book, width, height, through, silent=()):
                 tab.evaluate("CourseForgeBookMotion.pause()")
             if captions != "line" and tab.locator(".sheet .caption:visible").count():
                 error("silence", f"{page['id']} 暂停后仍有可见正文")
+            if number == 1:
+                result["paper"] = check_paper(tab, captions, error)
             visited.append(page["id"])
         if motion:
             for item in tab.evaluate("CourseForgeBookMotion.read().errors"):
@@ -201,9 +258,10 @@ def reader_check(browser, source, book, width, height, through, silent=()):
                   if(current){
                     spoken++;
                     const live=panels[0]?.querySelector('.live-word');
-                    const visible=panels[0]?.innerText||'';
+                    const visible=live?.getAttribute('aria-label')||'';
                     const spokenText=words.filter(w=>w.ms<=state.ms).map(w=>w.text).join('');
-                    if(panels.length!==1||current.text!==live?.textContent||!spokenText.endsWith(visible))
+                    if(panels.length!==1||current.text!==live?.dataset.word||!visible||
+                       !spokenText.replace(/\\s+/g,'').endsWith(visible.replace(/\\s+/g,'')))
                       bad.add('第 '+state.active+' 页字幕和发音不符');
                   }else{
                     hidden++;

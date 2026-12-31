@@ -107,6 +107,16 @@ def read_book(path):
     if not isinstance(source, dict):
         raise ValueError("书稿应为对象")
     book = {key: field(source, key, "书稿") for key in ("id", "title")}
+    # Only explicit publication fields reach the jacket. Never expose author notes.
+    for key in ("intro", "subtitle"):
+        value = field(source, key, "书稿", optional=True).strip()
+        if value:
+            book[key] = value
+    if "lang" in source:
+        language = field(source, "lang", "书稿")
+        if not re.fullmatch(r"[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*", language):
+            raise ValueError("lang 请填写语言标签，如 zh-CN 或 en")
+        book["lang"] = language
     book["cover"], book["coverAspectRatio"] = load_image(path.parent, field(source, "cover", "书稿"))
     if "coverHasTitle" in source:
         if type(source["coverHasTitle"]) is not bool:
@@ -215,14 +225,16 @@ def render(book, canvas_art=None):
     policy = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
               f"img-src data:{blobs}; {media}connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'")
     return f"""<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="{html.escape(book.get('lang', 'zh-CN'), quote=True)}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="{policy}">
 <title>{html.escape(book['title'])}</title><style>{asset('reader.css')}{styles}</style></head>
 <body><div id="book-root"></div>{helpers}
 <script>/* {asset('THIRD_PARTY_NOTICES.txt')} */
 {asset('page-flip.browser.js')}</script>
-<script>{asset('reader.js')}
+<script>{asset('reader-turn.js')}
+{asset('reader-text.js')}
+{asset('reader.js')}
 window.CourseForgeBook.mount(document.getElementById('book-root'),{payload},{{offline:true}});
 </script>{extension}</body></html>"""
 
