@@ -1,25 +1,17 @@
 <p align="center">
-  <a href="https://ai.yadong0920.chatgpt.site/"><img src=".github/courseforge.svg" width="100%" alt="课件工坊 · CourseForge"></a>
+  <img src=".github/courseforge.svg" width="100%" alt="课件工坊 · CourseForge">
 </p>
 
 <p align="center"><strong>让学生翻开故事、转动图形、亲手做实验。</strong></p>
 
 <p align="center">
-  <a href="https://ai.yadong0920.chatgpt.site/"><strong>三生三世的小屋</strong></a> ·
+  <a href="https://courseforge-bookshelf.yadong0920.chatgpt.site/"><strong>课件工坊 · 作品书架</strong></a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#九个教学技能">技能目录</a> ·
   <a href="#安装到-codex">安装</a>
 </p>
 
 **课件工坊（CourseForge）** 提供 9 个 AI 教学技能，帮老师和家长把题图、课文和实验数据做成互动课件。课件可以打包成**一个离线 HTML 文件**，用手机或电脑浏览器打开。教案、讲义和练习单可导出为**可编辑的 Word 文档**。
-
-## 在线体验
-
-- **[听一本绘本](https://mo-xiao-sheng-dong-tai-hui-ben.yadong0920.chatgpt.site/#books)**　翻开《一粒米走到餐桌前》，跟着墨小生去稻田里，看看碗里的米饭从哪里来。
-- **[转动三角形](https://ai.yadong0920.chatgpt.site/article-math-board.html#rotation)**　从 90° 转到 180°，看三条对应点连线什么时候都经过旋转中心。
-- **[展开立体图形](https://ai.yadong0920.chatgpt.site/article-math-board.html#solid-films)**　把圆柱展开一半，转到背面看切口。换成圆锥，猜猜侧面会变成什么形状。
-
-想了解背后的做法？到作者网站 [三生三世的小屋](https://ai.yadong0920.chatgpt.site/) 读 [《欧拉讲题怎样让数学板书动起来》](https://ai.yadong0920.chatgpt.site/article-math-board.html)。
 
 ## 快速开始
 
