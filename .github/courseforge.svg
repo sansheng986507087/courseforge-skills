@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 284" width="1200" height="284" role="img" aria-labelledby="brand">
+  <title id="brand">课件工坊 · CourseForge</title>
+  <defs>
+    <pattern id="squares" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M0 28V0H28" fill="none" stroke="#b8ece3" stroke-opacity=".18"/>
+    </pattern>
+    <linearGradient id="grid">
+      <stop offset=".33" stop-color="white" stop-opacity="0"/>
+      <stop offset=".59" stop-color="white"/>
+    </linearGradient>
+    <mask id="fade"><rect width="1200" height="284" fill="url(#grid)"/></mask>
+    <linearGradient id="paper">
+      <stop stop-color="#fff3cf"/><stop offset=".83" stop-color="#fff9df"/><stop offset="1" stop-color="#d6daba"/>
+    </linearGradient>
+    <path id="spark" d="M0 -18Q2 -2 16 0Q2 2 0 18Q-2 2 -16 0Q-2 -2 0 -18"/>
+  </defs>
+  <rect width="1200" height="284" rx="20" fill="#103c3c"/>
+  <rect width="1200" height="284" rx="20" fill="url(#squares)" mask="url(#fade)"/>
+  <g fill="#fff8df">
+    <text x="72" y="143" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="109" font-weight="900" letter-spacing="6">课件工坊</text>
+    <text x="80" y="220" font-family="Georgia,Times New Roman,serif" font-style="italic" font-size="64" letter-spacing="1.5" textLength="376" lengthAdjust="spacingAndGlyphs">CourseForge</text>
+  </g>
+  <path d="M478 203H524" stroke="#77d8bd" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="537" cy="203" r="5" fill="#ffd06d"/>
+  <g fill="none" stroke-linecap="round">
+    <circle cx="848" cy="153" r="126" stroke="#8ae6cc" opacity=".26" stroke-dasharray="2 8"/>
+    <path d="M694 201C651 184 628 142 650 107C688 44 788 117 698 144C617 168 567 81 653 35" stroke="#74d8bb" stroke-width="2.5" stroke-dasharray="5 9"/>
+    <path d="M891 197C967 163 997 99 1050 72" stroke="#fff3cf" stroke-width="3.3" stroke-dasharray="6 10"/>
+  </g>
+  <g stroke="#062e32" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M640 209L749 157L849 183L954 157L1063 209L888 246Q849 270 809 246Z" fill="#062c30"/>
+    <path d="M638 201L747 151L849 181L955 151L1062 201L887 239Q849 263 811 239Z" fill="#f18b4b"/>
+    <path d="M652 192L661 201L816 235Q849 255 882 235L1038 201L1046 192L951 148L849 180L744 148Z" fill="#ffeecc"/>
+    <path d="M849 237Q831 222 808 220L651 191L746 139Q810 140 849 179Z" fill="url(#paper)"/>
+    <path d="M849 237Q868 222 890 220L1047 191L950 139Q887 140 849 179Z" fill="#fffae6"/>
+    <path d="M849 237Q815 199 692 182L764 133Q830 143 849 179Z" fill="url(#paper)" stroke-width="2.6"/>
+    <path d="M849 237Q893 194 1009 182L933 133Q875 142 849 179Z" fill="#fff6d9" stroke-width="2.6"/>
+  </g>
+  <g stroke="#518782" stroke-width="2.6" stroke-linecap="round" fill="none">
+    <path d="M761 154L796 163M748 162L782 171M735 170L794 185M743 181L791 193"/>
+    <path d="M922 183L936 156L967 174Z M927 172L941 179"/>
+    <path d="M708 201L813 222M989 201L883 223" stroke-width="1.6"/>
+  </g>
+  <path d="M800 214L786 243L798 242L804 248L818 219" fill="#ef7646" stroke="#092f34" stroke-width="2" stroke-linejoin="round"/>
+  <g stroke-linejoin="round" stroke-width="3.5">
+    <path d="M848 28L924 65L848 103L772 65Z" fill="#9aead2" stroke="#d9fbed"/>
+    <path d="M772 65L848 103V188L772 149Z" fill="#3fada1" stroke="#d9fbed"/>
+    <path d="M848 103L924 65V149L848 188Z" fill="#207973" stroke="#d9fbed"/>
+    <path d="M848 30V113L773 149M848 113L924 149" fill="none" stroke="#093837" stroke-dasharray="5 6" stroke-width="2" opacity=".7"/>
+    <path d="M772 107L848 68L924 107L848 146Z" stroke="#fff0b8" fill="#ffc355" fill-opacity=".91"/>
+    <path d="M772 107L848 146L924 107" fill="none" stroke="#ff925d" stroke-width="5"/>
+    <path d="M848 104V188" stroke="#e5ffed" stroke-width="2.5"/>
+  </g>
+  <g fill="#fff8db">
+    <circle cx="772" cy="107" r="5"/><circle cx="924" cy="107" r="5"/><circle cx="848" cy="146" r="5"/>
+  </g>
+  <g fill="#ffc561"><use href="#spark" x="728" y="72"/><use href="#spark" x="1088" y="191"/></g>
+  <g fill="#93dfcc"><use href="#spark" transform="translate(984 51) scale(.67)"/><use href="#spark" transform="translate(629 221) scale(.61)"/></g>
+  <g stroke-linejoin="round" stroke="#103c3c" stroke-width="2">
+    <path d="M1020 65L1144 25L1090 120L1072 82L1044 121L1050 82Z" fill="#ff965a"/>
+    <path d="M1020 65L1144 25L1050 82Z" fill="#ffd47d"/>
+    <path d="M1050 82L1144 25L1063 90L1044 121Z" fill="#ed633e"/>
+    <path d="M1063 90L1144 25L1090 120Z" fill="#ffab5c"/>
+  </g>
+</svg>
