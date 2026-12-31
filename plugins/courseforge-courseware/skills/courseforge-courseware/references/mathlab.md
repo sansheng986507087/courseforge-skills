@@ -3,8 +3,8 @@
 在作品目录新建 UTF-8 的 `work.json`，只保留本课所需的实验。下面的命令从技能目录执行，替换为实际的原稿和新输出路径。
 
 ```sh
-python -B -X utf8 scripts/build.py --check 作品/work.json
-python -B -X utf8 scripts/build.py 作品/work.json 作品/index.html
+python -B -X utf8 scripts/build.py --check "$HOME/课件作品/work.json"
+python -B -X utf8 scripts/build.py "$HOME/课件作品/work.json" "$HOME/课件作品/index.html"
 ```
 
 按教学目标组合活动。各实验保留独立参数、对照和题目状态，复位只作用于当前实验。关闭或刷新后重新开始。导出的 HTML 内嵌 JSXGraph 1.14.4 和 [MIT 许可](../assets/mathlab/vendor/LICENSE.MIT)，无需联网或安装数学软件。

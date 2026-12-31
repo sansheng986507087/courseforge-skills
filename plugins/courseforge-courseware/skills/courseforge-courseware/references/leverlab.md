@@ -42,8 +42,8 @@
 在技能目录运行以下命令，替换为实际原稿和新文件路径。
 
 ```sh
-python -B scripts/build.py --check 作品/work.json
-python -B scripts/build.py 作品/work.json 作品/杠杆实验.html
+python -B scripts/build.py --check "$HOME/课件作品/work.json"
+python -B scripts/build.py "$HOME/课件作品/work.json" "$HOME/课件作品/index.html"
 ```
 
 第一条只核对原稿字段和能否平衡，第二条才读取附带录音、逐字词轨并装订。输出可单文件断网操作。

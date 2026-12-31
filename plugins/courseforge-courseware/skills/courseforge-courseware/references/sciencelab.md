@@ -7,8 +7,8 @@
 在作品目录新建 UTF-8 的 `work.json`。从当前技能目录执行以下命令，替换为实际的原稿和新输出路径。
 
 ```sh
-python -B scripts/build.py --check 作品/work.json
-python -B scripts/build.py 作品/work.json 作品/index.html
+python -B scripts/build.py --check "$HOME/课件作品/work.json"
+python -B scripts/build.py "$HOME/课件作品/work.json" "$HOME/课件作品/index.html"
 ```
 
 作者可调整同一套实验的参数。原稿必须包含以下八项，没有网络资源或脚本字段。

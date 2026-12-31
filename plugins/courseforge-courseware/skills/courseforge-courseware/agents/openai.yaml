@@ -1,4 +1,4 @@
 interface:
   display_name: "课件工坊 · 动态课件"
-  short_description: "制作离线数学画板和科学实验，杠杆分步讲解、同步圈注、拖动验证与实验对照"
+  short_description: "制作离线科学实验与数学画板，配音同步板书、拖动仪器、公式曲线和实验对照"
   default_prompt: "用 $courseforge-courseware 设计可离线操作的探究课件，让学生先预测，再动手改变条件，用图形和读数验证。"

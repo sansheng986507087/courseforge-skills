@@ -2,11 +2,11 @@
 
 **把一道题、一篇故事或一组实验记录，做成学生能动手探索的课件。**
 
-课件工坊为教师、家长和课件制作者提供 **9 个 AI 教学技能**。把制作说明和教学材料一起发给 AI，就能按教学目标设计讲解、画面和互动。也可以把常用技能安装到 Codex。学生可以移动挂点让杠杆平衡，拖动切面看截面怎样变化，或一边翻绘本一边听故事。
+课件工坊为教师、家长和课件制作者提供 **9 个 AI 教学技能**。把制作说明和教学材料一起发给 AI，就能按教学目标设计讲解、画面和互动。也可以把常用技能安装到 Codex。学生可以暂停光学讲解，亲手转动光源寻找全反射的临界角，也可以拖动切面看截面怎样变化，或一边翻绘本一边听故事。
 
 交互课件可以导出为**单个离线 HTML 文件**，用电脑或手机浏览器打开。讲义、教案和练习单还可以下载为**可编辑的 Word 文档**。
 
-[复制通用制作说明](AI.md) · [选择教学任务](#九个技能怎么选) · [数学讲解](#数学题怎样讲) · [下载离线工具](#离线制作工具) · [安装与开发](#安装与开发)
+[复制通用制作说明](AI.md) · [选择教学任务](#九个技能怎么选) · [数学讲解](#数学题怎样讲) · [科学实验](#科学实验怎样边讲边做) · [下载离线工具](#离线制作工具) · [安装与开发](#安装与开发)
 
 ## 第一次使用
 
@@ -33,7 +33,7 @@
 | --- | --- | --- |
 | [动态绘本](prompts/picture-book.md) | 手动翻页或整本连播。孩子跟着原句听读，点开生字看笔顺、练书写。 | [绘本与朗读](plugins/courseforge-picture-book/README.md) |
 | [数学讲解](prompts/math-tutor.md) | 逐步回看推导，自己写下一行等式，或转动立体图形、平移截面来验证猜想。 | [板书、练习与三维讲题](plugins/courseforge-math-tutor/README.md) |
-| [动态课件](prompts/courseware.md) | 拖动几何图形，或给两条轨道设置相同初速、不同摩擦，比较滑行距离。 | [数学画板与科学实验](plugins/courseforge-courseware/README.md) |
+| [动态课件](prompts/courseware.md) | 跟着板书看实验，暂停后拖动仪器，记录两组读数再比较。也能用数学画板拖点验证。 | [数学画板与科学实验](plugins/courseforge-courseware/README.md) |
 | [记忆卡](prompts/study-cards.md) | 用翻面、填空和选择题练习，按掌握情况安排复习，答错的卡片可以重练。 | [卡组与复习](plugins/courseforge-study-cards/README.md) |
 | [玩一玩](prompts/game.md) | 用不同长度的木板搭桥凑十，找出第二种拼法，再换一组材料挑战。 | [规则与关卡](plugins/courseforge-game/README.md) |
 | [动画演示](prompts/animation.md) | 把纸对折、剪开、展开。学生可拖回剪下的瞬间，半速观察缺口怎样变成对称图形。 | [时间轴与定格](plugins/courseforge-animation/README.md) |
@@ -49,6 +49,21 @@
 - **自己写下一步**　[方程练习](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/authoring.md#分步练习)可自动推导并检查整数系数的 `ax + b = c`。学生能回看错因，改正后代回验算，再做配套变式或复练错题。
 - **看清空间关系**　[三维讲题](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/solid.md)让凸多面体从试卷上立起来。学生可以点小问跳到相应讲解，跟着板书看辅助线和外接球，再拖动平行切面，观察交点、边数和面积怎样变化。
 
+### 科学实验怎样边讲边做
+
+科学实验在[动态课件](plugins/courseforge-courseware/README.md)里。把年级、想验证的关系和可用器材写进[制作要求](prompts/courseware.md)，就能让 AI 编排一节或多节实验。用 Codex 时选择 `$courseforge-courseware`。
+
+**保持入射角不变，把空气和玻璃的位置交换，折射角会怎样变？** 学生可以跟着配音看光路和板书，暂停后交换介质，记下两次读数，再点「回到讲解」从原处继续听。点记录能恢复当时的条件，关闭页面前可导出 CSV。
+
+| 想让学生观察什么 | 可以怎样操作 |
+| --- | --- |
+| 力与运动 | 拖动斜面，比较沿斜面分力与最大静摩擦力，再释放木块验证。也可以改变挂物质量，量取弹簧的伸长量。 |
+| 光的反射与折射 | 拖动光源，观察入射角、反射角和折射角，找出折射光沿界面传播的条件。 |
+| 直流电路 | 保持电源电压和两个电阻的阻值不变，切换串联与并联，比较总电流和各电阻中的电流。 |
+| 其他定量关系 | 让 AI 根据问题写出变量、单位和公式，生成可拖动的曲线。比如保持液体密度不变，观察压强随深度怎样变化。 |
+
+[同步讲解与仪器设置](plugins/courseforge-courseware/skills/courseforge-courseware/references/guidedlab.md) · [自定义公式与曲线](plugins/courseforge-courseware/skills/courseforge-courseware/references/guided-formula.md) · [实验配音](plugins/courseforge-courseware/skills/courseforge-courseware/references/narration.md)
+
 ### 把两次学习连起来
 
 - **从故事到复习**　给[识字绘本](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/literacy.md)配一套记忆卡。孩子读完故事后，导出错字记录，再导入配套卡组，下一次优先练这些字。
@@ -56,7 +71,7 @@
 
 ### 动画和配音怎么选
 
-绘本可以按角色选用二维分关节动画或 Blender 三维表演，也可以直接指定。绘本、数学讲解和杠杆实验支持[分段配音](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/narration.md)。可以使用已有录音，或在配好语音模型和音色的电脑上合成，已登记的本机音色可按中文名选择。学生播放时无需安装语音模型。
+绘本可以按角色选用二维分关节动画或 Blender 三维表演，也可以直接指定。绘本、[数学讲解](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/narration.md)、[科学实验同步讲解和杠杆实验](plugins/courseforge-courseware/skills/courseforge-courseware/references/narration.md)都支持分段配音。可以使用已有录音，或在配好语音模型和音色的电脑上合成，已登记的本机音色可按中文名选择。学生播放时无需安装语音模型。
 
 ## 离线制作工具
 
@@ -111,7 +126,7 @@ python -B -X utf8 plugins/courseforge-math-tutor/skills/courseforge-math-tutor/s
 数学讲解、动态课件、玩一玩、动画演示、3D 演示、数据图表和知识文档共用这套命令格式。把路径中两处 `courseforge-math-tutor` 换成对应的插件名。结构校验通过后，仍需复核内容并在浏览器实测。
 
 - **原稿格式**　[数学讲解](plugins/courseforge-math-tutor/skills/courseforge-math-tutor/references/authoring.md) · [动态课件](plugins/courseforge-courseware/skills/courseforge-courseware/references/authoring.md) · [玩一玩](plugins/courseforge-game/skills/courseforge-game/references/authoring.md) · [动画演示](plugins/courseforge-animation/skills/courseforge-animation/references/authoring.md) · [轻量 3D](plugins/courseforge-scene-3d/skills/courseforge-scene-3d/references/authoring.md) · [精细 3D](plugins/courseforge-scene-3d/skills/courseforge-scene-3d/references/stage.md) · [数据图表](plugins/courseforge-data-chart/skills/courseforge-data-chart/references/authoring.md) · [知识文档](plugins/courseforge-document/skills/courseforge-document/references/authoring.md)
-- **互动模型**　[数学画板](plugins/courseforge-courseware/skills/courseforge-courseware/references/mathlab.md) · [杠杆平衡](plugins/courseforge-courseware/skills/courseforge-courseware/references/leverlab.md) · [双轨滑行](plugins/courseforge-courseware/skills/courseforge-courseware/references/sciencelab.md)
+- **互动模型**　[科学实验同步讲解](plugins/courseforge-courseware/skills/courseforge-courseware/references/guidedlab.md) · [公式曲线](plugins/courseforge-courseware/skills/courseforge-courseware/references/guided-formula.md) · [数学画板](plugins/courseforge-courseware/skills/courseforge-courseware/references/mathlab.md) · [杠杆平衡](plugins/courseforge-courseware/skills/courseforge-courseware/references/leverlab.md) · [双轨滑行](plugins/courseforge-courseware/skills/courseforge-courseware/references/sciencelab.md)
 - **学生版文档**　在知识文档构建命令末尾添加 `--student`，网页和 Word 都会移除独立答案区。另请检查题干和表格中是否透露了答案。
 
 [绘本](plugins/courseforge-picture-book/skills/courseforge-picture-book/references/book-format.md)和[记忆卡](plugins/courseforge-study-cards/skills/courseforge-study-cards/references/deck.md)各有独立的装订脚本。绘本需要 Pillow，识字功能自动注音时还需要 Node.js。
@@ -132,7 +147,7 @@ python -B -X utf8 plugins/courseforge-study-cards/skills/courseforge-study-cards
 在仓库根目录使用 Python 和 Node.js 运行以下检查，核对说明链接、插件清单、发布内容、原稿校验和计算规则。
 
 ```sh
-python -B -X utf8 -m unittest tests.test_ai_guides tests.test_distribution tests.test_public_skill_packages tests.test_skill_preflight tests.test_inquiry_game_rules tests.test_spatial_contracts tests.test_chart_document_rules tests.test_math_tutor tests.test_math_practice tests.test_math_section tests.test_math_solid
+python -B -X utf8 -m unittest tests.test_ai_guides tests.test_distribution tests.test_public_skill_packages tests.test_skill_preflight tests.test_inquiry_game_rules tests.test_guidedlab tests.test_spatial_contracts tests.test_chart_document_rules tests.test_math_tutor tests.test_math_practice tests.test_math_section tests.test_math_solid
 ```
 
 完整测试会在临时目录构建课件。浏览器测试还需要本机 Chrome，以及 Playwright 的 Chromium 和 WebKit。

@@ -57,7 +57,7 @@ MODELS = {
 }
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=4)
 def lesson_module(name):
     # Only these fixed, bundled lesson builders are executable.
     path = Path(__file__).with_name(name + ".py")
@@ -69,7 +69,7 @@ def lesson_module(name):
 
 def lab(spec):
     key = spec.get("model") if isinstance(spec, dict) else None
-    return lesson_module(key) if key in ("mathlab", "sciencelab", "leverlab") else None
+    return lesson_module(key) if key in ("mathlab", "sciencelab", "leverlab", "guidedlab") else None
 
 
 def validate(spec):
@@ -81,7 +81,7 @@ def validate(spec):
     validate_text(spec, {"id": 80, "title": 26, "lead": 70, "grade": 20})
     model = spec["model"]
     if not isinstance(model, str) or model not in MODELS:
-        raise ValueError("model 可选 " + "、".join([*MODELS, "mathlab", "sciencelab", "leverlab"]))
+        raise ValueError("model 可选 " + "、".join([*MODELS, "mathlab", "sciencelab", "leverlab", "guidedlab"]))
     ranges = spec["ranges"]
     fields(ranges, MODELS[model])
     for key, (low, high) in MODELS[model].items():
@@ -150,7 +150,7 @@ def render(spec, work_dir=None):
     validate(spec)
     module = lab(spec)
     if module:
-        if spec["model"] == "leverlab":
+        if spec["model"] in ("leverlab", "guidedlab"):
             return module.render(spec, work_dir)
         return module.render(spec)
     data = json.dumps(spec, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
@@ -167,6 +167,16 @@ def render(spec, work_dir=None):
     return re.sub(r"\{\{([A-Z]+)\}\}", lambda match: slots[match[1]], asset("index.html"))
 
 
+def check_lesson_paths(work, output):
+    skill = Path(__file__).resolve().parents[1]
+    plugin = skill.parent.parent
+    if skill.parent.name != "skills" or not (plugin / ".codex-plugin/plugin.json").is_file():
+        plugin = skill
+    for path in (work, output):
+        if path is not None and path.resolve().is_relative_to(plugin):
+            raise ValueError("实验原稿和成品请存入插件或技能目录之外的作品目录")
+
+
 def main():
     parser = argparse.ArgumentParser(description="将数学或科学实验原稿构建为单文件动态课件")
     parser.add_argument("work", type=Path, help="UTF-8 JSON 原稿")
@@ -180,6 +190,8 @@ def main():
     try:
         spec = json.loads(options.work.read_text(encoding="utf-8-sig"),
                           object_pairs_hook=unique_fields, parse_constant=reject_constant)
+        if isinstance(spec, dict) and spec.get("model") == "guidedlab":
+            check_lesson_paths(options.work, options.output)
         if options.check:
             validate(spec)
             print("校验通过，" + summary(spec) + "。画面和操作未实测。")

@@ -22,7 +22,7 @@ HTML = {
     "document": {"page.html"},
     "game": {"index.html", "calculation.html"},
     "scene-3d": {"index.html", "stage/index.html", "studio/index.html"},
-    "courseware": {"index.html", "mathlab/index.html", "sciencelab/index.html", "leverlab/index.html"},
+    "courseware": {"index.html", "mathlab/index.html", "sciencelab/index.html", "leverlab/index.html", "guidedlab/index.html"},
     "picture-book": {"actor/index.html"},
     "math-tutor": {"index.html", "practice.html", "solid/index.html"},
 }
